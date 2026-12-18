@@ -12,97 +12,7 @@ It is an identical copy of the master in
 `Gastly92/agent-city`. Change it there
 first, then copy it to every repo.
 
-<!-- template -->
-This repo is ios-template: the starting
-point for SwiftUI iPhone apps. A new app
-is a copy ("Use this template") that
-`.github/scripts/setup-app.sh` renames;
-after that the app owns its code, but its
-CI comes from here: its `ios-build.yml`
-and `record-snapshots.yml` call
-`app-ci.yml` (and its `testflight.yml`
-calls `app-upload.yml`, and its
-`pages.yml` `app-pages.yml`), pinned to a
-release of this repo (`@v1.2.0`), and run
-this repo's `.github/scripts` at that
-release (CI and the session hook keep its
-`.github` in the app's `.ci`). README.md
-explains the layout.
-
-If this repo isn't gastly92/ios-template
-itself but a fresh copy, set it up first:
-follow "Setting up a new repo (for
-Claude)" in docs/NEW-APP.md (the steps
-are the same for any agent), with the app
-name the user chose. Claude's session
-start hook says when that's needed.
-Otherwise it's needed when
-`.github/scripts/setup-app.sh` exists and
-`git remote get-url origin` doesn't
-contain `/ios-template` (ignoring case).
-
-In the template itself, keep `Sample`
-general enough to build any app on, and
-using every piece below, so this repo's
-CI tests them all. A CI or script change
-is made here once; a PR here runs its own
-version. Apps get it only in a release:
-Dependabot then opens a PR in each app
-moving its pins, which runs the app's own
-CI on it, and the user merges it once
-green. Suggest a release after a batch of
-merges (one release means one bump PR an
-app). The user publishes it: an agent's
-token can't (GitHub answers 403). Give
-them the version and the notes, saying
-what each app gets, and the page to make
-it on, with the tag and title filled in
-(`target=main`, notes pasted in):
-
-```
-https://github.com/Gastly92/ios-template/releases/new?tag=v1.2.0&title=v1.2.0&target=main
-```
-
-Releases are immutable (a repo setting):
-once published, the tag and files can't
-change, so a pin always means the same
-code.
-
-Apps check for a release daily, which
-for Dependabot means weekdays only, at a
-time GitHub picks for each app: a
-release after an app's Friday check, or
-at the weekend, waits until Monday. For
-the bump PRs now, the user opens each
-app's `/network/updates` page, then
-Recent update jobs for
-`github-actions`, and clicks Check for
-updates there (an agent can't start a
-Dependabot run).
-
-Versions: patch for fixes, minor for new
-settings or defaults that work with
-existing callers, major when apps must
-change too. Explain any changed default
-and how to opt out in the release notes.
-Settings are the shared workflows'
-inputs, which the callers pass:
-`app-ci.yml`'s `parallel`, `ui-tests`
-(a third shard) and `compiled-strings`, set
-the same in `ios-build.yml` and
-`record-snapshots.yml`; and
-`app-upload.yml`'s `entitlements`,
-`extensions`, `build-settings` and
-`upload`. The
-template exercises the default one-Mac
-flow with all three test shards.
-Never move or delete a release's tag.
-Other fixes made in an app that every app
-needs are ported here by hand
-(and to other apps when asked).
-`setup-app.sh` removes this section.
-<!-- /template -->
-Sample: a SwiftUI iPhone app, set up
+HoldTheEXIF: a SwiftUI iPhone app, set up
 for developing entirely from an iPhone
 with Claude Code and the GitHub app,
 never a desktop or Mac. Everything that
@@ -111,7 +21,7 @@ uploading) runs in CI.
 
 ## This app
 - What it is: (fill in)
-- Bundle ID `com.gastly92.sample`.
+- Bundle ID `com.gastly92.holdtheexif`.
 
 ## Pull requests
 - Each agent uses its own default branch
@@ -176,20 +86,20 @@ uploading) runs in CI.
   which needs every job: an app adds its
   own jobs there and lists them in the
   gate's `needs`.
-- Tests: `SampleTests/` (unit tests
-  for logic in `Sample/Models/`) and
-  `SampleUITests/` (XCTest UI tests
+- Tests: `HoldTheEXIFTests/` (unit tests
+  for logic in `HoldTheEXIF/Models/`) and
+  `HoldTheEXIFUITests/` (XCTest UI tests
   that launch the app and check the
   screen).
   Both run in the scheme's test action.
 - Screens: every full screen is a view in
-  `Sample/Views/Screens/` (one per
+  `HoldTheEXIF/Views/Screens/` (one per
   file; pieces of screens go in
   `Views/Components/`). Each screen and
   screen state has a case in `ScreenID`
-  (`Sample/Support/`, also compiled
+  (`HoldTheEXIF/Support/`, also compiled
   into the UI tests) and is shown by
-  `Sample/Views/ScreenHost.swift`,
+  `HoldTheEXIF/Views/ScreenHost.swift`,
   which UI tests open directly with
   `-showScreen <id>`. CI's `Screen list`
   job fails if a screen in
@@ -225,7 +135,7 @@ uploading) runs in CI.
     there.
   - Words that change with a number ("1
     day" / "2 days") get plural forms in
-    `Sample/Localizable.xcstrings`;
+    `HoldTheEXIF/Localizable.xcstrings`;
     edit its JSON by hand (no Xcode
     here).
   - CI's `String catalog` job
@@ -420,7 +330,7 @@ uploading) runs in CI.
   full), on a fixed day (`\.now`; views
   read "today" from it, not `Date()`).
   Images live in
-  `SampleTests/__Snapshots__/`. CI
+  `HoldTheEXIFTests/__Snapshots__/`. CI
   records missing ones and commits them
   to the PR branch (pull before pushing
   again), pushing with the snapshot app's
@@ -591,7 +501,7 @@ uploading) runs in CI.
 - The Xcode project is generated from
   `project.yml` by XcodeGen. Never add a
   `.xcodeproj`; put new source files
-  under `Sample/` (picked up
+  under `HoldTheEXIF/` (picked up
   automatically) and
   build settings in `project.yml`.
   Info.plist is generated from
@@ -674,7 +584,7 @@ uploading) runs in CI.
   run, `.github/untested.txt`):
   `docs/WIDGETS.md`.
 - Keep the privacy manifest
-  (`Sample/PrivacyInfo.xcprivacy`) and
+  (`HoldTheEXIF/PrivacyInfo.xcprivacy`) and
   the privacy page (`site/privacy.html`)
   true to what the app does: update both
   when adding tracking, collected data, or
@@ -697,7 +607,7 @@ uploading) runs in CI.
   and captioned, at the sizes App Store
   Connect takes; the images to upload are
   in
-  `SampleTests/__Snapshots__/AppStoreTests/`.
+  `HoldTheEXIFTests/__Snapshots__/AppStoreTests/`.
   Update the shots and captions when a
   pictured screen or a listed feature
   changes.

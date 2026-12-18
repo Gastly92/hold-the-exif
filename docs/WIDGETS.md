@@ -2,8 +2,8 @@
 
 How to add a WidgetKit widget to an app
 made from this template, from an iPhone
-only (no Mac). `Sample` has no widget, so
-nothing here is in the template's code:
+only (no Mac). `HoldTheEXIF` has no widget,
+so nothing here is in the template's code:
 the shared CI supports one once the app
 opts in. First built in Less Money
 (gastly92/less-money, roadmap PR 3).
@@ -89,10 +89,10 @@ tests can't start. So:
   List each such file in
   `.github/untested.txt` by its path from
   the repo's root (e.g.
-  `SampleWidget/SampleWidget.swift`), with
-  why (`extension-coverage.py` fails on any
-  other untested extension line, and on
-  entries no longer needed).
+  `HoldTheEXIFWidget/HoldTheEXIFWidget.swift`),
+  with why (`extension-coverage.py` fails
+  on any other untested extension line, and
+  on entries no longer needed).
 - The widget's strings go in the app's
   String Catalog: list
   `<App>/Localizable.xcstrings` in the
