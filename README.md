@@ -15,9 +15,15 @@ photo, hold the EXIF. The app is not a
 retouching tool or a guarantee that the
 image itself reveals nothing.
 
-This repo is at the planning stage.
-Start with [the product plan][plan] and
-[the build handoff][setup].
+This repo is in setup: the app is built
+from Gastly92/ios-template (v2.4.2) and
+still runs the template's sample screens
+until the first product PR. Start with
+[the product plan][plan] and
+[the build handoff][setup]. How the app
+is built, tested and reviewed is in
+[AGENTS.md](AGENTS.md); support and
+privacy pages are in `site/`.
 
 [plan]: docs/PRODUCT.md
 [setup]: docs/BUILD-HANDOFF.md
