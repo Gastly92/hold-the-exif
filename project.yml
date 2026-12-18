@@ -43,7 +43,7 @@ targets:
           com.gastly92.holdtheexif
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName:
-          HoldTheEXIF
+          Hold the EXIF
         INFOPLIST_KEY_UILaunchScreen_Generation:
           YES
         INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents:

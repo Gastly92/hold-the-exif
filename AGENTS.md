@@ -20,8 +20,50 @@ needs a Mac (building, testing, signing,
 uploading) runs in CI.
 
 ## This app
-- What it is: (fill in)
-- Bundle ID `com.gastly92.holdtheexif`.
+- What it is: **Hold the EXIF**, a native
+  iPhone utility to inspect what's
+  embedded in a photo, remove private
+  data from a copy, and verify what's
+  gone before sharing. No ads, accounts,
+  backend, analytics or uploads; the
+  original is never changed.
+- Read [the product plan][plan] and
+  [the build handoff][setup] before
+  writing app code.
+- Display name **Hold the EXIF**;
+  internal target and scheme
+  `HoldTheEXIF`.
+- Bundle ID `com.gastly92.holdtheexif`
+  (proposed: verify before registering
+  with Apple).
+- Template: imported from
+  Gastly92/ios-template v2.4.2 (commit
+  20a6f3d) into this existing repo; CI
+  pins that release.
+- The code is still the template's
+  sample (items, reminders, settings).
+  The first product PR replaces it with
+  the JPEG flow: see "Replacing the
+  sample" in the template's
+  `docs/NEW-APP.md`.
+- Only the maintainer merges. Do not
+  register Apple identifiers, publish,
+  or start TestFlight unless the
+  maintainer asks. Never request keys or
+  secrets in chat.
+- Use synthetic media in tests. Do not
+  commit user photos or their metadata.
+- Do all inspection and export
+  on-device. Do not send media,
+  filenames or metadata to logs,
+  telemetry or servers.
+- Keep parsing and export logic in
+  `Models/` or `Support/`, apart from
+  views, and test it with synthetic
+  fixtures.
+
+[plan]: docs/PRODUCT.md
+[setup]: docs/BUILD-HANDOFF.md
 
 ## Pull requests
 - Each agent uses its own default branch
