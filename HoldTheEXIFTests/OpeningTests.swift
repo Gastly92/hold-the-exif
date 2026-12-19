@@ -1,0 +1,96 @@
+@testable import HoldTheEXIF
+import XCTest
+
+/// Telling file types apart, and what the
+/// app says when it can't open one.
+final class OpeningTests: XCTestCase {
+  /// `kind`'s brand in an ISO media file.
+  private func media(
+    _ brand: String
+  ) -> [UInt8] {
+    [0, 0, 0, 20] + Array("ftyp".utf8)
+      + Array(brand.utf8) + [0, 0, 0, 0]
+  }
+
+  func testTellsTypesApart() {
+    let cases: [([UInt8], FileKind)] = [
+      (SamplePhoto.plain, .jpeg),
+      (SamplePhoto.heic, .heic),
+      (media("qt  "), .video),
+      (media("crx "), .unknown),
+      ([0x89, 0x50, 0x4E, 0x47, 1], .png),
+      (Array("GIF89a".utf8), .gif),
+      ([0x49, 0x49, 42, 0], .tiff),
+      ([0x4D, 0x4D, 0, 42], .tiff),
+      (Array("RIFF0000WEBP".utf8), .webp),
+      (Array("RIFF0000WAVE".utf8), .unknown),
+      ([], .unknown),
+    ]
+    for (bytes, kind) in cases {
+      XCTAssertEqual(FileKind(bytes), kind)
+    }
+    let names: [FileKind: String] = [
+      .jpeg: "JPEG", .heic: "HEIC",
+      .png: "PNG", .gif: "GIF",
+      .tiff: "TIFF", .webp: "WebP",
+    ]
+    for (kind, name) in names {
+      XCTAssertEqual(kind.name, name)
+    }
+    XCTAssertNil(FileKind.video.name)
+    XCTAssertNil(FileKind.unknown.name)
+  }
+
+  func testOpensOnlyWhatItCan() {
+    func problem(
+      _ bytes: [UInt8]
+    ) -> Problem? {
+      guard case .failure(let problem) =
+        Opening.inspect(bytes)
+      else { return nil }
+      return problem
+    }
+    XCTAssertEqual(
+      problem(SamplePhoto.heic),
+      .unsupported(.heic)
+    )
+    XCTAssertEqual(
+      problem(SamplePhoto.damaged), .damaged
+    )
+    let big = [UInt8](
+      repeating: 0, count: Opening.limit + 1
+    )
+    XCTAssertEqual(problem(big), .tooLarge)
+    XCTAssertNil(problem(SamplePhoto.plain))
+  }
+
+  /// Every problem has a title and a
+  /// message, and they differ by cause.
+  func testExplainsEveryProblem() {
+    let all: [Problem] = [
+      .unsupported(.png),
+      .unsupported(.video),
+      .unsupported(.unknown),
+      .damaged,
+      .tooLarge,
+      .unreadable,
+      .notSaved,
+      .unchecked,
+    ]
+    let messages = all.map(\.message)
+    XCTAssertEqual(
+      Set(messages).count, all.count
+    )
+    XCTAssertTrue(
+      messages[0].contains("PNG")
+    )
+    XCTAssertTrue(
+      Problem.tooLarge.message.contains(
+        Opening.limitText
+      )
+    )
+    XCTAssertEqual(
+      Set(all.map(\.title)).count, 5
+    )
+  }
+}

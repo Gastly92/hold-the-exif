@@ -1,0 +1,37 @@
+import Foundation
+
+/// Makes a copy of a JPEG without its
+/// metadata, losslessly: the segments that
+/// make up the picture are copied byte for
+/// byte, never decoded or re-encoded.
+enum Cleaner {
+  /// `file` with only the segments needed
+  /// to show it as it was (`Role.isNeeded`)
+  /// and nothing after its end. A turned
+  /// photo gets an EXIF segment holding only
+  /// its orientation, so it stays upright.
+  static func clean(
+    _ file: JPEGFile
+  ) -> JPEGFile {
+    var kept = file.segments.filter {
+      Role($0).isNeeded
+    }
+    let turn = Inspection(file: file)
+      .exif?.orientation ?? 1
+    guard turn != 1 else {
+      return JPEGFile(segments: kept)
+    }
+    let exif = JPEGFile.Segment(
+      marker: 0xE1,
+      payload: Exif.payload(
+        orientation: turn
+      )
+    )
+    // EXIF follows JFIF's header, if any.
+    let afterJFIF = kept.first.map {
+      Role($0) == .jfif
+    } == true
+    kept.insert(exif, at: afterJFIF ? 1 : 0)
+    return JPEGFile(segments: kept)
+  }
+}

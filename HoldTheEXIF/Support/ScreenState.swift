@@ -1,26 +1,77 @@
 import Foundation
 
-/// What each screen state needs before it's
-/// shown, for UI and snapshot tests.
+/// What each screen state shows, for UI and
+/// snapshot tests: made-up photos
+/// (`SamplePhoto`), never real ones.
 extension ScreenID {
-  /// Screens shown with the sample items;
-  /// the rest show an empty app.
-  var isSeeded: Bool {
-    switch self {
-    case .items, .item:
-      true
-    default:
-      false
+  /// The sample's file name, as if picked
+  /// in Files.
+  static let sampleName = "IMG_0042.jpg"
+
+  /// A session at this screen's state.
+  @MainActor
+  func session(
+    store: any CopyStore = Exports()
+  ) -> Session {
+    if self == .unchecked {
+      return Session(
+        stage: Self.failedCopy,
+        store: store
+      )
     }
+    let session = Session(store: store)
+    let bytes: [UInt8]? = switch self {
+    case .photo, .details, .copy:
+      SamplePhoto.tagged
+    case .plainPhoto:
+      SamplePhoto.plain
+    case .notJPEG:
+      SamplePhoto.heic
+    case .damaged:
+      SamplePhoto.damaged
+    default:
+      nil
+    }
+    if let bytes {
+      let name = Self.sampleName
+      session.open(bytes, name: name)
+    }
+    if self == .copy {
+      session.clean()
+    }
+    return session
   }
 
-  /// Sets `defaults` up for this screen: the
-  /// reminder on for `settingsOn`, off
-  /// otherwise.
-  func prepare(_ defaults: UserDefaults) {
-    let isOn = self == .settingsOn
-    defaults.set(
-      isOn, forKey: Reminder.onKey
+  /// A copy that failed its check: data
+  /// left in, the orientation lost and the
+  /// picture changed, as a bad export would.
+  private static var failedCopy: Stage {
+    let bytes = SamplePhoto.tagged
+    let empty = JPEGFile(segments: [])
+    let file = try? JPEGFile(bytes: bytes)
+    let photo = Inspection(
+      file: file ?? empty
     )
+    let kept = photo.file.segments.filter {
+      Role($0) != .exif
+    }
+    let bad = JPEGFile(
+      segments: Array(kept.dropLast())
+    )
+    let report = Report(
+      before: photo,
+      after: Inspection(file: bad)
+    )
+    let copy = Copy(
+      url: URL(filePath: "/dev/null"),
+      bytes: bad.bytes,
+      report: report
+    )
+    let shown = Photo(
+      bytes: bytes,
+      name: sampleName,
+      inspection: photo
+    )
+    return .copy(shown, copy)
   }
 }

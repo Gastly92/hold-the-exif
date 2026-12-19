@@ -1,8 +1,8 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "%lld items": {
-      "comment": "How many items are in the list.",
+    "%lld fields": {
+      "comment": "How many fields of one kind a photo holds.",
       "localizations": {
         "en": {
           "variations": {
@@ -10,13 +10,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld item"
+                  "value": "%lld field"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld items"
+                  "value": "%lld fields"
                 }
               }
             }
@@ -24,20 +24,83 @@
         }
       }
     },
-    "A notification each day at this time.": {},
-    "Add": {},
-    "Added": {},
-    "Can't open your data": {},
-    "Daily reminder": {},
-    "Delete": {},
-    "Items": {},
-    "New item": {},
-    "No items yet": {},
-    "Settings": {},
-    "Tap + to add one.": {},
-    "Time": {},
-    "Time to check your items.": {},
-    "Your data is safe. Close the app and open it again. If this keeps happening, free up some storage on your iPhone.": {}
+    "Adobe color data": {},
+    "After End of Image": {},
+    "Camera": {},
+    "Changed": {},
+    "Changed or missing in the copy": {},
+    "Checked: nothing private left": {},
+    "Choose Another": {},
+    "Choose from Files": {},
+    "Choose from Photos": {},
+    "Clean Copy": {},
+    "Color profile": {},
+    "Comment": {},
+    "Comments": {},
+    "Couldn't make a copy": {},
+    "Couldn't open the file": {},
+    "Data after the image": {},
+    "Date and time taken": {},
+    "EXIF Fields": {},
+    "EXIF metadata": {},
+    "Editing software": {},
+    "Embedded thumbnail": {},
+    "Everything happens on your iPhone. Nothing is uploaded.": {},
+    "File name": {},
+    "Hold the EXIF": {},
+    "Hold the EXIF opens photos up to %@. Nothing was changed.": {},
+    "IPTC metadata": {},
+    "In this photo": {},
+    "JFIF header": {},
+    "JFIF thumbnail": {},
+    "JPEG photos up to %@. HEIC, Live Photos and videos aren't supported yet.": {},
+    "Kept": {},
+    "Kept so colors look the same.": {},
+    "Kept so the photo stays the right way up. Nothing else is left in its EXIF data.": {},
+    "Lens": {},
+    "Location": {},
+    "Make Clean Copy": {},
+    "Mirrored": {},
+    "Mirrored and turned 90° clockwise": {},
+    "Mirrored and turned 90° counterclockwise": {},
+    "Mirrored upside down": {},
+    "Names and serial numbers": {},
+    "Not a JPEG photo": {},
+    "Not as Expected": {},
+    "Not in the Photo": {},
+    "Nothing found: no location, dates, camera details or other metadata.": {},
+    "Orientation": {},
+    "Other app data": {},
+    "Other camera settings": {},
+    "Part of the file is missing or malformed, so it can't be checked. Nothing was changed.": {},
+    "Photo": {},
+    "Photo preview": {},
+    "Picture": {},
+    "Removed": {},
+    "Saved as %@. Your original stays as it was.": {},
+    "See what a photo carries, then share a copy without its hidden data. Your original is never changed.": {},
+    "Segments": {},
+    "Share or Save Copy": {},
+    "Size": {},
+    "Still in the copy": {},
+    "Technical Details": {},
+    "The copy couldn't be read back to check it, so it isn't offered. Your photo wasn't changed.": {},
+    "The copy couldn't be saved on your iPhone. Free up some storage and try again. Your photo wasn't changed.": {},
+    "The copy keeps the picture exactly as it is: nothing is re-encoded or resized. Your original isn't changed.": {},
+    "The photo couldn't be read. Try choosing it again.": {},
+    "The picture's compressed data is compared byte for byte with the photo's.": {},
+    "This JPEG is damaged": {},
+    "This copy didn't pass the check, so it isn't offered.": {},
+    "This file is too big": {},
+    "This file type isn't supported. Hold the EXIF works with JPEG photos for now.": {},
+    "This is a %@ file. Hold the EXIF works with JPEG photos for now.": {},
+    "This is a video. Hold the EXIF works with JPEG photos for now.": {},
+    "Turned 90° clockwise": {},
+    "Turned 90° counterclockwise": {},
+    "Turned upside down": {},
+    "Type": {},
+    "Unchanged, not re-encoded": {},
+    "XMP metadata": {}
   },
   "version": "1.0"
 }
