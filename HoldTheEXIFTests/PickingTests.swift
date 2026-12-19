@@ -1,6 +1,7 @@
 @testable import HoldTheEXIF
 import PhotosUI
 import SwiftUI
+import UniformTypeIdentifiers
 import XCTest
 
 /// Picking a photo in Photos or Files.
@@ -159,6 +160,21 @@ final class PickingTests: XCTestCase {
     XCTAssertEqual(
       session.problem, .unreadable
     )
+  }
+
+  /// A Photos item is a Live Photo when
+  /// its types say so.
+  func testTellsLivePhotos() {
+    let data = Data(SamplePhoto.plain)
+    let live = Picked(
+      data, types: [.livePhoto, .heic]
+    )
+    XCTAssertTrue(live.isLive)
+    XCTAssertEqual(
+      live.bytes, SamplePhoto.plain
+    )
+    let still = Picked(data, types: [.heic])
+    XCTAssertFalse(still.isLive)
   }
 
   /// A slow Photos pick that finishes after

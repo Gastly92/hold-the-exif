@@ -68,6 +68,17 @@ struct Picked: Sendable {
   let isLive: Bool
 }
 
+extension Picked {
+  /// `data` from an item of `types` (a Live
+  /// Photo's include its own).
+  init(_ data: Data, types: [UTType]) {
+    self.init(
+      bytes: [UInt8](data),
+      isLive: types.contains(.livePhoto)
+    )
+  }
+}
+
 /// Something that gives a photo, such as
 /// an item picked in Photos (none: it has
 /// no photo). It throws a `Problem` to say
@@ -82,16 +93,10 @@ extension PhotosPickerItem: PhotoSource {
   /// so it isn't converted); a Live
   /// Photo's still alone.
   func photo() async throws -> Picked? {
-    let live = supportedContentTypes
-      .contains(.livePhoto)
-    let data = try await loadTransferable(
+    let types = supportedContentTypes
+    return try await loadTransferable(
       type: Data.self
-    )
-    return data.map {
-      Picked(
-        bytes: [UInt8]($0), isLive: live
-      )
-    }
+    ).map { Picked($0, types: types) }
   }
 }
 
