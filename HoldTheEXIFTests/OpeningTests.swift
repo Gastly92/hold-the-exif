@@ -102,6 +102,33 @@ final class OpeningTests: XCTestCase {
     XCTAssertFalse(damaged(parts))
   }
 
+  /// A picture with more pixels than the
+  /// app checks is too big, whatever its
+  /// file size.
+  func testRefusesHugePictures() throws {
+    let huge = try SamplePhoto.sized(
+      width: 20_000, height: 10_000
+    )
+    XCTAssertEqual(
+      Opening.inspect(huge),
+      .failure(.tooLarge)
+    )
+    let iPhone = try SamplePhoto.sized(
+      width: 8064, height: 6048
+    )
+    XCTAssertNoThrow(
+      try Opening.inspect(iPhone).get()
+    )
+    XCTAssertTrue(
+      Problem.tooLarge.message.contains(
+        "100 megapixels"
+      )
+    )
+    // No frame header: no pixels.
+    let none = JPEGFile(segments: [])
+    XCTAssertEqual(none.pixels, 0)
+  }
+
   /// Every problem has a title and a
   /// message, and they differ by cause.
   func testExplainsEveryProblem() {

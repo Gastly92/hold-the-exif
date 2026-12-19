@@ -6,6 +6,17 @@ import ImageIO
 /// app's own reading, so a file that reads
 /// but can't be shown is never offered.
 enum Picture {
+  /// Draws the picture at an eighth of its
+  /// width and height: every byte of it is
+  /// decoded, in a 64th of the memory.
+  private static var small: CFDictionary {
+    [
+      kCGImageSourceSubsampleFactor: 8,
+      kCGImageSourceShouldCacheImmediately:
+        true,
+    ] as CFDictionary
+  }
+
   static func decodes(
     _ bytes: [UInt8]
   ) -> Bool {
@@ -13,13 +24,9 @@ enum Picture {
     let source = CGImageSourceCreateWithData(
       data, nil
     )
-    let now = [
-      kCGImageSourceShouldCacheImmediately:
-        true,
-    ] as CFDictionary
     let image = source.flatMap {
       CGImageSourceCreateImageAtIndex(
-        $0, 0, now
+        $0, 0, small
       )
     }
     return image != nil

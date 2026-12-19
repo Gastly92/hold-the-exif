@@ -87,7 +87,8 @@ enum Problem: Error, Equatable {
   case unsupported(FileKind)
   /// Starts like a JPEG but is damaged.
   case damaged
-  /// Bigger than `Opening.limit`.
+  /// Bigger than `Opening.limit` or
+  /// `Opening.pixelLimit`.
   case tooLarge
   /// The file couldn't be read.
   case unreadable
@@ -133,8 +134,9 @@ enum Problem: Error, Equatable {
     case .tooLarge:
       String(localized: """
         Hold the EXIF opens photos up to \
-        \(Opening.limitText). Nothing was \
-        changed.
+        \(Opening.limitText) and \
+        \(Opening.megapixels) megapixels. \
+        Nothing was changed.
         """)
     case .unreadable:
       String(localized: """
@@ -185,6 +187,14 @@ enum Problem: Error, Equatable {
 enum Opening {
   /// The biggest file opened: 50 MB.
   static let limit = 50_000_000
+  /// The most pixels opened: 100 million,
+  /// twice what an iPhone camera takes, so
+  /// checking a picture stays quick.
+  static let pixelLimit = 100_000_000
+  /// `pixelLimit` in millions.
+  static var megapixels: Int {
+    pixelLimit / 1_000_000
+  }
   /// `limit` for people, e.g. "50 MB".
   static var limitText: String {
     ByteCountFormatter.string(
@@ -207,6 +217,9 @@ enum Opening {
     let file = try? JPEGFile(bytes: bytes)
     guard let file, file.hasPicture else {
       return .failure(.damaged)
+    }
+    guard file.pixels <= pixelLimit else {
+      return .failure(.tooLarge)
     }
     return .success(Inspection(file: file))
   }

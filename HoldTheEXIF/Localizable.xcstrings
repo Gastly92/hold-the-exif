@@ -48,7 +48,7 @@
     "Everything happens on your iPhone. Nothing is uploaded.": {},
     "File name": {},
     "Hold the EXIF": {},
-    "Hold the EXIF opens photos up to %@. Nothing was changed.": {},
+    "Hold the EXIF opens photos up to %@ and %lld megapixels. Nothing was changed.": {},
     "IPTC metadata": {},
     "In this photo": {},
     "JFIF header": {},

@@ -19,7 +19,6 @@ extension ScreenID {
         store: store
       )
     }
-    let session = Session(store: store)
     let bytes: [UInt8]? = switch self {
     case .photo, .copy:
       SamplePhoto.tagged
@@ -34,14 +33,32 @@ extension ScreenID {
     default:
       nil
     }
-    if let bytes {
-      let name = Self.sampleName
-      session.open(bytes, name: name)
+    // As the session would show them; the
+    // samples are known to draw, so ImageIO
+    // isn't asked.
+    var stage = bytes.map {
+      Session.opened(
+        $0,
+        name: Self.sampleName,
+        Opening.inspect($0)
+      )
+    } ?? .start
+    if self == .copy,
+      case .photo(let photo) = stage {
+      let saved = Session.save(
+        photo, in: store
+      )
+      let after = Opening.inspect(
+        saved?.bytes ?? []
+      )
+      stage = Session.compare(
+        photo, saved, after
+      )
     }
-    if self == .copy {
-      session.clean()
-    }
-    return session
+    return Session(
+      stage: stage,
+      store: store
+    )
   }
 
   /// A copy that failed its check: data

@@ -45,8 +45,12 @@ final class ImageIOTests: XCTestCase {
     info[key] as? Info
   }
 
-  /// A small Display P3 picture.
-  private func picture() throws -> CGImage {
+  /// A Display P3 picture, small unless
+  /// asked.
+  private func picture(
+    width: Int = 40,
+    height: Int = 30
+  ) throws -> CGImage {
     let space = try XCTUnwrap(
       CGColorSpace(
         name: CGColorSpace.displayP3
@@ -55,8 +59,8 @@ final class ImageIOTests: XCTestCase {
     let context = try XCTUnwrap(
       CGContext(
         data: nil,
-        width: 40,
-        height: 30,
+        width: width,
+        height: height,
         bitsPerComponent: 8,
         bytesPerRow: 0,
         space: space,
@@ -83,7 +87,10 @@ final class ImageIOTests: XCTestCase {
   /// `picture()` turned (EXIF orientation
   /// 6), written by ImageIO with a
   /// location, camera and date.
-  private func written() throws -> [UInt8] {
+  private func written(
+    width: Int = 40,
+    height: Int = 30
+  ) throws -> [UInt8] {
     let data = NSMutableData()
     let type = UTType.jpeg.identifier
     let out = try XCTUnwrap(
@@ -116,7 +123,9 @@ final class ImageIOTests: XCTestCase {
     ]
     CGImageDestinationAddImage(
       out,
-      try picture(),
+      try picture(
+        width: width, height: height
+      ),
       properties as CFDictionary
     )
     XCTAssertTrue(
@@ -216,6 +225,34 @@ final class ImageIOTests: XCTestCase {
       after[width] as? Int,
       before[width] as? Int
     )
+  }
+
+  /// A full-size iPhone photo (48
+  /// megapixels) opens, and its copy
+  /// checks out.
+  func testOpensAFullSizePhoto()
+    async throws {
+    let width = 8064
+    let height = 6048
+    let bytes = try written(
+      width: width, height: height
+    )
+    let photo = try await Session.check(
+      bytes
+    )
+    .get()
+    XCTAssertEqual(
+      photo.file.pixels, width * height
+    )
+    let clean = Cleaner.clean(photo.file)
+    let copy = try await Session.check(
+      clean.bytes
+    )
+    .get()
+    let report = Report(
+      before: photo, after: copy
+    )
+    XCTAssertTrue(report.isClean)
   }
 
   /// Only bytes ImageIO can draw count as a

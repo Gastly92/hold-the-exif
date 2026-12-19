@@ -101,6 +101,23 @@ struct JPEGFile: Equatable {
     return frame && scan
   }
 
+  /// How many pixels the picture has, as
+  /// its frame header says (0: no header).
+  var pixels: Int {
+    let frame = segments.first {
+      Self.frames.contains($0.marker)
+    }
+    let head = frame?.payload ?? []
+    guard head.count >= 5 else {
+      return 0
+    }
+    let height = Int(head[1]) << 8
+      | Int(head[2])
+    let width = Int(head[3]) << 8
+      | Int(head[4])
+    return width * height
+  }
+
   /// Reads `bytes`, or throws `Failure`.
   init(bytes: [UInt8]) throws {
     guard bytes.starts(with: [0xFF, 0xD8])
