@@ -24,9 +24,7 @@ struct Checked {
     _ bytes: [UInt8]
   ) -> Result<Self, Problem> {
     Opening.inspect(bytes).flatMap { found in
-      let image = Picture.draw(
-        bytes, pixels: found.file.pixels
-      )
+      let image = Picture.draw(bytes)
       guard let image else {
         return .failure(.damaged)
       }
@@ -49,36 +47,45 @@ struct Checked {
 /// reading, so a file that reads but can't
 /// be shown is never offered.
 enum Picture {
-  /// The most pixels a drawing has (about
-  /// 1,400 × 1,000).
-  static let limit = 1_500_000
+  /// The longest side of a drawing, in
+  /// pixels.
+  static let side = 1200
 
-  /// The picture drawn at a half, quarter
-  /// or eighth of its width and height, so
-  /// it has at most `limit` pixels (or
-  /// `pixels` / 64): every byte of it is
-  /// decoded, in bounded memory. Nil if
-  /// it can't be drawn.
+  /// ImageIO's option to draw from the
+  /// picture itself, never from a thumbnail
+  /// stored in the file (its name is too
+  /// long to indent).
+  private static var fromPicture: CFString {
+kCGImageSourceCreateThumbnailFromImageAlways
+  }
+
+  /// The picture drawn with its longest
+  /// side at most `side` pixels: every byte
+  /// of it is decoded, in bounded memory.
+  /// Nil if it can't be drawn, or ImageIO
+  /// drew it bigger.
   static func draw(
-    _ bytes: [UInt8],
-    pixels: Int
+    _ bytes: [UInt8]
   ) -> CGImage? {
-    let factor = [1, 2, 4].first {
-      pixels / ($0 * $0) <= limit
-    } ?? 8
-    let options = [
-      kCGImageSourceSubsampleFactor: factor,
+    let options: [CFString: Any] = [
+      fromPicture: true,
+      kCGImageSourceThumbnailMaxPixelSize:
+        side,
       kCGImageSourceShouldCacheImmediately:
         true,
-    ] as CFDictionary
+    ]
     let data = Data(bytes) as CFData
     let source = CGImageSourceCreateWithData(
       data, nil
     )
-    return source.flatMap {
-      CGImageSourceCreateImageAtIndex(
-        $0, 0, options
+    let image = source.flatMap {
+      CGImageSourceCreateThumbnailAtIndex(
+        $0, 0, options as CFDictionary
       )
+    }
+    return image.flatMap {
+      max($0.width, $0.height) <= side
+        ? $0 : nil
     }
   }
 

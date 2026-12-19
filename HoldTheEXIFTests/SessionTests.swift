@@ -149,7 +149,34 @@ final class SessionTests: XCTestCase {
     let task = session.working
     session.startOver()
     await task?.value
+    await session.working?.value
     XCTAssertTrue(session.isAtStart)
+    let left = try? FileManager.default
+      .contentsOfDirectory(
+        atPath: folder.path(
+          percentEncoded: false
+        )
+      )
+    XCTAssertEqual(left ?? [], [])
+  }
+
+  /// A second tap while a copy is being
+  /// made does nothing.
+  func testCopiesOnce() async {
+    let session = Session(store: exports)
+    await session.open(
+      SamplePhoto.tagged,
+      name: nil,
+      request: session.request
+    )
+    session.clean()
+    XCTAssertTrue(session.isCopying)
+    let first = session.request
+    session.clean()
+    XCTAssertEqual(session.request, first)
+    await session.working?.value
+    XCTAssertFalse(session.isCopying)
+    XCTAssertNotNil(session.copy)
   }
 
   /// Each screen's session is at its state.

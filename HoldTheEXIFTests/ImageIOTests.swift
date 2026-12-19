@@ -267,8 +267,7 @@ final class ImageIOTests: XCTestCase {
     )
     let shown = photo.drawing
     XCTAssertLessThanOrEqual(
-      shown.image.width * shown.image.height,
-      Picture.limit
+      shown.image.width, Picture.side
     )
     XCTAssertEqual(shown.orientation, .right)
     session.clean()

@@ -90,6 +90,8 @@ final class Session {
   /// work shows its result only if nothing
   /// newer came since.
   private(set) var request = 0
+  /// Whether a copy is being made.
+  private(set) var isCopying = false
   private let exporter: Exporter
 
   init(
@@ -137,6 +139,7 @@ final class Session {
   private func forget() {
     working?.cancel()
     working = nil
+    isCopying = false
     request += 1
   }
 
@@ -149,6 +152,7 @@ final class Session {
     guard mine == request else {
       return
     }
+    isCopying = false
     stage = next
   }
 
@@ -240,16 +244,21 @@ final class Session {
   /// compares it with the photo, away from
   /// the main actor.
   func clean() {
-    guard case .photo(let photo) = stage
+    guard case .photo(let photo) = stage,
+      !isCopying
     else { return }
     forget()
+    isCopying = true
     let mine = request
     working = Task {
       let made = await exporter.copy(
-        of: photo.inspection
+        of: photo.inspection,
+        generation: mine
       )
-      let next = Self.copied(photo, made)
-      show(next, request: mine)
+      if let made {
+        let next = Self.copied(photo, made)
+        show(next, request: mine)
+      }
     }
   }
 
@@ -282,7 +291,10 @@ final class Session {
     // running (`choose`).
     photoItem = nil
     stage = .start
-    working = Task { await exporter.clear() }
+    let mine = request
+    working = Task {
+      await exporter.clear(generation: mine)
+    }
   }
 
   /// The file at `url` (picked in Files),

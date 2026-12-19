@@ -86,6 +86,7 @@ struct PhotoView: View {
       ) {
         session.clean()
       }
+      .disabled(session.isCopying)
     } footer: {
       Text("""
         The copy keeps the picture exactly \

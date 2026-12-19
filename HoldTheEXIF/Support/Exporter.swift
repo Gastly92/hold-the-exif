@@ -5,22 +5,50 @@ import Foundation
 /// and away from the main actor.
 actor Exporter {
   private let store: any CopyStore
+  /// The newest work done (each comes
+  /// with a number that grows: the
+  /// session's request).
+  private var newest = 0
 
   init(store: any CopyStore) {
     self.store = store
   }
 
-  /// Deletes every copy saved.
-  func clear() {
+  /// Deletes every copy saved, unless
+  /// newer work came.
+  func clear(generation: Int) {
+    guard take(generation) else {
+      return
+    }
     store.clear()
   }
 
   /// A checked clean copy of `photo`, or
-  /// why not.
+  /// why not; nil, touching no file, if
+  /// newer work came or it was cancelled.
   func copy(
-    of photo: Inspection
-  ) -> sending Result<Copy, Problem> {
-    Self.copy(of: photo, in: store)
+    of photo: Inspection,
+    generation: Int
+  ) -> sending Result<Copy, Problem>? {
+    guard take(generation) else {
+      return nil
+    }
+    return Self.copy(of: photo, in: store)
+  }
+
+  /// Whether work numbered `generation`
+  /// may run (it isn't cancelled and no
+  /// newer work ran); if so, it's newest.
+  /// Nothing awaits while work runs, so
+  /// it runs whole.
+  private func take(
+    _ generation: Int
+  ) -> Bool {
+    guard generation >= newest,
+      !Task.isCancelled
+    else { return false }
+    newest = generation
+    return true
   }
 
   /// A clean copy of `photo` saved in
