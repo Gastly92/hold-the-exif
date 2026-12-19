@@ -19,11 +19,6 @@ struct DetailsView: View {
 
   var body: some View {
     List {
-      Section("Segments") {
-        ForEach(parts.indices, id: \.self) {
-          segment(parts[$0])
-        }
-      }
       if !entries.isEmpty {
         Section("EXIF Fields") {
           ForEach(
@@ -32,6 +27,11 @@ struct DetailsView: View {
           ) {
             field(entries[$0])
           }
+        }
+      }
+      Section("Segments") {
+        ForEach(parts.indices, id: \.self) {
+          segment(parts[$0])
         }
       }
       trailer

@@ -31,24 +31,57 @@ enum SamplePhoto {
   /// XMP, IPTC, a comment and a second
   /// picture after its end.
   static var tagged: [UInt8] {
+    adding(
+      [
+        .init(marker: 0xE1, payload: exif),
+        .init(marker: 0xE1, payload: xmp),
+        .init(marker: 0xED, payload: iptc),
+        .init(
+          marker: 0xFE,
+          payload: Array("Sample photo".utf8)
+        ),
+      ],
+      trailer: plain
+    )
+  }
+
+  /// `plain` turned 90°, with one more EXIF
+  /// field (raw bytes) and a few bytes after
+  /// its end: few enough rows to fit on one
+  /// screen.
+  static var turned: [UInt8] {
+    let version = TIFFDirectory(fields: [
+      (0x9000, .bytes(Array("0232".utf8))),
+    ])
+    let main = TIFFDirectory(fields: [
+      (0x0112, .short(6)),
+      (0x8769, .directory(version)),
+    ])
+    let payload = Exif.prefix
+      + TIFFWriter.bytes(main)
+    let segment = JPEGFile.Segment(
+      marker: 0xE1, payload: payload
+    )
+    return adding(
+      [segment], trailer: [1, 2, 3, 4]
+    )
+  }
+
+  /// `plain` with `extra` segments after
+  /// its JFIF header and `trailer` after
+  /// its end.
+  private static func adding(
+    _ extra: [JPEGFile.Segment],
+    trailer: [UInt8]
+  ) -> [UInt8] {
     let empty = JPEGFile(segments: [])
     let read = try? JPEGFile(bytes: plain)
-    let file = read ?? empty
-    let extra: [JPEGFile.Segment] = [
-      .init(marker: 0xE1, payload: exif),
-      .init(marker: 0xE1, payload: xmp),
-      .init(marker: 0xED, payload: iptc),
-      .init(
-        marker: 0xFE,
-        payload: Array("Sample photo".utf8)
-      ),
-    ]
-    let parts = file.segments
+    let parts = (read ?? empty).segments
     let all = Array(parts.prefix(1)) + extra
       + Array(parts.dropFirst())
     return JPEGFile(
       segments: all,
-      trailer: plain
+      trailer: trailer
     )
     .bytes
   }

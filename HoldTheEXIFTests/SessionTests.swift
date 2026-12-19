@@ -160,6 +160,7 @@ final class SessionTests: XCTestCase {
     // Ending access that was never granted
     // is harmless.
     Session.release(url, scoped: true)
+    Session.release(url, scoped: false)
   }
 
   func testTellsFilePicksApart() {

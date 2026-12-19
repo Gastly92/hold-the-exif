@@ -21,8 +21,10 @@ extension ScreenID {
     }
     let session = Session(store: store)
     let bytes: [UInt8]? = switch self {
-    case .photo, .details, .copy:
+    case .photo, .copy:
       SamplePhoto.tagged
+    case .turned, .details:
+      SamplePhoto.turned
     case .plainPhoto:
       SamplePhoto.plain
     case .notJPEG:

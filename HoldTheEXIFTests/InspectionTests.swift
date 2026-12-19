@@ -58,6 +58,20 @@ final class InspectionTests: XCTestCase {
     }
   }
 
+  /// The turned sample: one other field,
+  /// a few trailing bytes, the turn.
+  func testTurnedSample() throws {
+    let photo = try inspect(
+      SamplePhoto.turned
+    )
+    XCTAssertEqual(
+      photo.findings.map(\.detail),
+      [.count(1), .bytes(4), .turned(6)]
+    )
+    let field = photo.exif?.entries.last
+    XCTAssertEqual(field?.field.size, 4)
+  }
+
   func testPlainPhotoHasNothing() throws {
     let photo = try inspect(
       SamplePhoto.plain
