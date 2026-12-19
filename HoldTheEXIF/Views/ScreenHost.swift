@@ -19,30 +19,19 @@ struct ScreenHost: View {
     store: any CopyStore = Exports()
   ) {
     self.init(
-      screen: screen,
       session: screen.session(store: store),
-      done: screen.done
+      done: screen.done,
+      screen: screen
     )
   }
 
-  /// The Share extension: `session` opens
-  /// the photo shared, and Done calls
-  /// `done`.
+  /// `session`'s screens, with Done calling
+  /// `done` if given: the Share extension
+  /// opens the photo shared this way.
   init(
     session: Session,
-    done: @escaping Done
-  ) {
-    self.init(
-      screen: .start,
-      session: session,
-      done: done
-    )
-  }
-
-  private init(
-    screen: ScreenID,
-    session: Session,
-    done: Done?
+    done: Done?,
+    screen: ScreenID = .start
   ) {
     self.screen = screen
     self.done = done
