@@ -27,11 +27,11 @@ struct CopyView: View {
       if report.isClean {
         share
       }
+      kept
       rows(
         "Removed",
         kinds: report.kinds(.removed)
       )
-      kept
       wrong
       Section {
         LabeledContent("Picture") { picture }
