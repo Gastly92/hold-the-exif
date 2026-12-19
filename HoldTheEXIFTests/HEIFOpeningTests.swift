@@ -7,22 +7,25 @@ final class HEIFOpeningTests: XCTestCase {
   private typealias Box = HEIFFile.Box
 
   /// An item a picture needs that isn't a
-  /// picture (here a tile, or the primary
-  /// item) is never kept as picture data:
-  /// the photo is refused.
+  /// picture the app checks (here a tile,
+  /// or the primary item) is never kept as
+  /// picture data: the photo is refused. A
+  /// JPEG item could hold its own EXIF.
   func testRefusesItemsThatArentPictures() {
     let size = BoxWriter.number(0, 4)
       + BoxWriter.number(2, 4)
       + BoxWriter.number(2, 4)
     let ispe = Box(type: "ispe", body: size)
-    for type in ["Exif", "mime"] {
+    for type in ["Exif", "mime", "jpeg"] {
       let tiled = HEIFFile(
         brands: Array("heic".utf8),
         handler: [],
         primary: 1,
         items: [
           Samples.item(1, "grid", uses: [1]),
-          Samples.item(2, type, data: [7]),
+          Samples.item(
+            2, type, data: SamplePhoto.tagged
+          ),
         ],
         properties: [ispe],
         links: [Samples.link("dimg", 1, [2])]

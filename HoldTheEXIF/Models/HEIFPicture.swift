@@ -34,11 +34,12 @@ extension HEIFFile {
   ]
 
   /// Item types that are pictures: coded
-  /// (HEVC, AV1, JPEG) or made of others
-  /// (a grid, an overlay, an identity).
+  /// (HEVC, AV1) or made of others (a grid,
+  /// an overlay, an identity). Not JPEG
+  /// items: one can hold its own metadata,
+  /// which a copy couldn't check.
   private static let pictureTypes: Set = [
-    "hvc1", "av01", "jpeg", "grid", "iovl",
-    "iden",
+    "hvc1", "av01", "grid", "iovl", "iden",
   ]
 
   /// Whether item `id` is a picture.
