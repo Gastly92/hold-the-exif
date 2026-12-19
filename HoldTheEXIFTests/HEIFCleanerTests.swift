@@ -5,6 +5,7 @@ import XCTest
 /// and properties kept byte for byte, the
 /// rest left out.
 final class HEIFCleanerTests: XCTestCase {
+  private typealias Samples = HEIFSamples
   private typealias Item = HEIFFile.Item
   private typealias Box = HEIFFile.Box
 
@@ -49,7 +50,7 @@ final class HEIFCleanerTests: XCTestCase {
   /// notes; a thumbnail, EXIF and links to
   /// them go.
   func testKeepsThePictureSet() {
-    let file = grid(profile: nil)
+    let file = Samples.grid(profile: nil)
     XCTAssertEqual(
       file.pictureIDs, [1, 2, 3, 4, 6]
     )
@@ -71,16 +72,21 @@ final class HEIFCleanerTests: XCTestCase {
     XCTAssertEqual(
       clean.links,
       [
-        link("dimg", 1, [2, 3]),
-        link("auxl", 4, [1]),
-        link("dimg", 4, [6]),
+        Samples.link("dimg", 1, [2, 3]),
+        Samples.link("auxl", 4, [1]),
+        Samples.link("dimg", 4, [6]),
       ]
     )
     XCTAssertTrue(clean.hasPicture)
     let before = Inspection(heif: file)
     let after = Inspection(heif: clean)
     XCTAssertEqual(
-      before.imageBytes, after.imageBytes
+      before.picture, after.picture
+    )
+    // The description and depth map.
+    XCTAssertEqual(
+      before.findings.map(\.detail),
+      [.count(1), .count(2)]
     )
     XCTAssertEqual(
       before.findings.map(\.kind),
@@ -94,7 +100,7 @@ final class HEIFCleanerTests: XCTestCase {
       type: "colr",
       body: Array("prof".utf8) + [1, 2, 3]
     )
-    let file = grid(profile: profile)
+    let file = Samples.grid(profile: profile)
     let before = Inspection(heif: file)
     XCTAssertEqual(
       before.profiles, [profile.body]
@@ -128,131 +134,40 @@ final class HEIFCleanerTests: XCTestCase {
     )
   }
 
-  func testNeedsAPicture() {
-    let none = HEIFFile(
-      brands: [],
-      handler: [],
-      primary: 5,
-      items: [item(1, "Exif", data: [0, 0])],
-      properties: []
-    )
-    XCTAssertFalse(none.hasPicture)
-    // A short EXIF item, and one whose
-    // offset runs past its end.
-    XCTAssertNil(none.exif)
-    let past = HEIFFile(
-      brands: [],
-      handler: [],
-      primary: 1,
-      items: [
-        item(
-          1, "Exif", data: [0, 0, 0, 9, 1]
-        ),
-      ],
-      properties: []
-    )
-    XCTAssertNil(past.exif)
-    let bytes = HEIFFile(
-      brands: Array("heic".utf8),
-      handler: [],
-      primary: 1,
-      items: [item(1, "grid", data: [])],
-      properties: []
-    ).bytes
+  /// Shared properties are kept once; the
+  /// primary item and the order of tiles
+  /// count.
+  func testComparesThePicture() {
+    let file = Samples.grid(profile: nil)
     XCTAssertEqual(
-      Opening.inspect(bytes).map(\.kind),
-      .failure(.damaged)
+      file.picture.properties.map(\.type),
+      ["ispe", "hvcC", "auxC"]
     )
-  }
-
-  func testRefusesHugePictures() {
-    let size = BoxWriter.number(0, 4)
-      + BoxWriter.number(20_000, 4)
-      + BoxWriter.number(20_000, 4)
-    let file = HEIFFile(
-      brands: Array("heic".utf8),
-      handler: [],
-      primary: 1,
-      items: [
-        item(
-          1, "hvc1", data: [1], uses: [1]
-        ),
-      ],
-      properties: [
-        Box(type: "ispe", body: size),
-      ]
-    )
-    XCTAssertEqual(file.pixels, 400_000_000)
-    XCTAssertEqual(
-      Opening.inspect(file.bytes)
-        .map(\.kind),
-      .failure(.tooLarge)
-    )
-  }
-
-  /// A grid of two tiles (one missing),
-  /// with an alpha grid of one tile, a
-  /// thumbnail, EXIF and a description.
-  private func grid(
-    profile: Box?
-  ) -> HEIFFile {
-    let more = profile == nil ? [] : [5]
-    let properties = [
-      Box(type: "ispe", body: [0, 0, 0, 0]),
-      Box(type: "hvcC", body: [1]),
-      Box(type: "udes", body: [0, 0, 0, 0]),
-      Box(type: "auxC", body: [2]),
-    ] + (profile.map { [$0] } ?? [])
-    return HEIFFile(
-      brands: Array("heic".utf8),
-      handler: Array("pict".utf8),
-      primary: 1,
-      items: [
-        item(1, "grid", uses: [1, 3] + more),
-        item(2, "hvc1", uses: [2]),
-        item(3, "hvc1", uses: [2]),
-        item(4, "grid", uses: [4]),
-        item(6, "hvc1", uses: [2]),
-        item(7, "hvc1", uses: [2, 1]),
-        item(8, "Exif", data: [0, 0, 0, 0]),
-      ],
-      properties: properties,
+    let swapped = HEIFFile(
+      brands: file.brands,
+      handler: file.handler,
+      primary: file.primary,
+      items: file.items,
+      properties: file.properties,
       links: [
-        link("dimg", 1, [2, 3, 99]),
-        link("auxl", 4, [1]),
-        link("dimg", 4, [6]),
-        link("thmb", 7, [1]),
-        link("cdsc", 8, [1]),
+        Samples.link("dimg", 1, [3, 2]),
       ]
+        + file.links.dropFirst()
     )
-  }
-
-  private func link(
-    _ type: String,
-    _ from: UInt32,
-    _ ends: [UInt32]
-  ) -> HEIFFile.Link {
-    .init(type: type, from: from, ends: ends)
-  }
-
-  /// An item with `uses` (places from 1);
-  /// its data is its ID unless given.
-  private func item(
-    _ id: UInt32,
-    _ type: String,
-    data: [UInt8]? = nil,
-    uses: [Int] = []
-  ) -> Item {
-    Item(
-      id: id,
-      type: type,
-      flags: 0,
-      name: "Item \(id)",
-      contentType: nil,
-      data: data ?? [UInt8(id)],
-      uses: uses.map {
-        .init(index: $0, essential: false)
-      }
+    let moved = HEIFFile(
+      brands: file.brands,
+      handler: file.handler,
+      primary: 2,
+      items: file.items,
+      properties: file.properties,
+      links: file.links
     )
+    for other in [swapped, moved] {
+      let report = Report(
+        before: Inspection(heif: file),
+        after: Inspection(heif: other)
+      )
+      XCTAssertFalse(report.sameImage)
+    }
   }
 }

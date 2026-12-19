@@ -40,9 +40,8 @@ struct Report: Equatable {
     before: Inspection,
     after: Inspection
   ) {
-    let picture = before.imageBytes
-    sameImage = before.kind == after.kind
-      && picture == after.imageBytes
+    sameImage = before.picture
+      == after.picture
     rows = Kind.allCases.map {
       Row(
         kind: $0,

@@ -141,6 +141,7 @@ final class OpeningTests: XCTestCase {
       .unsupported(.unknown),
       .damaged,
       .tooLarge,
+      .unknownPart,
       .unreadable,
       .notSaved,
       .unchecked,
@@ -158,7 +159,7 @@ final class OpeningTests: XCTestCase {
       )
     )
     XCTAssertEqual(
-      Set(all.map(\.title)).count, 5
+      Set(all.map(\.title)).count, 6
     )
   }
 }

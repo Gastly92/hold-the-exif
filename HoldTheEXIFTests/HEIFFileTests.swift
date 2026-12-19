@@ -194,7 +194,7 @@ final class HEIFFileTests: XCTestCase {
         .first?.body,
       [149]
     )
-    XCTAssertEqual(back.pixels, 0)
+    XCTAssertNil(back.pixels)
   }
 
   /// Items in the item data box, a base

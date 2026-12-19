@@ -11,16 +11,31 @@ extension HEIFFile {
     [0, -1, -1, 0], [0, 1, -1, 0],
   ]
 
-  /// Property types that hold text about
-  /// the photo, not how it looks.
-  static let noteTypes: Set<String> = [
-    "udes",
+  /// Property types that say how a picture
+  /// is coded, sized, colored, cropped,
+  /// turned or used: all a clean copy keeps.
+  static let lookTypes: Set<String> = [
+    "hvcC", "av1C", "ispe", "pixi", "colr",
+    "clap", "irot", "imir", "pasp", "clli",
+    "mdcv", "cclv", "amve", "auxC", "lsel",
+    "a1op", "a1lx", "rloc",
+  ]
+
+  /// The auxiliary pictures a clean copy
+  /// keeps, by type: alpha, needed to show
+  /// the picture, and Apple's HDR gain
+  /// map. Depth maps and mattes go.
+  private static let auxiliaries = [
+    "urn:mpeg:mpegB:cicp:systems:"
+      + "auxiliary:alpha",
+    "urn:mpeg:hevc:2015:auxid:1",
+    "urn:com:apple:photo:2020:aux:"
+      + "hdrgainmap",
   ]
 
   /// The items that make up the picture:
   /// the primary item, the tiles it's made
-  /// of, and the pictures that go with it
-  /// (an alpha, depth or HDR map), each
+  /// of, and its alpha and HDR map, each
   /// with its own tiles.
   var pictureIDs: [UInt32] {
     var found: [UInt32] = []
@@ -32,8 +47,44 @@ extension HEIFFile {
       found.append(id)
       next += linked(from: id, "dimg")
       next += linking(to: id, "auxl")
+        .filter(isKeptAuxiliary)
     }
     return found.sorted()
+  }
+
+  /// Whether item `id` is an auxiliary
+  /// picture of a type a copy keeps.
+  private func isKeptAuxiliary(
+    _ id: UInt32
+  ) -> Bool {
+    let auxC = properties(of: id).first {
+      $0.type == "auxC"
+    }
+    // A full box: version and flags, then
+    // the type's name.
+    var read = BoxReader(
+      Array((auxC?.body ?? []).dropFirst(4))
+    )
+    return Self.auxiliaries.contains(
+      read.text()
+    )
+  }
+
+  /// Whether a picture item needs a
+  /// property the app doesn't know to be
+  /// shown: then no copy can be checked.
+  var needsUnknown: Bool {
+    pictureIDs.compactMap(item).contains {
+      $0.uses.contains { use in
+        let box = properties[
+          safe: use.index - 1
+        ]
+        let known = box.map {
+          Self.lookTypes.contains($0.type)
+        } ?? true
+        return use.essential && !known
+      }
+    }
   }
 
   /// Thumbnails of the picture.
@@ -71,11 +122,12 @@ extension HEIFFile {
       + notes.count
   }
 
-  /// Properties that are notes about the
-  /// photo, such as a description.
+  /// Properties that don't change how the
+  /// picture looks, such as a description:
+  /// a copy leaves them out.
   var notes: [Box] {
     properties.filter {
-      Self.noteTypes.contains($0.type)
+      !Self.lookTypes.contains($0.type)
     }
   }
 
@@ -144,8 +196,10 @@ extension HEIFFile {
   }
 
   /// How many pixels the picture has, as
-  /// its size property says (0: none).
-  var pixels: Int {
+  /// its size property says: nil if it has
+  /// none or a side is 0, `Int.max` if
+  /// there are more than that.
+  var pixels: Int? {
     let ispe = properties(of: primary)
       .first { $0.type == "ispe" }
     var read = BoxReader(ispe?.body ?? [])
@@ -154,7 +208,14 @@ extension HEIFFile {
       read.number(4),
       read.number(4)
     )
-    return size.map { $0.1 * $0.2 } ?? 0
+    guard let size, size.1 > 0, size.2 > 0
+    else { return nil }
+    let area = size.1
+      .multipliedReportingOverflow(
+        by: size.2
+      )
+    return area.overflow
+      ? Int.max : area.partialValue
   }
 
   /// Whether there's a picture to show:
@@ -167,23 +228,6 @@ extension HEIFFile {
     return !main.data.isEmpty
       || !linked(from: primary, "dimg")
         .isEmpty
-  }
-
-  /// The picture as stored: each picture
-  /// item's type, bytes and properties but
-  /// notes, in order of ID. A clean copy
-  /// keeps them byte for byte.
-  var imageBytes: [UInt8] {
-    pictureIDs.compactMap(item).flatMap {
-      let looks = properties(of: $0.id)
-        .filter {
-          !Self.noteTypes.contains($0.type)
-        }
-      return Array($0.type.utf8) + $0.data
-        + looks.flatMap {
-          Array($0.type.utf8) + $0.body
-        }
-    }
   }
 
   /// `turns` matrices multiplied: `lhs`

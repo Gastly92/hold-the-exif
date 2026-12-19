@@ -17,9 +17,11 @@ extension HEIFFile {
       idat: [UInt8]
     ) throws -> [UInt8] {
       let source = inIdat ? idat : file
+      let (sum, over) = offset
+        .addingReportingOverflow(length)
       let end = length == 0
-        ? source.count : offset + length
-      guard offset >= 0, offset <= end,
+        ? source.count : sum
+      guard !over, offset <= end,
         end <= source.count
       else { throw Failure.damaged }
       return Array(source[offset..<end])
@@ -114,9 +116,14 @@ extension HEIFFile {
         let offset = try read.number(
           offsetSize
         )
+        let start = base
+          .addingReportingOverflow(offset)
+        guard !start.overflow else {
+          throw Failure.damaged
+        }
         return Extent(
           inIdat: method == 1,
-          offset: base + offset,
+          offset: start.partialValue,
           length: try read.number(lengthSize)
         )
       }

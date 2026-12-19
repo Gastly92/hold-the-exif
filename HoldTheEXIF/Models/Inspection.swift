@@ -103,6 +103,13 @@ struct Inspection: Equatable {
     case heif(HEIFFile)
   }
 
+  /// A picture as stored: a JPEG's tables,
+  /// frame and scans, or a HEIF picture.
+  enum Stored: Equatable {
+    case jpeg([UInt8])
+    case heif(HEIFFile.Picture)
+  }
+
   /// One segment (JPEG) or item or box
   /// (HEIF), for the technical view.
   struct Part: Equatable {
@@ -126,7 +133,7 @@ struct Inspection: Equatable {
     /// EXIF data doesn't say (a thumbnail
     /// in it adds one).
     let counts: [Kind: Int]
-    let imageBytes: [UInt8]
+    let picture: Stored
     let profiles: [[UInt8]]
     let trailer: Int
   }
@@ -161,7 +168,7 @@ struct Inspection: Equatable {
   let turn: Int
   /// The picture as stored, which a clean
   /// copy keeps byte for byte.
-  let imageBytes: [UInt8]
+  let picture: Stored
   /// Each color profile's bytes, in order.
   let profiles: [[UInt8]]
   /// Bytes after the end of the image.
@@ -183,7 +190,7 @@ struct Inspection: Equatable {
     parts = read.parts
     exif = read.exif
     turn = read.turn
-    imageBytes = read.imageBytes
+    picture = read.picture
     profiles = read.profiles
     trailer = read.trailer
     let all = Kind.allCases

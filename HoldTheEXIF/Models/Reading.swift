@@ -40,7 +40,7 @@ extension Inspection.Reading {
       .colorProfile: count(.colorProfile),
       .thumbnail: thumbnails.count,
     ]
-    imageBytes = file.imageBytes
+    picture = .jpeg(file.imageBytes)
     profiles = file.segments
       .filter { Role($0) == .colorProfile }
       .map(\.payload)
@@ -89,7 +89,7 @@ extension Inspection.Reading {
       .otherData: file.otherCount,
       .thumbnail: thumbnails.count,
     ]
-    imageBytes = file.imageBytes
+    picture = .heif(file.picture)
     profiles = file.profiles
     trailer = 0
   }

@@ -53,6 +53,15 @@ final class HEIFDamageTests: XCTestCase {
     let manyExtents: [UInt8] = [
       0, 0, 0, 1, 0, 1, 0, 0, 0xFF, 0xFF,
     ]
+    let most = BoxWriter.number(Int.max, 8)
+    let one = BoxWriter.number(1, 8)
+    let zero = BoxWriter.number(0, 8)
+    // 8-byte offsets, lengths and bases;
+    // item 1 from the file, one extent.
+    let head: [UInt8] = [
+      0x88, 0x80, 0, 1, 0, 1, 0, 0, 0, 0,
+    ]
+    let extent: [UInt8] = [0, 1]
     let cases = [
       // A location by item offset.
       BoxWriter.full(
@@ -67,6 +76,21 @@ final class HEIFDamageTests: XCTestCase {
       ),
       // Too many extents.
       BoxWriter.full("iloc", manyExtents),
+      // A base and offset too big to add.
+      BoxWriter.full(
+        "iloc",
+        version: 1,
+        flags: 0,
+        head + most + extent + one + one
+      ),
+      // An offset and length too big to
+      // add.
+      BoxWriter.full(
+        "iloc",
+        version: 1,
+        flags: 0,
+        head + zero + extent + most + one
+      ),
     ]
     refuses(cases.map {
       Maker.picture($0, entries)

@@ -91,6 +91,10 @@ enum Problem: Error, Equatable {
   /// Bigger than `Opening.limit` or
   /// `Opening.pixelLimit`.
   case tooLarge
+  /// A HEIC needs a property the app
+  /// doesn't know to be shown, so a copy
+  /// couldn't be checked.
+  case unknownPart
   /// The file couldn't be read.
   case unreadable
   /// The copy couldn't be saved.
@@ -112,6 +116,10 @@ enum Problem: Error, Equatable {
     case .tooLarge:
       String(
         localized: "This file is too big"
+      )
+    case .unknownPart:
+      String(
+        localized: "Can't check this photo"
       )
     case .unreadable:
       String(
@@ -140,6 +148,13 @@ enum Problem: Error, Equatable {
         \(Opening.limitText) and \
         \(Opening.megapixels) megapixels. \
         Nothing was changed.
+        """)
+    case .unknownPart:
+      String(localized: """
+        This HEIC needs a part Hold the \
+        EXIF doesn't know to show its \
+        picture, so a clean copy couldn't \
+        be checked. Nothing was changed.
         """)
     case .unreadable:
       String(localized: """
@@ -221,7 +236,7 @@ enum Opening {
     guard bytes.count <= limit else {
       return .failure(.tooLarge)
     }
-    let found: Opened?
+    let found: Result<Opened, Problem>
     switch FileKind(bytes) {
     case .jpeg:
       found = jpeg(bytes)
@@ -230,40 +245,43 @@ enum Opening {
     case let kind:
       return .failure(.unsupported(kind))
     }
-    guard let found else {
-      return .failure(.damaged)
+    return found.flatMap {
+      $0.pixels <= pixelLimit
+        ? .success($0.photo)
+        : .failure(.tooLarge)
     }
-    guard found.pixels <= pixelLimit else {
-      return .failure(.tooLarge)
-    }
-    return .success(found.photo)
   }
 
   /// A JPEG with a picture, and how many
   /// pixels it has.
   private static func jpeg(
     _ bytes: [UInt8]
-  ) -> Opened? {
+  ) -> Result<Opened, Problem> {
     let file = try? JPEGFile(bytes: bytes)
     guard let file, file.hasPicture else {
-      return nil
+      return .failure(.damaged)
     }
-    return (
-      Inspection(file: file), file.pixels
+    return .success(
+      (Inspection(file: file), file.pixels)
     )
   }
 
-  /// A HEIF photo with a picture, and how
-  /// many pixels it has.
+  /// A HEIF photo with a picture of a
+  /// known size, and how many pixels it
+  /// has; refused if showing it needs a
+  /// property the app doesn't know.
   private static func heif(
     _ bytes: [UInt8]
-  ) -> Opened? {
+  ) -> Result<Opened, Problem> {
     let file = try? HEIFFile(bytes: bytes)
-    guard let file, file.hasPicture else {
-      return nil
+    guard let file, file.hasPicture,
+      let pixels = file.pixels
+    else { return .failure(.damaged) }
+    guard !file.needsUnknown else {
+      return .failure(.unknownPart)
     }
-    return (
-      Inspection(heif: file), file.pixels
+    return .success(
+      (Inspection(heif: file), pixels)
     )
   }
 }
