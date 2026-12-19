@@ -16,3 +16,5 @@ PhotoView.swift
   session.clean()
 Rows.swift
   session.startOver()
+ScreenHost.swift
+  done(session)

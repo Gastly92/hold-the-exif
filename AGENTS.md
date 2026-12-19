@@ -52,6 +52,14 @@ uploading) runs in CI.
   synthetic photos tests and screens use
   (`SampleHEIC` the HEIC ones, from a
   48 × 32 libheif file).
+  The Share extension
+  (`HoldTheEXIFShare/`, "Hold the EXIF"
+  in other apps' Share menus) compiles
+  the app's code and shows the same
+  flow (`ScreenHost(session:done:)`)
+  with a Done button; `SharedPhoto`
+  reads what's shared. Only its entry is
+  untested (`.github/untested.txt`).
   The sample's SwiftData store,
   notifications, settings and long-press
   helper are gone; take them from the

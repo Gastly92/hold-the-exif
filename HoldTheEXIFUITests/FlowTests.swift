@@ -42,6 +42,18 @@ final class FlowTests: XCTestCase {
     )
   }
 
+  /// In the Share extension, Done closes
+  /// the sheet; on the `shared` screen it
+  /// goes back to the start instead.
+  @MainActor
+  func testSharedPhotoHasDone() {
+    let app = App.start(screen: .shared)
+    app.button("Done").tap()
+    XCTAssertTrue(
+      app.bar("Hold the EXIF").appears()
+    )
+  }
+
   /// Files opens its picker. The picker
   /// is drawn by another process, which
   /// the test can't see into, so it checks

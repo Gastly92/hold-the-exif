@@ -136,9 +136,8 @@ final class PickingTests: XCTestCase {
 
   func testLoadsFromPhotos() async {
     let session = Session(store: exports)
-    let bytes = Data(SamplePhoto.plain)
     await session.load(
-      from: Source(data: bytes),
+      from: Source(data: SamplePhoto.plain),
       request: session.request
     )
     XCTAssertNotNil(session.photo)
@@ -157,7 +156,7 @@ final class PickingTests: XCTestCase {
   func testIgnoresLatePicks() async throws {
     let session = Session(store: exports)
     let late = Source(
-      data: Data(SamplePhoto.tagged)
+      data: SamplePhoto.tagged
     )
     let first = session.request
     let url = try file(SamplePhoto.plain)
@@ -237,7 +236,7 @@ final class PickingTests: XCTestCase {
 
 /// Gives fixed bytes, as Photos would.
 private struct Source: PhotoSource {
-  let data: Data?
+  let data: [UInt8]?
 
-  func photoData() -> Data? { data }
+  func photoBytes() -> [UInt8]? { data }
 }

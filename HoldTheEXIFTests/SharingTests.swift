@@ -1,0 +1,238 @@
+@testable import HoldTheEXIF
+import UniformTypeIdentifiers
+import XCTest
+
+/// Photos shared from another app, as the
+/// Share extension opens them.
+@MainActor
+final class SharingTests: XCTestCase {
+  private let folder = FileManager.default
+    .temporaryDirectory
+    .appending(path: UUID().uuidString)
+
+  override func tearDown() {
+    try? FileManager.default
+      .removeItem(at: folder)
+  }
+
+  /// A file holding `bytes`.
+  private func file(
+    _ bytes: [UInt8]
+  ) throws -> URL {
+    try FileManager.default.createDirectory(
+      at: folder,
+      withIntermediateDirectories: true
+    )
+    let url = folder.appending(
+      path: UUID().uuidString
+    )
+    try Data(bytes).write(to: url)
+    return url
+  }
+
+  /// `provider`, also giving `url`'s file
+  /// as `type`.
+  private func give(
+    _ url: URL?,
+    as type: UTType,
+    in provider: NSItemProvider =
+      NSItemProvider()
+  ) -> NSItemProvider {
+    provider.registerFileRepresentation(
+      for: type
+    ) { done in
+      let error = url == nil
+        ? CocoaError(.fileReadUnknown)
+        : nil
+      done(url, false, error)
+      return nil
+    }
+    return provider
+  }
+
+  /// A session that opened `providers`.
+  private func open(
+    _ providers: [NSItemProvider]
+  ) async -> Session {
+    let out = folder.appending(path: "Out")
+    let session = Session(
+      store: Exports(folder: out)
+    )
+    session.choose(
+      SharedPhoto(providers: providers)
+    )
+    XCTAssertTrue(session.isOpening)
+    await session.working?.value
+    return session
+  }
+
+  func testOpensASharedPhoto() async throws {
+    let url = try file(SamplePhoto.tagged)
+    let jpeg = give(url, as: .jpeg)
+    let session = await open([jpeg])
+    let photo = try XCTUnwrap(session.photo)
+    XCTAssertNil(photo.name)
+    XCTAssertEqual(
+      photo.inspection.kind, .jpeg
+    )
+  }
+
+  /// The items an app shares hold the
+  /// photo; an item can hold nothing.
+  func testReadsSharedItems() {
+    let empty = NSExtensionItem()
+    let full = NSExtensionItem()
+    let provider = NSItemProvider()
+    full.attachments = [provider]
+    let shared = SharedPhoto(
+      items: [empty, full]
+    )
+    XCTAssertEqual(
+      shared.providers, [provider]
+    )
+  }
+
+  /// A HEIC also given as JPEG opens as
+  /// the HEIC, as the JPEG is a conversion.
+  func testPrefersHEIC() async throws {
+    let jpeg = try file(SamplePhoto.plain)
+    let heic = try file(
+      SamplePhoto.taggedHEIC
+    )
+    let both = give(
+      heic,
+      as: .heic,
+      in: give(jpeg, as: .jpeg)
+    )
+    let session = await open([both])
+    let photo = try XCTUnwrap(session.photo)
+    XCTAssertEqual(
+      photo.inspection.kind, .heic
+    )
+  }
+
+  /// Another image opens, to say it isn't
+  /// supported.
+  func testSaysWhatIsntSupported()
+    async throws {
+    let url = try file(SamplePhoto.png)
+    let png = give(url, as: .png)
+    let session = await open([png])
+    XCTAssertEqual(
+      session.problem, .unsupported(.png)
+    )
+  }
+
+  func testNeedsAnImage() async {
+    let text = NSItemProvider()
+    text.registerDataRepresentation(
+      for: .plainText
+    ) { done in
+      done(Data("Hello".utf8), nil)
+      return nil
+    }
+    let session = await open([text])
+    XCTAssertEqual(
+      session.problem, .unreadable
+    )
+  }
+
+  func testRefusesLivePhotos() async throws {
+    let url = try file(SamplePhoto.plain)
+    let live = give(url, as: .jpeg)
+    let type = "com.apple.live-photo"
+    live.registerDataRepresentation(
+      forTypeIdentifier: type,
+      visibility: .all
+    ) { done in
+      done(Data(), nil)
+      return nil
+    }
+    let session = await open([live])
+    XCTAssertEqual(
+      session.problem, .livePhoto
+    )
+  }
+
+  /// Two photos, even a JPEG and a HEIC of
+  /// one picture in separate items, aren't
+  /// opened: which to clean is unclear.
+  func testRefusesSeveralPhotos()
+    async throws {
+    let jpeg = try file(SamplePhoto.plain)
+    let heic = try file(
+      SamplePhoto.taggedHEIC
+    )
+    let session = await open([
+      give(jpeg, as: .jpeg),
+      give(heic, as: .heic),
+    ])
+    XCTAssertEqual(
+      session.problem, .severalPhotos
+    )
+  }
+
+  /// A picture shared with a movie is a
+  /// Live Photo, even unnamed.
+  func testRefusesAPictureWithAMovie()
+    async throws {
+    let still = try file(SamplePhoto.plain)
+    let movie = try file([0, 0, 0, 8])
+    let session = await open([
+      give(still, as: .jpeg),
+      give(movie, as: .quickTimeMovie),
+    ])
+    XCTAssertEqual(
+      session.problem, .livePhoto
+    )
+  }
+
+  func testRefusesHugeShares() async throws {
+    let url = try file([])
+    let handle = try FileHandle(
+      forWritingTo: url
+    )
+    try handle.truncate(
+      atOffset: UInt64(Opening.limit + 1)
+    )
+    try handle.close()
+    let session = await open([
+      give(url, as: .jpeg),
+    ])
+    XCTAssertEqual(
+      session.problem, .tooLarge
+    )
+  }
+
+  func testSaysWhenAShareCantBeRead()
+    async {
+    let session = await open([
+      give(nil, as: .jpeg),
+    ])
+    XCTAssertEqual(
+      session.problem, .unreadable
+    )
+  }
+
+  /// Done closes the Share extension; on
+  /// the `shared` screen it starts over.
+  func testDone() throws {
+    let session = ScreenID.shared.session()
+    let done = try XCTUnwrap(
+      ScreenID.shared.done
+    )
+    done(session)
+    XCTAssertTrue(session.isAtStart)
+    XCTAssertNil(ScreenID.photo.done)
+  }
+}
+
+extension Session {
+  /// Whether a photo is being opened.
+  var isOpening: Bool {
+    guard case .opening = stage else {
+      return false
+    }
+    return true
+  }
+}

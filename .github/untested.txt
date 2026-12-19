@@ -1,0 +1,11 @@
+# Extension lines tests can't run, by path
+# from the repo's root, checked by
+# extension-coverage.py.
+
+# The Share extension's entry: iOS starts
+# it in its own process when a photo is
+# shared, which tests can't. It only hands
+# the shared items to the app's own
+# Session and ScreenHost, tested in the
+# app.
+HoldTheEXIFShare/ShareViewController.swift
