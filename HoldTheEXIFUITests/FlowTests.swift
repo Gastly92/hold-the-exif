@@ -1,0 +1,67 @@
+import XCTest
+
+/// The taps that move between screens.
+final class FlowTests: XCTestCase {
+  /// A photo's clean copy is made, saved,
+  /// checked and offered to share. (On
+  /// `plainPhoto` the buttons fit on
+  /// screen; List leaves out rows below.)
+  @MainActor
+  func testMakesACleanCopy() {
+    let app = App.start(screen: .plainPhoto)
+    let make = app.button("Make Clean Copy")
+    XCTAssertTrue(make.appears())
+    make.tap()
+    XCTAssertTrue(
+      app.bar("Clean Copy").appears()
+    )
+    let verdict = "Checked: metadata removed"
+    XCTAssertTrue(
+      app.text(verdict).appears()
+    )
+    XCTAssertTrue(
+      app.button("Share or Save Copy").exists
+    )
+  }
+
+  @MainActor
+  func testOpensTechnicalDetails() {
+    let app = App.start(screen: .plainPhoto)
+    app.button("Technical Details").tap()
+    XCTAssertTrue(
+      app.bar("Technical Details").appears()
+    )
+  }
+
+  @MainActor
+  func testStartsOver() {
+    let app = App.start(screen: .copy)
+    app.button("Choose Another").tap()
+    XCTAssertTrue(
+      app.bar("Hold the EXIF").appears()
+    )
+  }
+
+  /// Files opens its picker. The picker
+  /// is drawn by another process, which
+  /// the test can't see into, so it checks
+  /// that the picker covers the button.
+  @MainActor
+  func testOpensFiles() {
+    let app = App.start(screen: .start)
+    let files = app.button(
+      "Choose from Files"
+    )
+    files.tap()
+    let covered = XCTNSPredicateExpectation(
+      predicate: NSPredicate(
+        format: "hittable == false"
+      ),
+      object: files
+    )
+    let result = XCTWaiter().wait(
+      for: [covered], timeout: 10
+    )
+    XCTAssertEqual(result, .completed)
+  }
+}

@@ -1,0 +1,340 @@
+import Foundation
+import Observation
+import PhotosUI
+import SwiftUI
+
+/// A photo the user picked, as supplied.
+struct Photo {
+  let bytes: [UInt8]
+  /// Its file name, when picked in Files.
+  let name: String?
+  let inspection: Inspection
+  /// Its picture, drawn small.
+  let drawing: Drawing
+}
+
+/// A clean copy, saved and reopened.
+struct Copy {
+  /// Where it's saved, to share.
+  let url: URL
+  /// Its bytes as read back from `url`.
+  let bytes: [UInt8]
+  /// How it compares with the photo.
+  let report: Report
+  /// Its picture, drawn small.
+  let drawing: Drawing
+}
+
+/// Where the app is.
+enum Stage {
+  /// No photo yet.
+  case start
+  /// A photo inspected.
+  case photo(Photo)
+  /// A copy made and checked.
+  case copy(Photo, Copy)
+  /// Something went wrong.
+  case problem(Problem)
+}
+
+/// What the Files picker gave back.
+enum FilePick: Sendable {
+  case file(URL)
+  case cancelled
+  case failed
+
+  init(_ result: Result<URL, any Error>) {
+    switch result {
+    case .success(let url):
+      self = .file(url)
+    case .failure(let error):
+      let code = (error as? CocoaError)?.code
+      self = code == .userCancelled
+        ? .cancelled : .failed
+    }
+  }
+}
+
+/// Something that gives a photo's bytes,
+/// such as an item picked in Photos.
+protocol PhotoSource: Sendable {
+  func photoData() async throws -> Data?
+}
+
+extension PhotosPickerItem: PhotoSource {
+  /// The photo as Photos supplies it (the
+  /// picker asks for the current encoding,
+  /// so it isn't converted).
+  func photoData() async throws -> Data? {
+    try await loadTransferable(
+      type: Data.self
+    )
+  }
+}
+
+/// The app's one flow: pick a photo, see
+/// what it carries, make a clean copy,
+/// check it, share it. Everything happens
+/// on the device; nothing is logged.
+@MainActor
+@Observable
+final class Session {
+  private(set) var stage: Stage
+  /// Whether the Files picker is showing.
+  var isChoosingFile = false
+  /// The latest pick opening, or copy being
+  /// made, if any.
+  private(set) var working:
+    Task<Void, Never>?
+  /// Counts picks, copies and Start Over:
+  /// work shows its result only if nothing
+  /// newer came since.
+  private(set) var request = 0
+  /// Whether a copy is being made.
+  private(set) var isCopying = false
+  /// Start Over deleting copies: apart
+  /// from `working`, so a pick doesn't
+  /// cancel it.
+  private(set) var clearing:
+    Task<Void, Never>?
+  private let exporter: Exporter
+
+  init(
+    stage: Stage = .start,
+    store: any CopyStore = Exports()
+  ) {
+    self.stage = stage
+    exporter = Exporter(store: store)
+  }
+
+  /// The Photos picker's selection:
+  /// picking a photo loads it.
+  var photoItem: PhotosPickerItem? {
+    didSet { choose(photoItem) }
+  }
+
+  /// Loads a photo picked in Photos (none:
+  /// the picker was closed).
+  func choose(_ item: PhotosPickerItem?) {
+    forget()
+    guard let item else {
+      return
+    }
+    let mine = request
+    working = Task {
+      await load(from: item, request: mine)
+    }
+  }
+
+  /// Opens the photo `source` gives, unless
+  /// something newer than `request` came.
+  func load(
+    from source: some PhotoSource,
+    request mine: Int
+  ) async {
+    let data = try? await source.photoData()
+    await open(
+      data.map { [UInt8]($0) },
+      name: nil,
+      request: mine
+    )
+  }
+
+  /// Drops work still running.
+  private func forget() {
+    working?.cancel()
+    working = nil
+    isCopying = false
+    request += 1
+  }
+
+  /// Shows `next`, unless something newer
+  /// than `mine` came.
+  private func show(
+    _ next: Stage,
+    request mine: Int
+  ) {
+    guard mine == request else {
+      return
+    }
+    isCopying = false
+    stage = next
+  }
+
+  /// The Files picker's result.
+  nonisolated func importFile(
+    _ result: Result<URL, any Error>
+  ) {
+    let pick = FilePick(result)
+    Task { @MainActor in
+      self.receive(pick)
+    }
+  }
+
+  /// Opens a file picked in Files.
+  func receive(_ pick: FilePick) {
+    switch pick {
+    case .cancelled:
+      return
+    case .failed:
+      forget()
+      stage = .problem(.unreadable)
+    case .file(let url):
+      forget()
+      let mine = request
+      working = Task {
+        await open(url, request: mine)
+      }
+    }
+  }
+
+  /// Reads and opens the file at `url`.
+  private func open(
+    _ url: URL,
+    request mine: Int
+  ) async {
+    switch await Self.read(url) {
+    case .success(let bytes):
+      let name = url.lastPathComponent
+      await open(
+        bytes, name: name, request: mine
+      )
+    case .failure(let problem):
+      show(.problem(problem), request: mine)
+    }
+  }
+
+  /// Inspects `bytes` (none: they couldn't
+  /// be read), away from the main actor.
+  func open(
+    _ bytes: [UInt8]?,
+    name: String?,
+    request mine: Int
+  ) async {
+    guard let bytes else {
+      show(
+        .problem(.unreadable),
+        request: mine
+      )
+      return
+    }
+    let checked = await Self.check(bytes)
+    let next = Self.opened(
+      bytes, name: name, checked
+    )
+    show(next, request: mine)
+  }
+
+  /// The stage for `bytes`, once checked.
+  static func opened(
+    _ bytes: [UInt8],
+    name: String?,
+    _ checked: Result<Checked, Problem>
+  ) -> Stage {
+    switch checked {
+    case .success(let checked):
+      .photo(Photo(
+        bytes: bytes,
+        name: name,
+        inspection: checked.inspection,
+        drawing: checked.drawing
+      ))
+    case .failure(let problem):
+      .problem(problem)
+    }
+  }
+
+  /// Makes a clean copy of the photo, saves
+  /// it, reads the saved file back and
+  /// compares it with the photo, away from
+  /// the main actor.
+  func clean() {
+    guard case .photo(let photo) = stage,
+      !isCopying
+    else { return }
+    forget()
+    isCopying = true
+    let mine = request
+    working = Task {
+      let made = await exporter.copy(
+        of: photo.inspection,
+        generation: mine
+      )
+      if let made {
+        let next = Self.copied(photo, made)
+        show(next, request: mine)
+      }
+    }
+  }
+
+  /// The stage for a copy of `photo`.
+  static func copied(
+    _ photo: Photo,
+    _ made: Result<Copy, Problem>
+  ) -> Stage {
+    switch made {
+    case .success(let copy):
+      .copy(photo, copy)
+    case .failure(let problem):
+      .problem(problem)
+    }
+  }
+
+  /// `bytes` checked (`Checked.of`), away
+  /// from the main actor.
+  @concurrent
+  nonisolated static func check(
+    _ bytes: [UInt8]
+  ) async -> sending Checked.Outcome {
+    Checked.of(bytes)
+  }
+
+  /// Back to the start; saved copies are
+  /// deleted.
+  func startOver() {
+    // Clearing it drops work still
+    // running (`choose`).
+    photoItem = nil
+    stage = .start
+    let mine = request
+    clearing = Task {
+      await exporter.clear(generation: mine)
+    }
+  }
+
+  /// The file at `url` (picked in Files),
+  /// if it's small enough to open. Runs
+  /// away from the main actor.
+  @concurrent
+  nonisolated static func read(
+    _ url: URL
+  ) async -> Result<[UInt8], Problem> {
+    let scoped = url
+      .startAccessingSecurityScopedResource()
+    defer { release(url, scoped: scoped) }
+    let size = try? url.resourceValues(
+      forKeys: [.fileSizeKey]
+    ).fileSize
+    guard let size else {
+      return .failure(.unreadable)
+    }
+    guard size <= Opening.limit else {
+      return .failure(.tooLarge)
+    }
+    let data = try? Data(contentsOf: url)
+    return data.map { .success([UInt8]($0)) }
+      ?? .failure(.unreadable)
+  }
+
+  /// Ends access to a file picked in Files,
+  /// if it was granted.
+  nonisolated static func release(
+    _ url: URL,
+    scoped: Bool
+  ) {
+    guard scoped else {
+      return
+    }
+    url.stopAccessingSecurityScopedResource()
+  }
+}

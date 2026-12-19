@@ -1,65 +1,53 @@
-import SwiftData
 import SwiftUI
 
 /// Shows one screen (`ScreenID`): where the
 /// app starts, and each screen state UI and
-/// snapshot tests open directly.
+/// snapshot tests open directly. After that
+/// the session's stage picks the screen.
 struct ScreenHost: View {
-  /// What the store-error screen shows in
-  /// snapshots (UI tests open it through
-  /// the real failure, in `AppLaunch`).
-  private static let error =
-    CocoaError(.fileWriteOutOfSpace)
-      .localizedDescription
-
-  let screen: ScreenID
-  let notifier: any Notifier
-  let defaults: UserDefaults
+  private let screen: ScreenID
+  @State private var session: Session
 
   init(
     screen: ScreenID,
-    notifier: any Notifier,
-    defaults: UserDefaults
+    store: any CopyStore = Exports()
   ) {
     self.screen = screen
-    self.notifier = notifier
-    self.defaults = defaults
+    _session = State(
+      initialValue: screen.session(
+        store: store
+      )
+    )
   }
 
   var body: some View {
-    switch screen {
-    case .items, .itemsEmpty:
-      NavigationStack {
-        ItemListView(
-          notifier: notifier,
-          defaults: defaults
-        )
+    NavigationStack {
+      switch (screen, session.stage) {
+      case (.details, .photo(let photo)):
+        DetailsView(photo: photo)
+      default:
+        stage
       }
-    case .item:
-      NavigationStack {
-        FirstItem()
-      }
-    case .settings, .settingsOn:
-      NavigationStack {
-        SettingsView(
-          notifier: notifier,
-          defaults: defaults
-        )
-      }
-    case .storeError:
-      StoreErrorView(details: Self.error)
     }
   }
-}
 
-/// The first sample item's screen.
-private struct FirstItem: View {
-  @Query(sort: \Item.created)
-  private var items: [Item]
-
-  var body: some View {
-    ForEach(items.prefix(1)) {
-      ItemView(item: $0)
+  @ViewBuilder
+  private var stage: some View {
+    switch session.stage {
+    case .start:
+      StartView(session: session)
+    case .photo(let photo):
+      PhotoView(
+        photo: photo,
+        session: session
+      )
+    case .copy(_, let copy):
+      CopyView(copy: copy, session: session)
+    case .problem(let problem):
+      ProblemView(
+        problem: problem,
+        session: session
+      )
     }
   }
 }

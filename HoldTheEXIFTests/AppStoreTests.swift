@@ -24,22 +24,21 @@ final class AppStoreTests: XCTestCase {
     guard try SnapshotOS.matches() else {
       return
     }
-    let list = try TestScreens.page(.items)
-    let settings = try TestScreens.page(
-      .settingsOn
-    )
+    let photo = TestScreens.page(.photo)
+    let copy = TestScreens.page(.copy)
+    let see = "See what a photo gives away"
+    let share = "Share a checked, clean copy"
     try AppStoreShots.check(
       [
         Shot(
-          name: "1-list",
-          caption:
-            "Keep track of everything",
-          view: list
+          name: "1-inspect",
+          caption: see,
+          view: photo
         ),
         Shot(
-          name: "2-reminder",
-          caption: "A nudge every day",
-          view: settings,
+          name: "2-clean",
+          caption: share,
+          view: copy,
           dark: true
         ),
       ],

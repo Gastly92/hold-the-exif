@@ -13,7 +13,8 @@
 /// fails if a view in `Views/Screens/` isn't
 /// shown there.
 enum ScreenID: String, CaseIterable {
-  case items, itemsEmpty, item
-  case settings, settingsOn
-  case storeError
+  case start
+  case photo, plainPhoto, turned, details
+  case copy, unchecked
+  case notJPEG, damaged
 }

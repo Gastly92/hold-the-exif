@@ -10,16 +10,10 @@ final class LocalizationTests: XCTestCase {
   @MainActor
   func testEveryScreen() {
     let check = LocalizationCheck(
-      // The system's own text: a formatted
-      // date and an error description.
-      systemIDs: [
-        "itemDate", "errorDetails",
-      ],
-      // The sample items' names, as if the
-      // user had typed them.
-      userText: [
-        "Groceries", "Books", "Ideas",
-      ]
+      // What the photo holds (names, dates,
+      // tags, sizes), shown as stored or
+      // formatted by the system.
+      idPrefixes: ["value."]
     )
     check.run(ScreenID.allCases)
   }

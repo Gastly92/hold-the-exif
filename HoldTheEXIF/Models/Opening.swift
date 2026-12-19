@@ -1,0 +1,226 @@
+import Foundation
+
+/// A file type, told from a file's first
+/// bytes rather than its name.
+enum FileKind: Equatable {
+  case jpeg, heic, png, gif, tiff, webp
+  case video, unknown
+
+  /// Video brands in an ISO media file.
+  private static let movies: Set<String> = [
+    "qt  ", "isom", "iso2", "mp41", "mp42",
+    "avc1", "M4V ", "3gp4", "3gp5",
+  ]
+  /// HEIF image brands.
+  private static let heif: Set<String> = [
+    "heic", "heix", "heim", "heis", "hevc",
+    "mif1", "msf1", "avif",
+  ]
+
+  /// Each format's own name: the same in
+  /// every language.
+  private static let names: [
+    Self: String
+  ] = [
+    .jpeg: "JPEG", .heic: "HEIC",
+    .png: "PNG", .gif: "GIF",
+    .tiff: "TIFF", .webp: "WebP",
+  ]
+
+  /// TIFF's headers, little- and
+  /// big-endian.
+  private static let tiffHeads = [
+    "II*\0", "MM\0*",
+  ]
+
+  init(_ bytes: [UInt8]) {
+    let head = Array(bytes.prefix(12))
+    func text(
+      _ range: Range<Int>
+    ) -> String {
+      guard head.count >= range.upperBound
+      else { return "" }
+      return String(
+        bytes: head[range],
+        encoding: .isoLatin1
+      ) ?? ""
+    }
+    let tag = text(0..<4)
+    let brand = text(8..<12)
+    let jpeg: [UInt8] = [0xFF, 0xD8, 0xFF]
+    if head.starts(with: jpeg) {
+      self = .jpeg
+    } else if text(4..<8) == "ftyp" {
+      self = Self.media(brand)
+    } else if tag == "\u{89}PNG" {
+      self = .png
+    } else if tag == "GIF8" {
+      self = .gif
+    } else if Self.tiffHeads.contains(tag) {
+      self = .tiff
+    } else if tag + brand == "RIFFWEBP" {
+      self = .webp
+    } else {
+      self = .unknown
+    }
+  }
+
+  /// The format's own name, e.g. "PNG".
+  var name: String? { Self.names[self] }
+
+  /// An ISO media file, by its brand.
+  private static func media(
+    _ brand: String
+  ) -> Self {
+    if heif.contains(brand) {
+      return .heic
+    }
+    return movies.contains(brand)
+      ? .video : .unknown
+  }
+}
+
+/// Why a photo couldn't be opened or
+/// cleaned, as the app explains it.
+enum Problem: Error, Equatable {
+  /// Not a JPEG: another format.
+  case unsupported(FileKind)
+  /// Starts like a JPEG but is damaged.
+  case damaged
+  /// Bigger than `Opening.limit` or
+  /// `Opening.pixelLimit`.
+  case tooLarge
+  /// The file couldn't be read.
+  case unreadable
+  /// The copy couldn't be saved.
+  case notSaved
+  /// The copy couldn't be read back to
+  /// check it.
+  case unchecked
+
+  var title: String {
+    switch self {
+    case .unsupported:
+      String(localized: "Not a JPEG photo")
+    case .damaged:
+      String(
+        localized: "This JPEG is damaged"
+      )
+    case .tooLarge:
+      String(
+        localized: "This file is too big"
+      )
+    case .unreadable:
+      String(
+        localized: "Couldn't open the file"
+      )
+    case .notSaved, .unchecked:
+      String(
+        localized: "Couldn't make a copy"
+      )
+    }
+  }
+
+  var message: String {
+    switch self {
+    case .unsupported(let kind):
+      Self.unsupported(kind)
+    case .damaged:
+      String(localized: """
+        Part of the file is missing or \
+        malformed, so it can't be checked. \
+        Nothing was changed.
+        """)
+    case .tooLarge:
+      String(localized: """
+        Hold the EXIF opens photos up to \
+        \(Opening.limitText) and \
+        \(Opening.megapixels) megapixels. \
+        Nothing was changed.
+        """)
+    case .unreadable:
+      String(localized: """
+        The photo couldn't be read. Try \
+        choosing it again.
+        """)
+    case .notSaved:
+      String(localized: """
+        The copy couldn't be saved on your \
+        iPhone. Free up some storage and \
+        try again. Your photo wasn't \
+        changed.
+        """)
+    case .unchecked:
+      String(localized: """
+        The copy couldn't be read back to \
+        check it, so it isn't offered. \
+        Your photo wasn't changed.
+        """)
+    }
+  }
+
+  private static func unsupported(
+    _ kind: FileKind
+  ) -> String {
+    if kind == .video {
+      return String(localized: """
+        This is a video. Hold the EXIF \
+        works with JPEG photos for now.
+        """)
+    }
+    guard let name = kind.name else {
+      return String(localized: """
+        This file type isn't supported. \
+        Hold the EXIF works with JPEG \
+        photos for now.
+        """)
+    }
+    return String(localized: """
+      This is a \(name) file. Hold the EXIF \
+      works with JPEG photos for now.
+      """)
+  }
+}
+
+/// Opens a photo's bytes: checks the size
+/// and type, then reads it.
+enum Opening {
+  /// The biggest file opened: 50 MB.
+  static let limit = 50_000_000
+  /// The most pixels opened: 100 million,
+  /// twice what an iPhone camera takes, so
+  /// checking a picture stays quick.
+  static let pixelLimit = 100_000_000
+  /// `pixelLimit` in millions.
+  static var megapixels: Int {
+    pixelLimit / 1_000_000
+  }
+  /// `limit` for people, e.g. "50 MB".
+  static var limitText: String {
+    ByteCountFormatter.string(
+      fromByteCount: Int64(limit),
+      countStyle: .file
+    )
+  }
+
+  /// `bytes` inspected, or why not.
+  static func inspect(
+    _ bytes: [UInt8]
+  ) -> Result<Inspection, Problem> {
+    guard bytes.count <= limit else {
+      return .failure(.tooLarge)
+    }
+    let kind = FileKind(bytes)
+    guard kind == .jpeg else {
+      return .failure(.unsupported(kind))
+    }
+    let file = try? JPEGFile(bytes: bytes)
+    guard let file, file.hasPicture else {
+      return .failure(.damaged)
+    }
+    guard file.pixels <= pixelLimit else {
+      return .failure(.tooLarge)
+    }
+    return .success(Inspection(file: file))
+  }
+}

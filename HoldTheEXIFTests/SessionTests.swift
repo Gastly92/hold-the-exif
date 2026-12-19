@@ -1,0 +1,249 @@
+@testable import HoldTheEXIF
+import XCTest
+
+/// The app's flow, from picking a photo to
+/// a checked copy.
+@MainActor
+final class SessionTests: XCTestCase {
+  private let folder = FileManager.default
+    .temporaryDirectory
+    .appending(path: UUID().uuidString)
+
+  private var exports: Exports {
+    Exports(folder: folder)
+  }
+
+  override func tearDown() {
+    try? FileManager.default
+      .removeItem(at: folder)
+  }
+
+  func testOpensAPhoto() async throws {
+    let session = Session(store: exports)
+    await session.open(
+      SamplePhoto.tagged,
+      name: "A.jpg",
+      request: session.request
+    )
+    let photo = try XCTUnwrap(session.photo)
+    XCTAssertEqual(photo.name, "A.jpg")
+    XCTAssertTrue(
+      photo.inspection.has(.location)
+    )
+    await session.open(
+      nil,
+      name: nil,
+      request: session.request
+    )
+    XCTAssertEqual(
+      session.problem, .unreadable
+    )
+    await session.open(
+      SamplePhoto.heic,
+      name: nil,
+      request: session.request
+    )
+    XCTAssertEqual(
+      session.problem,
+      .unsupported(.heic)
+    )
+  }
+
+  /// A JPEG ImageIO can't draw is damaged.
+  func testChecksThePicture() async throws {
+    let flat = try SamplePhoto.sized(
+      width: 0, height: 0
+    )
+    let checked = await Session.check(flat)
+    XCTAssertThrowsError(
+      try checked.get()
+    ) {
+      XCTAssertEqual(
+        $0 as? Problem, .damaged
+      )
+    }
+  }
+
+  /// The copy is saved, read back from disk
+  /// and checked; the original is untouched.
+  func testMakesACheckedCopy() async throws {
+    let session = Session(store: exports)
+    let original = SamplePhoto.tagged
+    await session.open(
+      original,
+      name: "A.jpg",
+      request: session.request
+    )
+    session.clean()
+    await session.working?.value
+    let copy = try XCTUnwrap(session.copy)
+    XCTAssertTrue(copy.report.isClean)
+    // Named neutrally, not after the photo.
+    XCTAssertEqual(
+      copy.url.lastPathComponent,
+      "Photo.jpg"
+    )
+    let saved = try Data(
+      contentsOf: copy.url
+    )
+    XCTAssertEqual(
+      [UInt8](saved), copy.bytes
+    )
+    XCTAssertLessThan(
+      saved.count, original.count
+    )
+    // Only a photo can be cleaned.
+    let done = session.request
+    session.clean()
+    XCTAssertEqual(session.request, done)
+    XCTAssertNotNil(session.copy)
+    session.startOver()
+    await session.clearing?.value
+    let path = copy.url.path(
+      percentEncoded: false
+    )
+    XCTAssertFalse(
+      FileManager.default.fileExists(
+        atPath: path
+      )
+    )
+    XCTAssertTrue(session.isAtStart)
+  }
+
+  func testSaysWhenACopyFails() async {
+    // The problem after cleaning the
+    // sample with `store`.
+    func cleaned(
+      with store: any CopyStore
+    ) async -> Problem? {
+      let session = Session(store: store)
+      await session.open(
+        SamplePhoto.tagged,
+        name: nil,
+        request: session.request
+      )
+      session.clean()
+      await session.working?.value
+      return session.problem
+    }
+    let failed = await cleaned(
+      with: FailingStore()
+    )
+    XCTAssertEqual(failed, .notSaved)
+    let lost = await cleaned(
+      with: LosingStore()
+    )
+    XCTAssertEqual(lost, .unchecked)
+  }
+
+  /// Start Over drops a copy still being
+  /// made.
+  func testDropsAStaleCopy() async {
+    let session = Session(store: exports)
+    await session.open(
+      SamplePhoto.tagged,
+      name: nil,
+      request: session.request
+    )
+    session.clean()
+    let task = session.working
+    session.startOver()
+    await task?.value
+    await session.clearing?.value
+    XCTAssertTrue(session.isAtStart)
+    let left = try? FileManager.default
+      .contentsOfDirectory(
+        atPath: folder.path(
+          percentEncoded: false
+        )
+      )
+    XCTAssertEqual(left ?? [], [])
+  }
+
+  /// A second tap while a copy is being
+  /// made does nothing.
+  func testCopiesOnce() async {
+    let session = Session(store: exports)
+    await session.open(
+      SamplePhoto.tagged,
+      name: nil,
+      request: session.request
+    )
+    session.clean()
+    XCTAssertTrue(session.isCopying)
+    let first = session.request
+    session.clean()
+    XCTAssertEqual(session.request, first)
+    await session.working?.value
+    XCTAssertFalse(session.isCopying)
+    XCTAssertNotNil(session.copy)
+  }
+
+  /// Each screen's session is at its state.
+  func testScreensHaveTheirState() throws {
+    func copy(_ screen: ScreenID) -> Copy? {
+      screen.session(store: exports).copy
+    }
+    let bad = try XCTUnwrap(copy(.unchecked))
+    XCTAssertFalse(bad.report.isClean)
+    XCTAssertFalse(bad.report.sameImage)
+    XCTAssertFalse(
+      bad.report.kinds(.lost).isEmpty
+    )
+    let good = try XCTUnwrap(copy(.copy))
+    XCTAssertTrue(good.report.isClean)
+  }
+}
+
+extension Session {
+  /// Whether nothing's picked yet.
+  var isAtStart: Bool {
+    guard case .start = stage else {
+      return false
+    }
+    return true
+  }
+
+  /// The stage's problem, if any.
+  var problem: Problem? {
+    guard case .problem(let problem) = stage
+    else { return nil }
+    return problem
+  }
+
+  /// The stage's photo, if any.
+  var photo: Photo? {
+    guard case .photo(let photo) = stage
+    else { return nil }
+    return photo
+  }
+
+  /// The stage's copy, if any.
+  var copy: Copy? {
+    guard case .copy(_, let copy) = stage
+    else { return nil }
+    return copy
+  }
+}
+
+/// Can't save anything.
+private struct FailingStore: CopyStore {
+  func save(_: [UInt8]) throws -> URL {
+    throw CocoaError(.fileWriteOutOfSpace)
+  }
+
+  func clear() {
+    // Nothing saved.
+  }
+}
+
+/// Says it saved, but the file is gone.
+private struct LosingStore: CopyStore {
+  func save(_: [UInt8]) -> URL {
+    URL(filePath: "/nonexistent/copy.jpg")
+  }
+
+  func clear() {
+    // Nothing saved.
+  }
+}
