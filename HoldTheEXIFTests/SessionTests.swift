@@ -89,8 +89,9 @@ final class SessionTests: XCTestCase {
       saved.count, original.count
     )
     // Only a photo can be cleaned.
+    let done = session.request
     session.clean()
-    XCTAssertNil(session.working)
+    XCTAssertEqual(session.request, done)
     XCTAssertNotNil(session.copy)
     session.startOver()
     let path = copy.url.path(
