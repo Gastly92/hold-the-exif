@@ -35,47 +35,46 @@ struct SharedPhoto: PhotoSource {
     )
   }
 
-  /// Whether it's a Live Photo: a copy of
-  /// its picture alone would lose the
-  /// motion.
+  /// The items shared that hold an image.
+  private var images: [NSItemProvider] {
+    providers.filter { $0.gives(.image) }
+  }
+
+  /// Whether it's a Live Photo, named so
+  /// or a picture shared with a movie: a
+  /// copy of the picture alone would lose
+  /// the motion.
   var isLivePhoto: Bool {
-    providers.contains { provider in
-      provider.registeredTypeIdentifiers
+    let named = providers.contains {
+      $0.registeredTypeIdentifiers
         .contains { $0.contains(Self.live) }
     }
-  }
-
-  /// The first item of the best type, and
-  /// that type.
-  private var best: (
-    provider: NSItemProvider, type: UTType
-  )? {
-    for type in Self.types {
-      let found = providers.first {
-        $0.hasItemConformingToTypeIdentifier(
-          type.identifier
-        )
-      }
-      if let found {
-        return (found, type)
-      }
+    let movie = providers.contains {
+      $0.gives(.audiovisualContent)
     }
-    return nil
+    return named || movie && !images.isEmpty
   }
 
-  /// The photo's bytes, unless it's a Live
-  /// Photo or too big (none: nothing shared
-  /// is an image).
+  /// The photo's bytes in its item's best
+  /// type, unless it's a Live Photo, more
+  /// than one photo, or too big (none:
+  /// nothing shared is an image).
   func photoBytes()
     async throws -> [UInt8]? {
     if isLivePhoto {
       throw Problem.livePhoto
     }
-    guard let best else {
-      return nil
+    let found = images
+    guard found.count < 2 else {
+      throw Problem.severalPhotos
     }
+    guard let image = found.first,
+      let type = Self.types.first(
+        where: image.gives
+      )
+    else { return nil }
     let read = await Self.read(
-      best.type, from: best.provider
+      type, from: image
     )
     return try read.get()
   }
@@ -99,5 +98,15 @@ struct SharedPhoto: PhotoSource {
         )
       }
     }
+  }
+}
+
+extension NSItemProvider {
+  /// Whether it gives `type`, or a type
+  /// that conforms to it.
+  func gives(_ type: UTType) -> Bool {
+    hasItemConformingToTypeIdentifier(
+      type.identifier
+    )
   }
 }

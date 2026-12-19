@@ -143,6 +143,7 @@ final class OpeningTests: XCTestCase {
       .tooLarge,
       .unknownPart,
       .livePhoto,
+      .severalPhotos,
       .unreadable,
       .notSaved,
       .unchecked,
@@ -160,7 +161,7 @@ final class OpeningTests: XCTestCase {
       )
     )
     XCTAssertEqual(
-      Set(all.map(\.title)).count, 7
+      Set(all.map(\.title)).count, 8
     )
   }
 }

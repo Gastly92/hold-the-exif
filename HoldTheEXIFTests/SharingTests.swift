@@ -154,6 +154,39 @@ final class SharingTests: XCTestCase {
     )
   }
 
+  /// Two photos, even a JPEG and a HEIC of
+  /// one picture in separate items, aren't
+  /// opened: which to clean is unclear.
+  func testRefusesSeveralPhotos()
+    async throws {
+    let jpeg = try file(SamplePhoto.plain)
+    let heic = try file(
+      SamplePhoto.taggedHEIC
+    )
+    let session = await open([
+      give(jpeg, as: .jpeg),
+      give(heic, as: .heic),
+    ])
+    XCTAssertEqual(
+      session.problem, .severalPhotos
+    )
+  }
+
+  /// A picture shared with a movie is a
+  /// Live Photo, even unnamed.
+  func testRefusesAPictureWithAMovie()
+    async throws {
+    let still = try file(SamplePhoto.plain)
+    let movie = try file([0, 0, 0, 8])
+    let session = await open([
+      give(still, as: .jpeg),
+      give(movie, as: .quickTimeMovie),
+    ])
+    XCTAssertEqual(
+      session.problem, .livePhoto
+    )
+  }
+
   func testRefusesHugeShares() async throws {
     let url = try file([])
     let handle = try FileHandle(

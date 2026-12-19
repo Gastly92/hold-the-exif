@@ -98,6 +98,8 @@ enum Problem: Error, Equatable {
   /// A Live Photo, shared from another
   /// app: a copy would lose its motion.
   case livePhoto
+  /// More than one photo shared at once.
+  case severalPhotos
   /// The file couldn't be read.
   case unreadable
   /// The copy couldn't be saved.
@@ -127,6 +129,10 @@ enum Problem: Error, Equatable {
     case .livePhoto:
       String(localized: """
         Live Photos aren't supported yet
+        """)
+    case .severalPhotos:
+      String(localized: """
+        Share one photo at a time
         """)
     case .unreadable:
       String(
@@ -171,6 +177,12 @@ enum Problem: Error, Equatable {
         still, duplicate it in Photos as a \
         still photo and share that. Nothing \
         was changed.
+        """)
+    case .severalPhotos:
+      String(localized: """
+        More than one photo was shared, so \
+        none was opened. Share one photo at \
+        a time. Nothing was changed.
         """)
     case .unreadable:
       String(localized: """
