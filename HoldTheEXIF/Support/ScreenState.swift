@@ -15,14 +15,13 @@ extension ScreenID {
   func session(
     store: any CopyStore = Exports()
   ) -> Session {
-    if self == .unchecked {
+    if let fixed {
       return Session(
-        stage: Self.failedCopy,
-        store: store
+        stage: fixed, store: store
       )
     }
     let bytes: [UInt8]? = switch self {
-    case .photo, .copy:
+    case .photo, .copy, .shared:
       SamplePhoto.tagged
     case .turned, .details:
       SamplePhoto.turned
@@ -64,6 +63,30 @@ extension ScreenID {
       stage: stage,
       store: store
     )
+  }
+
+  /// This screen's stage, if it isn't a
+  /// sample photo's.
+  private var fixed: Stage? {
+    switch self {
+    case .unchecked:
+      Self.failedCopy
+    case .opening:
+      .opening
+    case .livePhoto:
+      .problem(.livePhoto)
+    default:
+      nil
+    }
+  }
+
+  /// What Done does: in the Share
+  /// extension it closes the sheet; on the
+  /// `shared` screen it goes back to the
+  /// start, so a UI test can see the tap.
+  var done: ScreenHost.Done? {
+    self == .shared || self == .livePhoto
+      ? { $0.startOver() } : nil
   }
 
   /// A copy that failed its check: data

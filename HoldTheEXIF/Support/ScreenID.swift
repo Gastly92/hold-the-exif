@@ -13,9 +13,12 @@
 /// fails if a view in `Views/Screens/` isn't
 /// shown there.
 enum ScreenID: String, CaseIterable {
-  case start
+  case start, opening
   case photo, plainPhoto, turned, details
   case copy, unchecked
   case heicPhoto, heicCopy, heicDetails
   case unsupported, damaged
+  /// The Share extension: a shared photo,
+  /// with Done to close the sheet.
+  case shared, livePhoto
 }

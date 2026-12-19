@@ -29,6 +29,8 @@ struct Copy {
 enum Stage {
   /// No photo yet.
   case start
+  /// A photo being opened.
+  case opening
   /// A photo inspected.
   case photo(Photo)
   /// A copy made and checked.
@@ -56,19 +58,23 @@ enum FilePick: Sendable {
 }
 
 /// Something that gives a photo's bytes,
-/// such as an item picked in Photos.
+/// such as an item picked in Photos (none:
+/// it has no photo). It throws a `Problem`
+/// to say why it couldn't give them.
 protocol PhotoSource: Sendable {
-  func photoData() async throws -> Data?
+  func photoBytes()
+    async throws -> [UInt8]?
 }
 
 extension PhotosPickerItem: PhotoSource {
   /// The photo as Photos supplies it (the
   /// picker asks for the current encoding,
   /// so it isn't converted).
-  func photoData() async throws -> Data? {
+  func photoBytes()
+    async throws -> [UInt8]? {
     try await loadTransferable(
       type: Data.self
-    )
+    ).map { [UInt8]($0) }
   }
 }
 
@@ -113,16 +119,20 @@ final class Session {
     didSet { choose(photoItem) }
   }
 
-  /// Loads a photo picked in Photos (none:
-  /// the picker was closed).
-  func choose(_ item: PhotosPickerItem?) {
+  /// Loads a photo picked in Photos or
+  /// shared from another app (none: the
+  /// picker was closed).
+  func choose(
+    _ source: (some PhotoSource)?
+  ) {
     forget()
-    guard let item else {
+    guard let source else {
       return
     }
+    stage = .opening
     let mine = request
     working = Task {
-      await load(from: item, request: mine)
+      await load(from: source, request: mine)
     }
   }
 
@@ -132,12 +142,19 @@ final class Session {
     from source: some PhotoSource,
     request mine: Int
   ) async {
-    let data = try? await source.photoData()
-    await open(
-      data.map { [UInt8]($0) },
-      name: nil,
-      request: mine
-    )
+    do {
+      let bytes = try await source
+        .photoBytes()
+      await open(
+        bytes, name: nil, request: mine
+      )
+    } catch {
+      let problem = error as? Problem
+      show(
+        .problem(problem ?? .unreadable),
+        request: mine
+      )
+    }
   }
 
   /// Drops work still running.
@@ -309,6 +326,14 @@ final class Session {
   nonisolated static func read(
     _ url: URL
   ) async -> Result<[UInt8], Problem> {
+    readNow(url)
+  }
+
+  /// The file at `url`, if it's small
+  /// enough to open, read on this thread.
+  nonisolated static func readNow(
+    _ url: URL
+  ) -> Result<[UInt8], Problem> {
     let scoped = url
       .startAccessingSecurityScopedResource()
     defer { release(url, scoped: scoped) }

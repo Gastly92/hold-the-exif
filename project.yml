@@ -11,7 +11,7 @@ options:
   usesTabs: false
 settings:
   base:
-    MARKETING_VERSION: "0.2.0"
+    MARKETING_VERSION: "0.3.0"
     CURRENT_PROJECT_VERSION: "1"
     # Swift 6: data races are compile errors
     # in every target, tests included.
@@ -37,6 +37,10 @@ targets:
     platform: iOS
     sources:
       - HoldTheEXIF
+    # Embeds the Share extension in
+    # PlugIns/, so the scheme builds it.
+    dependencies:
+      - target: HoldTheEXIFShare
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER:
@@ -56,6 +60,34 @@ targets:
         # .github/scripts/app-icon.sh.
         ASSETCATALOG_COMPILER_APPICON_NAME:
           AppIcon
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Automatic
+  # The Share extension: "Hold the EXIF" in
+  # other apps' Share menus. It shows the
+  # app's own screens, so it compiles the
+  # app's code (but its @main and launch
+  # arguments) and runs the same flow.
+  HoldTheEXIFShare:
+    type: app-extension
+    platform: iOS
+    sources:
+      - HoldTheEXIFShare
+      - path: HoldTheEXIF
+        excludes:
+          - HoldTheEXIFApp.swift
+          - Support/AppLaunch.swift
+          - Assets.xcassets
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER:
+          com.gastly92.holdtheexif.share
+        GENERATE_INFOPLIST_FILE: YES
+        # NSExtension only; the generated
+        # keys merge in.
+        INFOPLIST_FILE:
+          HoldTheEXIFShare/Info.plist
+        INFOPLIST_KEY_CFBundleDisplayName:
+          Hold the EXIF
         TARGETED_DEVICE_FAMILY: "1"
         CODE_SIGN_STYLE: Automatic
   HoldTheEXIFTests:
@@ -107,6 +139,7 @@ schemes:
         TZ: UTC
       coverageTargets:
         - HoldTheEXIF
+        - HoldTheEXIFShare
       targets:
         - HoldTheEXIFTests
         - HoldTheEXIFUITests

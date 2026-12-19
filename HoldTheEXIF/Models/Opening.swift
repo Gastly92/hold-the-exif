@@ -95,6 +95,9 @@ enum Problem: Error, Equatable {
   /// doesn't know to be shown, so a copy
   /// couldn't be checked.
   case unknownPart
+  /// A Live Photo, shared from another
+  /// app: a copy would lose its motion.
+  case livePhoto
   /// The file couldn't be read.
   case unreadable
   /// The copy couldn't be saved.
@@ -121,6 +124,10 @@ enum Problem: Error, Equatable {
       String(
         localized: "Can't check this photo"
       )
+    case .livePhoto:
+      String(localized: """
+        Live Photos aren't supported yet
+        """)
     case .unreadable:
       String(
         localized: "Couldn't open the file"
@@ -155,6 +162,15 @@ enum Problem: Error, Equatable {
         EXIF doesn't know to show its \
         picture, so a clean copy couldn't \
         be checked. Nothing was changed.
+        """)
+    case .livePhoto:
+      String(localized: """
+        A clean copy would be a still photo \
+        without the Live Photo's motion, so \
+        none was made. To clean only the \
+        still, duplicate it in Photos as a \
+        still photo and share that. Nothing \
+        was changed.
         """)
     case .unreadable:
       String(localized: """

@@ -63,8 +63,10 @@ struct StartView: View {
     } footer: {
       Text("""
         JPEG and HEIC photos up to \
-        \(Opening.limitText). Live Photos \
-        and videos aren't supported yet.
+        \(Opening.limitText). You can also \
+        share a photo to Hold the EXIF from \
+        Photos or Files. Live Photos and \
+        videos aren't supported yet.
         """)
     }
   }

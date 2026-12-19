@@ -2,33 +2,77 @@ import SwiftUI
 
 /// Shows one screen (`ScreenID`): where the
 /// app starts, and each screen state UI and
-/// snapshot tests open directly. After that
-/// the session's stage picks the screen.
+/// snapshot tests open directly, and the
+/// Share extension's flow. After that the
+/// session's stage picks the screen.
 struct ScreenHost: View {
+  /// Closes the Share extension's sheet.
+  typealias Done =
+    @MainActor (Session) -> Void
+
   private let screen: ScreenID
+  private let done: Done?
   @State private var session: Session
 
   init(
     screen: ScreenID,
     store: any CopyStore = Exports()
   ) {
-    self.screen = screen
-    _session = State(
-      initialValue: screen.session(
-        store: store
-      )
+    self.init(
+      screen: screen,
+      session: screen.session(store: store),
+      done: screen.done
     )
+  }
+
+  /// The Share extension: `session` opens
+  /// the photo shared, and Done calls
+  /// `done`.
+  init(
+    session: Session,
+    done: @escaping Done
+  ) {
+    self.init(
+      screen: .start,
+      session: session,
+      done: done
+    )
+  }
+
+  private init(
+    screen: ScreenID,
+    session: Session,
+    done: Done?
+  ) {
+    self.screen = screen
+    self.done = done
+    _session = State(initialValue: session)
   }
 
   var body: some View {
     NavigationStack {
-      switch (screen, session.stage) {
-      case (.details, .photo(let photo)),
-        (.heicDetails, .photo(let photo)):
-        DetailsView(photo: photo)
-      default:
-        stage
+      page.toolbar {
+        if let done {
+          ToolbarItem(
+            placement: .cancellationAction
+          ) {
+            Button("Done") {
+              done(session)
+            }
+          }
+        }
       }
+    }
+  }
+
+  @ViewBuilder
+  private var page: some View {
+    switch (screen, session.stage) {
+    case (.details, .photo(let photo)),
+      (.heicDetails, .photo(let photo)):
+      DetailsView(photo: photo)
+    default:
+      stage
     }
   }
 
@@ -37,6 +81,8 @@ struct ScreenHost: View {
     switch session.stage {
     case .start:
       StartView(session: session)
+    case .opening:
+      OpeningView()
     case .photo(let photo):
       PhotoView(
         photo: photo,
