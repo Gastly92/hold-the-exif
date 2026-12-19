@@ -98,7 +98,7 @@ final class SessionTests: XCTestCase {
     XCTAssertEqual(session.request, done)
     XCTAssertNotNil(session.copy)
     session.startOver()
-    await session.working?.value
+    await session.clearing?.value
     let path = copy.url.path(
       percentEncoded: false
     )
@@ -149,7 +149,7 @@ final class SessionTests: XCTestCase {
     let task = session.working
     session.startOver()
     await task?.value
-    await session.working?.value
+    await session.clearing?.value
     XCTAssertTrue(session.isAtStart)
     let left = try? FileManager.default
       .contentsOfDirectory(

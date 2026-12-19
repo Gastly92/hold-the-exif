@@ -92,6 +92,11 @@ final class Session {
   private(set) var request = 0
   /// Whether a copy is being made.
   private(set) var isCopying = false
+  /// Start Over deleting copies: apart
+  /// from `working`, so a pick doesn't
+  /// cancel it.
+  private(set) var clearing:
+    Task<Void, Never>?
   private let exporter: Exporter
 
   init(
@@ -292,7 +297,7 @@ final class Session {
     photoItem = nil
     stage = .start
     let mine = request
-    working = Task {
+    clearing = Task {
       await exporter.clear(generation: mine)
     }
   }

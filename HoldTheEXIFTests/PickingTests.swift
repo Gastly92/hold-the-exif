@@ -177,6 +177,36 @@ final class PickingTests: XCTestCase {
     XCTAssertTrue(session.isAtStart)
   }
 
+  /// Picking another photo right after
+  /// Start Over still deletes the copy.
+  func testClearsBeforeAPick() async throws {
+    let out = folder.appending(path: "Out")
+    let session = Session(
+      store: Exports(folder: out)
+    )
+    await session.open(
+      SamplePhoto.tagged,
+      name: nil,
+      request: session.request
+    )
+    session.clean()
+    await session.working?.value
+    let copy = try XCTUnwrap(session.copy)
+    session.startOver()
+    let url = try file(SamplePhoto.plain)
+    session.receive(.file(url))
+    await session.clearing?.value
+    await session.working?.value
+    XCTAssertNotNil(session.photo)
+    XCTAssertFalse(
+      FileManager.default.fileExists(
+        atPath: copy.url.path(
+          percentEncoded: false
+        )
+      )
+    )
+  }
+
   /// A Photos pick loads in the background;
   /// one this test can't load is reported
   /// as unreadable. Closing the picker (no
