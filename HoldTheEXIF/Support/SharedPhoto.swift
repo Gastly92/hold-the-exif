@@ -3,7 +3,9 @@ import UniformTypeIdentifiers
 
 /// A photo another app shares with the
 /// Share extension, as that app supplies
-/// it.
+/// it. On the main actor, as its items
+/// (`NSItemProvider`) aren't `Sendable`.
+@MainActor
 struct SharedPhoto: PhotoSource {
   /// The types to ask for, best first: the
   /// ones the app opens (HEIC first, as a
