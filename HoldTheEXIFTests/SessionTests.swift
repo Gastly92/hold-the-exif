@@ -1,5 +1,6 @@
 @testable import HoldTheEXIF
 import PhotosUI
+import SwiftUI
 import XCTest
 
 /// The app's flow, from picking a photo to
