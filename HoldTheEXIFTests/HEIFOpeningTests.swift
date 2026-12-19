@@ -6,6 +6,51 @@ final class HEIFOpeningTests: XCTestCase {
   private typealias Samples = HEIFSamples
   private typealias Box = HEIFFile.Box
 
+  /// An item a picture needs that isn't a
+  /// picture (here a tile, or the primary
+  /// item) is never kept as picture data:
+  /// the photo is refused.
+  func testRefusesItemsThatArentPictures() {
+    let size = BoxWriter.number(0, 4)
+      + BoxWriter.number(2, 4)
+      + BoxWriter.number(2, 4)
+    let ispe = Box(type: "ispe", body: size)
+    for type in ["Exif", "mime"] {
+      let tiled = HEIFFile(
+        brands: Array("heic".utf8),
+        handler: [],
+        primary: 1,
+        items: [
+          Samples.item(1, "grid", uses: [1]),
+          Samples.item(2, type, data: [7]),
+        ],
+        properties: [ispe],
+        links: [Samples.link("dimg", 1, [2])]
+      )
+      XCTAssertEqual(tiled.pictureIDs, [1])
+      XCTAssertEqual(
+        tiled.picture.items.map(\.id), [1]
+      )
+      let main = HEIFFile(
+        brands: Array("heic".utf8),
+        handler: [],
+        primary: 2,
+        items: [
+          Samples.item(2, type, uses: [1]),
+        ],
+        properties: [ispe]
+      )
+      XCTAssertTrue(main.pictureIDs.isEmpty)
+      for file in [tiled, main] {
+        XCTAssertEqual(
+          Opening.inspect(file.bytes)
+            .map(\.kind),
+          .failure(.unknownPart)
+        )
+      }
+    }
+  }
+
   func testNeedsAPicture() {
     let none = HEIFFile(
       brands: [],

@@ -33,16 +33,34 @@ extension HEIFFile {
       + "hdrgainmap",
   ]
 
+  /// Item types that are pictures: coded
+  /// (HEVC, AV1, JPEG) or made of others
+  /// (a grid, an overlay, an identity).
+  private static let pictureTypes: Set = [
+    "hvc1", "av01", "jpeg", "grid", "iovl",
+    "iden",
+  ]
+
+  /// Whether item `id` is a picture.
+  private func isPicture(
+    _ id: UInt32
+  ) -> Bool {
+    item(id).map {
+      Self.pictureTypes.contains($0.type)
+    } ?? false
+  }
+
   /// The items that make up the picture:
   /// the primary item, the tiles it's made
   /// of, and its alpha and HDR map, each
-  /// with its own tiles.
+  /// with its own tiles; only pictures,
+  /// never other items they point to.
   var pictureIDs: [UInt32] {
     var found: [UInt32] = []
     var next = [primary]
     while let id = next.popLast() {
       guard !found.contains(id),
-        item(id) != nil
+        isPicture(id)
       else { continue }
       found.append(id)
       next += linked(from: id, "dimg")
@@ -70,11 +88,21 @@ extension HEIFFile {
     )
   }
 
-  /// Whether a picture item needs a
-  /// property the app doesn't know to be
-  /// shown: then no copy can be checked.
+  /// Whether showing the picture needs an
+  /// item that isn't a picture (as the
+  /// primary item or a tile), or a picture
+  /// item needs a property the app doesn't
+  /// know: then no copy can be checked.
   var needsUnknown: Bool {
-    pictureIDs.compactMap(item).contains {
+    let ids = pictureIDs
+    let needed = [primary] + ids.flatMap {
+      linked(from: $0, "dimg")
+    }
+    let odd = needed.contains {
+      item($0) != nil && !isPicture($0)
+    }
+    let items = ids.compactMap(item)
+    return odd || items.contains {
       $0.uses.contains { use in
         let box = properties[
           safe: use.index - 1
