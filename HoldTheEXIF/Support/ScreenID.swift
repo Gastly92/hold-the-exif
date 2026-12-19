@@ -16,5 +16,6 @@ enum ScreenID: String, CaseIterable {
   case start
   case photo, plainPhoto, turned, details
   case copy, unchecked
-  case notJPEG, damaged
+  case heicPhoto, heicCopy, heicDetails
+  case unsupported, damaged
 }

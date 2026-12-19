@@ -39,13 +39,13 @@ final class SessionTests: XCTestCase {
       session.problem, .unreadable
     )
     await session.open(
-      SamplePhoto.heic,
+      SamplePhoto.png,
       name: nil,
       request: session.request
     )
     XCTAssertEqual(
       session.problem,
-      .unsupported(.heic)
+      .unsupported(.png)
     )
   }
 
@@ -62,6 +62,34 @@ final class SessionTests: XCTestCase {
         $0 as? Problem, .damaged
       )
     }
+  }
+
+  /// A HEIC copy keeps its picture items
+  /// and orientation, and nothing else.
+  func testMakesACheckedHEICCopy()
+    async throws {
+    let session = Session(store: exports)
+    await session.open(
+      SamplePhoto.taggedHEIC,
+      name: nil,
+      request: session.request
+    )
+    let photo = try XCTUnwrap(session.photo)
+    XCTAssertEqual(photo.inspection.turn, 6)
+    session.clean()
+    await session.working?.value
+    let copy = try XCTUnwrap(session.copy)
+    XCTAssertTrue(copy.report.isClean)
+    XCTAssertEqual(
+      copy.report.kinds(.kept),
+      [.orientation]
+    )
+    XCTAssertEqual(
+      copy.url.lastPathComponent,
+      "Photo.heic"
+    )
+    session.startOver()
+    await session.clearing?.value
   }
 
   /// The copy is saved, read back from disk
@@ -192,6 +220,8 @@ final class SessionTests: XCTestCase {
     )
     let good = try XCTUnwrap(copy(.copy))
     XCTAssertTrue(good.report.isClean)
+    let heic = try XCTUnwrap(copy(.heicCopy))
+    XCTAssertTrue(heic.report.isClean)
   }
 }
 

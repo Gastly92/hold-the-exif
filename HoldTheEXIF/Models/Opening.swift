@@ -83,13 +83,18 @@ enum FileKind: Equatable {
 /// Why a photo couldn't be opened or
 /// cleaned, as the app explains it.
 enum Problem: Error, Equatable {
-  /// Not a JPEG: another format.
+  /// Not a JPEG or HEIC: another format.
   case unsupported(FileKind)
-  /// Starts like a JPEG but is damaged.
+  /// Starts like a JPEG or HEIC but is
+  /// damaged.
   case damaged
   /// Bigger than `Opening.limit` or
   /// `Opening.pixelLimit`.
   case tooLarge
+  /// A HEIC needs a property the app
+  /// doesn't know to be shown, so a copy
+  /// couldn't be checked.
+  case unknownPart
   /// The file couldn't be read.
   case unreadable
   /// The copy couldn't be saved.
@@ -101,14 +106,20 @@ enum Problem: Error, Equatable {
   var title: String {
     switch self {
     case .unsupported:
-      String(localized: "Not a JPEG photo")
+      String(
+        localized: "Not a supported photo"
+      )
     case .damaged:
       String(
-        localized: "This JPEG is damaged"
+        localized: "This photo is damaged"
       )
     case .tooLarge:
       String(
         localized: "This file is too big"
+      )
+    case .unknownPart:
+      String(
+        localized: "Can't check this photo"
       )
     case .unreadable:
       String(
@@ -138,6 +149,13 @@ enum Problem: Error, Equatable {
         \(Opening.megapixels) megapixels. \
         Nothing was changed.
         """)
+    case .unknownPart:
+      String(localized: """
+        This HEIC needs a part Hold the \
+        EXIF doesn't know to show its \
+        picture, so a clean copy couldn't \
+        be checked. Nothing was changed.
+        """)
     case .unreadable:
       String(localized: """
         The photo couldn't be read. Try \
@@ -165,19 +183,21 @@ enum Problem: Error, Equatable {
     if kind == .video {
       return String(localized: """
         This is a video. Hold the EXIF \
-        works with JPEG photos for now.
+        works with JPEG and HEIC photos for \
+        now.
         """)
     }
     guard let name = kind.name else {
       return String(localized: """
         This file type isn't supported. \
-        Hold the EXIF works with JPEG \
-        photos for now.
+        Hold the EXIF works with JPEG and \
+        HEIC photos for now.
         """)
     }
     return String(localized: """
       This is a \(name) file. Hold the EXIF \
-      works with JPEG photos for now.
+      works with JPEG and HEIC photos for \
+      now.
       """)
   }
 }
@@ -203,6 +223,12 @@ enum Opening {
     )
   }
 
+  /// A photo read, and how many pixels
+  /// its picture has.
+  private typealias Opened = (
+    photo: Inspection, pixels: Int
+  )
+
   /// `bytes` inspected, or why not.
   static func inspect(
     _ bytes: [UInt8]
@@ -210,17 +236,52 @@ enum Opening {
     guard bytes.count <= limit else {
       return .failure(.tooLarge)
     }
-    let kind = FileKind(bytes)
-    guard kind == .jpeg else {
+    let found: Result<Opened, Problem>
+    switch FileKind(bytes) {
+    case .jpeg:
+      found = jpeg(bytes)
+    case .heic:
+      found = heif(bytes)
+    case let kind:
       return .failure(.unsupported(kind))
     }
+    return found.flatMap {
+      $0.pixels <= pixelLimit
+        ? .success($0.photo)
+        : .failure(.tooLarge)
+    }
+  }
+
+  /// A JPEG with a picture, and how many
+  /// pixels it has.
+  private static func jpeg(
+    _ bytes: [UInt8]
+  ) -> Result<Opened, Problem> {
     let file = try? JPEGFile(bytes: bytes)
     guard let file, file.hasPicture else {
       return .failure(.damaged)
     }
-    guard file.pixels <= pixelLimit else {
-      return .failure(.tooLarge)
+    return .success(
+      (Inspection(file: file), file.pixels)
+    )
+  }
+
+  /// A HEIF photo with a picture of a
+  /// known size, and how many pixels it
+  /// has; refused if showing it needs a
+  /// property the app doesn't know.
+  private static func heif(
+    _ bytes: [UInt8]
+  ) -> Result<Opened, Problem> {
+    let file = try? HEIFFile(bytes: bytes)
+    guard let file, file.hasPicture,
+      let pixels = file.pixels
+    else { return .failure(.damaged) }
+    guard !file.needsUnknown else {
+      return .failure(.unknownPart)
     }
-    return .success(Inspection(file: file))
+    return .success(
+      (Inspection(heif: file), pixels)
+    )
   }
 }

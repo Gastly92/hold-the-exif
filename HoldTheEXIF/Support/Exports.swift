@@ -26,10 +26,15 @@ struct Exports: CopyStore {
     self.folder = folder
   }
 
-  /// Every copy's file name: neutral, as
-  /// the photo's own name can say where or
-  /// who it is.
-  static let fileName = "Photo.jpg"
+  /// A copy's file name: neutral, as the
+  /// photo's own name can say where or who
+  /// it is, with its type's extension.
+  static func fileName(
+    _ bytes: [UInt8]
+  ) -> String {
+    FileKind(bytes) == .heic
+      ? "Photo.heic" : "Photo.jpg"
+  }
 
   func save(_ bytes: [UInt8]) throws -> URL {
     let place = folder.appending(
@@ -40,7 +45,7 @@ struct Exports: CopyStore {
       withIntermediateDirectories: true
     )
     let file = place.appending(
-      path: Self.fileName
+      path: Self.fileName(bytes)
     )
     try Data(bytes).write(
       to: file, options: .atomic

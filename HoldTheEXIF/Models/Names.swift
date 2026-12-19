@@ -77,8 +77,8 @@ extension Kind {
     case .orientation:
       String(localized: """
         Kept so the photo stays the right \
-        way up. Nothing else is left in its \
-        EXIF data.
+        way up. Nothing else is kept with \
+        it.
         """)
     case .colorProfile:
       String(localized: """
@@ -153,8 +153,8 @@ extension Report.Outcome {
 }
 
 extension Role {
-  /// What a segment holds, for the
-  /// technical view.
+  /// What a segment, item or box holds,
+  /// for the technical view.
   var title: String {
     switch self {
     case .jfif:
@@ -177,6 +177,8 @@ extension Role {
       String(localized: "Other app data")
     case .image:
       String(localized: "Picture")
+    case .thumbnail:
+      String(localized: "Thumbnail")
     }
   }
 }

@@ -37,7 +37,7 @@ final class NamesTests: XCTestCase {
       .jfif, .exif, .xmp, .colorProfile,
       .iptc,
       .adobe, .comment, .jfifThumbnail,
-      .otherApp, .image,
+      .otherApp, .image, .thumbnail,
     ]
     XCTAssertEqual(
       Set(roles.map(\.title)).count,

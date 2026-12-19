@@ -1,10 +1,23 @@
 import Foundation
 
-/// Makes a copy of a JPEG without its
-/// metadata, losslessly: the segments that
-/// make up the picture are copied byte for
-/// byte, never decoded or re-encoded.
+/// Makes a copy of a photo without its
+/// metadata, losslessly: the segments or
+/// items that make up the picture are
+/// copied byte for byte, never decoded or
+/// re-encoded.
 enum Cleaner {
+  /// A clean copy of `photo`, as bytes.
+  static func bytes(
+    of photo: Inspection
+  ) -> [UInt8] {
+    switch photo.source {
+    case .jpeg(let file):
+      clean(file).bytes
+    case .heif(let file):
+      clean(file).bytes
+    }
+  }
+
   /// `file` with only the segments needed
   /// to show it as it was (`Role.isNeeded`)
   /// and nothing after its end. A turned

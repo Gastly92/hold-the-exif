@@ -59,8 +59,7 @@ actor Exporter {
     in store: any CopyStore
   ) -> Result<Copy, Problem> {
     store.clear()
-    let bytes = Cleaner.clean(photo.file)
-      .bytes
+    let bytes = Cleaner.bytes(of: photo)
     guard let url = try? store.save(bytes)
     else { return .failure(.notSaved) }
     let back = try? Data(contentsOf: url)

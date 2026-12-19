@@ -18,8 +18,9 @@ struct Checked {
   /// Bytes checked, or why not.
   typealias Outcome = Result<Self, Problem>
 
-  /// `bytes` inspected, if they're a JPEG
-  /// with a picture ImageIO can draw.
+  /// `bytes` inspected, if they're a photo
+  /// the app reads, with a picture ImageIO
+  /// can draw.
   static func of(
     _ bytes: [UInt8]
   ) -> Result<Self, Problem> {
@@ -28,8 +29,9 @@ struct Checked {
       guard let image else {
         return .failure(.damaged)
       }
-      let turn = found.exif?.orientation ?? 1
-      let upright = Picture.orientation(turn)
+      let upright = Picture.orientation(
+        found.turn
+      )
       let shown = Drawing(
         image: image,
         orientation: upright

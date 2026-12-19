@@ -7,6 +7,8 @@ extension ScreenID {
   /// The sample's file name, as if picked
   /// in Files.
   static let sampleName = "IMG_0042.jpg"
+  /// The HEIC sample's file name.
+  static let heicName = "IMG_0043.heic"
 
   /// A session at this screen's state.
   @MainActor
@@ -26,8 +28,12 @@ extension ScreenID {
       SamplePhoto.turned
     case .plainPhoto:
       SamplePhoto.plain
-    case .notJPEG:
-      SamplePhoto.heic
+    case .heicPhoto, .heicCopy:
+      SamplePhoto.taggedHEIC
+    case .heicDetails:
+      SamplePhoto.turnedHEIC
+    case .unsupported:
+      SamplePhoto.png
     case .damaged:
       SamplePhoto.damaged
     default:
@@ -35,14 +41,19 @@ extension ScreenID {
     }
     // As the session would show them, made
     // here and now (the samples are small).
+    let heic: Set<Self> = [
+      .heicPhoto, .heicCopy, .heicDetails,
+    ]
+    let name = heic.contains(self)
+      ? Self.heicName : Self.sampleName
     var stage = bytes.map {
       Session.opened(
         $0,
-        name: Self.sampleName,
+        name: name,
         Checked.of($0)
       )
     } ?? .start
-    if self == .copy,
+    if [.copy, .heicCopy].contains(self),
       case .photo(let photo) = stage {
       let made = Exporter.copy(
         of: photo.inspection, in: store
@@ -62,9 +73,11 @@ extension ScreenID {
     let bytes = SamplePhoto.tagged
     let checked = try? Checked.of(bytes)
       .get()
+    let file = try? JPEGFile(bytes: bytes)
+    let parts = file?.segments ?? []
     return checked.map { found in
       let photo = found.inspection
-      let kept = photo.file.segments.filter {
+      let kept = parts.filter {
         Role($0) != .exif
       }
       let bad = JPEGFile(

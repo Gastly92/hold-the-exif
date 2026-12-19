@@ -15,7 +15,7 @@ final class OpeningTests: XCTestCase {
   func testTellsTypesApart() {
     let cases: [([UInt8], FileKind)] = [
       (SamplePhoto.plain, .jpeg),
-      (SamplePhoto.heic, .heic),
+      (media("heic"), .heic),
       (media("qt  "), .video),
       (media("crx "), .unknown),
       ([0x89, 0x50, 0x4E, 0x47, 1], .png),
@@ -51,8 +51,11 @@ final class OpeningTests: XCTestCase {
       return problem
     }
     XCTAssertEqual(
-      problem(SamplePhoto.heic),
-      .unsupported(.heic)
+      problem(SamplePhoto.png),
+      .unsupported(.png)
+    )
+    XCTAssertEqual(
+      problem(media("heic")), .damaged
     )
     XCTAssertEqual(
       problem(SamplePhoto.damaged), .damaged
@@ -138,6 +141,7 @@ final class OpeningTests: XCTestCase {
       .unsupported(.unknown),
       .damaged,
       .tooLarge,
+      .unknownPart,
       .unreadable,
       .notSaved,
       .unchecked,
@@ -155,7 +159,7 @@ final class OpeningTests: XCTestCase {
       )
     )
     XCTAssertEqual(
-      Set(all.map(\.title)).count, 5
+      Set(all.map(\.title)).count, 6
     )
   }
 }

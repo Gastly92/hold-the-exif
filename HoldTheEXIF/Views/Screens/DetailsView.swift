@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// A photo's segments and EXIF fields, as
-/// stored, for people who want the detail.
+/// A photo's parts (JPEG segments, HEIF
+/// items) and EXIF fields, as stored, for
+/// people who want the detail.
 struct DetailsView: View {
   let photo: Photo
 
@@ -29,9 +30,15 @@ struct DetailsView: View {
           }
         }
       }
-      Section("Segments") {
+      Section {
         ForEach(parts.indices, id: \.self) {
           segment(parts[$0])
+        }
+      } header: {
+        if photo.inspection.kind == .heic {
+          Text("Items")
+        } else {
+          Text("Segments")
         }
       }
       trailer
@@ -45,12 +52,8 @@ struct DetailsView: View {
     LabeledContent {
       bytes(part.size)
     } label: {
-      Text(
-        verbatim: JPEGFile.Segment.name(
-          part.marker
-        )
-      )
-      .testID("value.marker")
+      Text(verbatim: part.name)
+        .testID("value.marker")
       Text(part.role.title)
     }
   }
@@ -73,8 +76,7 @@ struct DetailsView: View {
 
   @ViewBuilder
   private var trailer: some View {
-    let size = photo.inspection.file.trailer
-      .count
+    let size = photo.inspection.trailer
     if size > 0 {
       Section {
         LabeledContent(

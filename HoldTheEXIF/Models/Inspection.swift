@@ -5,7 +5,7 @@ import Foundation
 enum Role: Equatable {
   case jfif, exif, xmp, colorProfile, iptc
   case adobe, comment, jfifThumbnail
-  case otherApp, image
+  case otherApp, image, thumbnail
 
   private static let xmpID = Array(
     "http://ns.adobe.com/xap/1.0/".utf8
@@ -94,15 +94,48 @@ struct Finding: Equatable {
   let detail: Detail
 }
 
-/// What's in a JPEG: each kind of data it
-/// carries, and its segments.
+/// What's in a photo: each kind of data it
+/// carries, and its parts.
 struct Inspection: Equatable {
-  /// One segment, for the technical view.
+  /// The photo as read.
+  enum Source: Equatable {
+    case jpeg(JPEGFile)
+    case heif(HEIFFile)
+  }
+
+  /// A picture as stored: a JPEG's tables,
+  /// frame and scans, or a HEIF picture.
+  enum Stored: Equatable {
+    case jpeg([UInt8])
+    case heif(HEIFFile.Picture)
+  }
+
+  /// One segment (JPEG) or item or box
+  /// (HEIF), for the technical view.
   struct Part: Equatable {
-    let marker: UInt8
+    /// Its standard short name, e.g. "APP1"
+    /// or "Exif".
+    let name: String
     let role: Role
-    /// Payload and pixel data, in bytes.
+    /// Its data, in bytes.
     let size: Int
+  }
+
+  /// What the format holds, read before
+  /// it's sorted into kinds.
+  struct Reading {
+    let parts: [Part]
+    let exif: Exif?
+    /// The EXIF orientation it's shown
+    /// with, 1 to 8.
+    let turn: Int
+    /// How many there are of the kinds the
+    /// EXIF data doesn't say (a thumbnail
+    /// in it adds one).
+    let counts: [Kind: Int]
+    let picture: Stored
+    let profiles: [[UInt8]]
+    let trailer: Int
   }
 
   /// EXIF tags sorted into kinds; the rest
@@ -123,44 +156,58 @@ struct Inspection: Equatable {
     .software: [0x0131],
   ]
 
-  let file: JPEGFile
+  let source: Source
   /// Every kind of data found, in `Kind`
   /// order.
   let findings: [Finding]
   let parts: [Part]
   /// The EXIF fields, if any.
   let exif: Exif?
+  /// The EXIF orientation the picture is
+  /// shown with, 1 to 8.
+  let turn: Int
+  /// The picture as stored, which a clean
+  /// copy keeps byte for byte.
+  let picture: Stored
+  /// Each color profile's bytes, in order.
+  let profiles: [[UInt8]]
+  /// Bytes after the end of the image.
+  let trailer: Int
 
   init(file: JPEGFile) {
-    self.file = file
-    let found = file.segments
-      .lazy
-      .filter { Role($0) == .exif }
-      .compactMap {
-        Exif(payload: $0.payload)
-      }
-      .first
-    exif = found
-    parts = file.segments.map {
-      Part(
-        marker: $0.marker,
-        role: Role($0),
-        size: $0.payload.count
-          + $0.scan.count
-      )
-    }
-    let roles = parts.map(\.role)
+    self.init(.jpeg(file), Reading(file))
+  }
+
+  init(heif: HEIFFile) {
+    self.init(.heif(heif), Reading(heif))
+  }
+
+  private init(
+    _ source: Source,
+    _ read: Reading
+  ) {
+    self.source = source
+    parts = read.parts
+    exif = read.exif
+    turn = read.turn
+    picture = read.picture
+    profiles = read.profiles
+    trailer = read.trailer
     let all = Kind.allCases
     findings = all.compactMap { kind in
-      Self.detail(
-        kind,
-        roles: roles,
-        exif: found,
-        file: file
-      )
-      .map {
+      Self.detail(kind, read).map {
         Finding(kind: kind, detail: $0)
       }
+    }
+  }
+
+  /// The file type, e.g. JPEG.
+  var kind: FileKind {
+    switch source {
+    case .jpeg:
+      .jpeg
+    case .heif:
+      .heic
     }
   }
 
@@ -173,61 +220,30 @@ struct Inspection: Equatable {
   /// if there's none.
   private static func detail(
     _ kind: Kind,
-    roles: [Role],
-    exif: Exif?,
-    file: JPEGFile
+    _ read: Reading
   ) -> Detail? {
-    func count(_ role: Role) -> Detail? {
-      let found = roles.filter { $0 == role }
-      return found.isEmpty
-        ? nil : .count(found.count)
-    }
+    let ifd1 = read.exif?.entries.contains {
+      $0.place == .thumbnail
+    } ?? false
+    let extra = kind == .thumbnail && ifd1
+    let count = read.counts[kind, default: 0]
+      + (extra ? 1 : 0)
     switch kind {
-    case .xmp:
-      return count(.xmp)
-    case .iptc:
-      return count(.iptc)
-    case .comment:
-      return count(.comment)
-    case .otherData:
-      return count(.otherApp)
-    case .colorProfile:
-      return count(.colorProfile)
     case .trailer:
-      let size = file.trailer.count
-      return size == 0 ? nil : .bytes(size)
-    case .thumbnail:
-      let jfxx = roles.contains(
-        .jfifThumbnail
-      )
-      let jfif = file.segments.contains(
-        where: jfifThumbnail
-      )
-      let ifd1 = exif?.entries.contains {
-        $0.place == .thumbnail
-      } ?? false
-      let found = [jfxx, jfif, ifd1]
-        .filter(\.self)
-      return found.isEmpty
-        ? nil : .count(found.count)
+      return read.trailer == 0
+        ? nil : .bytes(read.trailer)
+    case .orientation:
+      return read.turn == 1
+        ? nil : .turned(read.turn)
+    case .xmp, .iptc, .comment, .otherData,
+      .colorProfile, .thumbnail:
+      return count == 0
+        ? nil : .count(count)
     default:
-      return exif.flatMap {
+      return read.exif.flatMap {
         exifDetail(kind, in: $0)
       }
     }
-  }
-
-  /// Whether `segment` is a JFIF header
-  /// holding a thumbnail: a width, height
-  /// or pixels after its first 12 bytes
-  /// (ITU T.871).
-  private static func jfifThumbnail(
-    _ segment: JPEGFile.Segment
-  ) -> Bool {
-    let thumb = segment.payload.dropFirst(12)
-    let any = thumb.count > 2
-      || thumb.contains { $0 != 0 }
-    return Role(segment) == .jfif && any
   }
 
   /// How much of `kind` the EXIF data
@@ -237,9 +253,6 @@ struct Inspection: Equatable {
     in exif: Exif
   ) -> Detail? {
     switch kind {
-    case .orientation:
-      let turn = exif.orientation
-      return turn == 1 ? nil : .turned(turn)
     case .location:
       let gps = exif.entries.filter {
         $0.place == .gps

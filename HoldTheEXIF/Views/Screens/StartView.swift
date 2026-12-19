@@ -35,7 +35,7 @@ struct StartView: View {
     .navigationTitle("Hold the EXIF")
     .fileImporter(
       isPresented: $session.isChoosingFile,
-      allowedContentTypes: [.jpeg],
+      allowedContentTypes: [.jpeg, .heic],
       onCompletion: session.importFile
     )
   }
@@ -62,10 +62,9 @@ struct StartView: View {
       }
     } footer: {
       Text("""
-        JPEG photos up to \
-        \(Opening.limitText). HEIC, Live \
-        Photos and videos aren't \
-        supported yet.
+        JPEG and HEIC photos up to \
+        \(Opening.limitText). Live Photos \
+        and videos aren't supported yet.
         """)
     }
   }

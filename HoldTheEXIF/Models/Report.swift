@@ -28,9 +28,10 @@ struct Report: Equatable {
 
   /// Every kind, in `Kind` order.
   let rows: [Row]
-  /// Whether the copy's picture (tables,
-  /// frame, scans) is byte for byte the
-  /// photo's.
+  /// Whether the copy's picture (JPEG
+  /// tables, frame and scans, or HEIF
+  /// picture items and their properties)
+  /// is byte for byte the photo's.
   let sameImage: Bool
 
   /// Compares the copy as reopened
@@ -39,8 +40,8 @@ struct Report: Equatable {
     before: Inspection,
     after: Inspection
   ) {
-    sameImage = before.file.imageBytes
-      == after.file.imageBytes
+    sameImage = before.picture
+      == after.picture
     rows = Kind.allCases.map {
       Row(
         kind: $0,
@@ -85,18 +86,8 @@ struct Report: Equatable {
       return still ? .remaining : .absent
     }
     let same = kind == .colorProfile
-      ? profile(before) == profile(after)
-      : before.exif?.orientation
-        == after.exif?.orientation
+      ? before.profiles == after.profiles
+      : before.turn == after.turn
     return still && same ? .kept : .lost
-  }
-
-  /// The color profile's bytes, in order.
-  private static func profile(
-    _ photo: Inspection
-  ) -> [[UInt8]] {
-    photo.file.segments
-      .filter { Role($0) == .colorProfile }
-      .map(\.payload)
   }
 }

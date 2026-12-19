@@ -11,6 +11,11 @@ struct PhotoView: View {
     self.session = session
   }
 
+  /// The file type, e.g. JPEG.
+  private var type: String {
+    photo.inspection.kind.name ?? ""
+  }
+
   private var found: [Finding] {
     photo.inspection.findings
   }
@@ -46,7 +51,7 @@ struct PhotoView: View {
     Section {
       Preview(photo.drawing)
       LabeledContent("Type") {
-        Text(verbatim: "JPEG")
+        Text(verbatim: type)
           .testID("value.type")
       }
       LabeledContent("Size") {

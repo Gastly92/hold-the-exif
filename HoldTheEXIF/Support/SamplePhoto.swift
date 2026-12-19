@@ -18,10 +18,11 @@ enum SamplePhoto {
     Array(plain.prefix(200))
   }
 
-  /// The start of a HEIC file.
-  static let heic: [UInt8] = [0, 0, 0, 24]
-    + Array("ftypheic".utf8)
-    + [UInt8](repeating: 0, count: 12)
+  /// The start of a PNG file.
+  static let png: [UInt8] = [
+    0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A,
+    0x1A, 0x0A,
+  ]
 
   /// `plain` with every kind of metadata
   /// the app reports: EXIF (location,
@@ -109,7 +110,7 @@ enum SamplePhoto {
 
   /// EXIF: IFD0, its capture, GPS and
   /// thumbnail directories.
-  private static var exif: [UInt8] {
+  static var exif: [UInt8] {
     let capture = TIFFDirectory(fields: [
       (0x9000, .bytes(Array("0232".utf8))),
       (0x9003, .text("2026:01:15 09:41:00")),
@@ -152,8 +153,16 @@ enum SamplePhoto {
       + TIFFWriter.bytes(main)
   }
 
-  /// XMP naming a creator.
+  /// XMP naming a creator, as a JPEG holds
+  /// it.
   private static var xmp: [UInt8] {
+    Array(
+      "http://ns.adobe.com/xap/1.0/".utf8
+    ) + [0] + xmpPacket
+  }
+
+  /// XMP naming a creator.
+  static var xmpPacket: [UInt8] {
     let packet = """
       <x:xmpmeta xmlns:x="adobe:ns:meta/">\
       <rdf:RDF xmlns:rdf="http://www.w3.org/\
@@ -162,9 +171,7 @@ enum SamplePhoto {
       .org/dc/elements/1.1/" dc:creator=\
       "Alex Example"/></rdf:RDF></x:xmpmeta>
       """
-    return Array(
-      "http://ns.adobe.com/xap/1.0/".utf8
-    ) + [0] + Array(packet.utf8)
+    return Array(packet.utf8)
   }
 
   /// IPTC in a Photoshop resource: a byline.
