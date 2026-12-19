@@ -6,7 +6,6 @@ import XCTest
 /// rest left out.
 final class HEIFCleanerTests: XCTestCase {
   private typealias Samples = HEIFSamples
-  private typealias Item = HEIFFile.Item
   private typealias Box = HEIFFile.Box
 
   func testCleansTheTaggedPhoto() throws {
