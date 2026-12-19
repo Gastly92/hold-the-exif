@@ -65,9 +65,10 @@ final class SessionTests: XCTestCase {
     session.clean()
     let copy = try XCTUnwrap(session.copy)
     XCTAssertTrue(copy.report.isClean)
+    // Named neutrally, not after the photo.
     XCTAssertEqual(
       copy.url.lastPathComponent,
-      "A.jpg"
+      "Photo.jpg"
     )
     let saved = try Data(
       contentsOf: copy.url
@@ -208,15 +209,42 @@ final class SessionTests: XCTestCase {
     let session = Session(store: exports)
     let bytes = Data(SamplePhoto.plain)
     await session.load(
-      from: Source(data: bytes)
+      from: Source(data: bytes),
+      request: session.request
     )
     XCTAssertNotNil(session.photo)
     await session.load(
-      from: Source(data: nil)
+      from: Source(data: nil),
+      request: session.request
     )
     XCTAssertEqual(
       session.problem, .unreadable
     )
+  }
+
+  /// A slow Photos pick that finishes after
+  /// a newer pick, or after Choose Another,
+  /// changes nothing.
+  func testIgnoresLatePicks() async throws {
+    let session = Session(store: exports)
+    let late = Source(
+      data: Data(SamplePhoto.tagged)
+    )
+    let first = session.request
+    let url = try file(SamplePhoto.plain)
+    session.receive(.file(url))
+    await session.load(
+      from: late, request: first
+    )
+    XCTAssertEqual(
+      session.photo?.name, "Trip.jpg"
+    )
+    let second = session.request
+    session.startOver()
+    await session.load(
+      from: late, request: second
+    )
+    XCTAssertTrue(session.isAtStart)
   }
 
   /// A Photos pick loads in the background;
@@ -302,10 +330,7 @@ private struct Source: PhotoSource {
 
 /// Can't save anything.
 private struct FailingStore: CopyStore {
-  func save(
-    _: [UInt8],
-    as _: String?
-  ) throws -> URL {
+  func save(_: [UInt8]) throws -> URL {
     throw CocoaError(.fileWriteOutOfSpace)
   }
 
@@ -316,10 +341,7 @@ private struct FailingStore: CopyStore {
 
 /// Says it saved, but the file is gone.
 private struct LosingStore: CopyStore {
-  func save(
-    _: [UInt8],
-    as _: String?
-  ) -> URL {
+  func save(_: [UInt8]) -> URL {
     URL(filePath: "/nonexistent/copy.jpg")
   }
 

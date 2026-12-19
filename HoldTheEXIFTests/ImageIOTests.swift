@@ -217,4 +217,13 @@ final class ImageIOTests: XCTestCase {
       before[width] as? Int
     )
   }
+
+  /// Only bytes ImageIO can draw count as a
+  /// picture.
+  func testDecodesOnlyPictures() {
+    XCTAssertTrue(
+      Picture.decodes(SamplePhoto.plain)
+    )
+    XCTAssertFalse(Picture.decodes([1, 2]))
+  }
 }

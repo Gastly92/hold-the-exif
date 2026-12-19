@@ -82,7 +82,9 @@ extension Kind {
         """)
     case .colorProfile:
       String(localized: """
-        Kept so colors look the same.
+        Kept so colors look the same. A \
+        color profile can hold text, such \
+        as who made it.
         """)
     default:
       nil

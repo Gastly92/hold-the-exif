@@ -13,9 +13,9 @@ enum Cleaner {
   static func clean(
     _ file: JPEGFile
   ) -> JPEGFile {
-    var kept = file.segments.filter {
-      Role($0).isNeeded
-    }
+    var kept = file.segments
+      .filter { Role($0).isNeeded }
+      .compactMap(trimmed)
     let turn = Inspection(file: file)
       .exif?.orientation ?? 1
     guard turn != 1 else {
@@ -33,5 +33,26 @@ enum Cleaner {
     } == true
     kept.insert(exif, at: afterJFIF ? 1 : 0)
     return JPEGFile(segments: kept)
+  }
+
+  /// A JFIF header without its thumbnail
+  /// (ITU T.871: 12 bytes, then the
+  /// thumbnail's width, height and
+  /// pixels), or nil if it's too short to
+  /// be one. Other segments as they are.
+  private static func trimmed(
+    _ segment: JPEGFile.Segment
+  ) -> JPEGFile.Segment? {
+    guard Role(segment) == .jfif else {
+      return segment
+    }
+    let head = segment.payload.prefix(12)
+    guard segment.payload.count >= 14 else {
+      return nil
+    }
+    return JPEGFile.Segment(
+      marker: segment.marker,
+      payload: Array(head) + [0, 0]
+    )
   }
 }

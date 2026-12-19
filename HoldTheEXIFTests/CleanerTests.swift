@@ -107,6 +107,60 @@ final class CleanerTests: XCTestCase {
     XCTAssertTrue(report.isClean)
   }
 
+  /// A thumbnail inside the JFIF header
+  /// itself (ITU T.871) is found and
+  /// removed; the header stays. A header
+  /// too short to read is dropped.
+  func testRemovesJFIFThumbnail() throws {
+    let plain = try JPEGFile(
+      bytes: SamplePhoto.plain
+    )
+    let head = Array(
+      plain.segments[0].payload.prefix(12)
+    )
+    // A 1 × 1 thumbnail: its size, then
+    // one RGB pixel.
+    let thumb = JPEGFile.Segment(
+      marker: 0xE0,
+      payload: head + [1, 1, 0xFF, 0, 0]
+    )
+    let parts = plain.segments.dropFirst()
+    let file = JPEGFile(
+      segments: [thumb] + parts
+    )
+    let before = try open(file.bytes)
+    XCTAssertTrue(before.has(.thumbnail))
+    let copy = Cleaner.clean(file)
+    XCTAssertEqual(copy, plain)
+    let after = try open(copy.bytes)
+    XCTAssertFalse(after.has(.thumbnail))
+    let report = Report(
+      before: before, after: after
+    )
+    XCTAssertEqual(
+      report.kinds(.removed), [.thumbnail]
+    )
+    XCTAssertTrue(report.isClean)
+    // Kept in a copy: never reported clean.
+    let kept = Report(
+      before: before, after: before
+    )
+    XCTAssertEqual(
+      kept.kinds(.remaining), [.thumbnail]
+    )
+    let short = JPEGFile.Segment(
+      marker: 0xE0,
+      payload: Array("JFIF\0".utf8)
+    )
+    let odd = JPEGFile(
+      segments: [short] + parts
+    )
+    XCTAssertEqual(
+      Cleaner.clean(odd).segments,
+      Array(parts)
+    )
+  }
+
   /// A copy that still holds data, lost a
   /// kept kind, or changed the picture is
   /// never reported clean.

@@ -14,14 +14,10 @@ final class ExportsTests: XCTestCase {
   }
 
   func testSavesEachCopyApart() throws {
-    let one = try exports.save(
-      [1, 2], as: "Trip.JPG"
-    )
-    let two = try exports.save(
-      [3], as: "Trip.JPG"
-    )
+    let one = try exports.save([1, 2])
+    let two = try exports.save([3])
     XCTAssertEqual(
-      one.lastPathComponent, "Trip.JPG"
+      one.lastPathComponent, "Photo.jpg"
     )
     XCTAssertNotEqual(one, two)
     XCTAssertEqual(
@@ -37,28 +33,11 @@ final class ExportsTests: XCTestCase {
     )
   }
 
-  func testNamesCopiesSafely() {
-    let cases: [(String?, String)] = [
-      ("Beach.jpeg", "Beach.jpeg"),
-      (nil, "Photo.jpg"),
-      ("Notes.txt", "Photo.jpg"),
-      ("a/b.jpg", "Photo.jpg"),
-      (".jpg", "Photo.jpg"),
-    ]
-    for (name, expected) in cases {
-      XCTAssertEqual(
-        Exports.fileName(name), expected
-      )
-    }
-  }
-
   func testFailsWhereItCantWrite() throws {
-    let file = try exports.save(
-      [1], as: nil
-    )
+    let file = try exports.save([1])
     let blocked = Exports(folder: file)
     XCTAssertThrowsError(
-      try blocked.save([1], as: nil)
+      try blocked.save([1])
     )
   }
 

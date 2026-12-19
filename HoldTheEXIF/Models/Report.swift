@@ -52,7 +52,8 @@ struct Report: Equatable {
   }
 
   /// Whether the copy is checked clean:
-  /// nothing private left, everything kept
+  /// none of the metadata it reads left
+  /// (but what it keeps), everything kept
   /// intact, the same picture.
   var isClean: Bool {
     sameImage && !rows.contains {

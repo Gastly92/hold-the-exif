@@ -3,13 +3,8 @@ import Foundation
 /// Where clean copies are saved before
 /// they're shared.
 protocol CopyStore {
-  /// Saves `bytes` as a file named after
-  /// `name` (the photo's file name, if
-  /// known), and says where.
-  func save(
-    _ bytes: [UInt8],
-    as name: String?
-  ) throws -> URL
+  /// Saves `bytes` and says where.
+  func save(_ bytes: [UInt8]) throws -> URL
   /// Deletes every copy saved.
   func clear()
 }
@@ -31,10 +26,12 @@ struct Exports: CopyStore {
     self.folder = folder
   }
 
-  func save(
-    _ bytes: [UInt8],
-    as name: String?
-  ) throws -> URL {
+  /// Every copy's file name: neutral, as
+  /// the photo's own name can say where or
+  /// who it is.
+  static let fileName = "Photo.jpg"
+
+  func save(_ bytes: [UInt8]) throws -> URL {
     let place = folder.appending(
       path: UUID().uuidString
     )
@@ -43,7 +40,7 @@ struct Exports: CopyStore {
       withIntermediateDirectories: true
     )
     let file = place.appending(
-      path: Self.fileName(name)
+      path: Self.fileName
     )
     try Data(bytes).write(
       to: file, options: .atomic
@@ -54,23 +51,5 @@ struct Exports: CopyStore {
   func clear() {
     try? FileManager.default
       .removeItem(at: folder)
-  }
-
-  /// `name` as given, if it's a plain JPEG
-  /// file name; otherwise "Photo.jpg".
-  static func fileName(
-    _ name: String?
-  ) -> String {
-    let given = name ?? ""
-    let plain = !given.contains("/")
-      && !given.hasPrefix(".")
-    let ext = URL(filePath: given)
-      .pathExtension
-      .lowercased()
-    let jpeg = ["jpg", "jpeg"].contains(ext)
-    guard plain, jpeg else {
-      return "Photo.jpg"
-    }
-    return given
   }
 }

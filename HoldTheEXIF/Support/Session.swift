@@ -81,6 +81,10 @@ final class Session {
   /// The photo loading from Photos, if any.
   private(set) var loading:
     Task<Void, Never>?
+  /// Counts picks: a Photos load opens its
+  /// photo only if nothing was picked, and
+  /// Choose Another wasn't tapped, since.
+  private(set) var request = 0
   private let store: any CopyStore
 
   init(
@@ -100,20 +104,34 @@ final class Session {
   /// Loads a photo picked in Photos (none:
   /// the picker was closed).
   func choose(_ item: PhotosPickerItem?) {
+    forget()
     guard let item else {
       return
     }
+    let mine = request
     loading = Task {
-      await load(from: item)
+      await load(from: item, request: mine)
     }
   }
 
-  /// Opens the photo `source` gives.
+  /// Opens the photo `source` gives, unless
+  /// a newer pick (`request`) replaced it.
   func load(
-    from source: some PhotoSource
+    from source: some PhotoSource,
+    request mine: Int
   ) async {
     let data = try? await source.photoData()
+    guard mine == request else {
+      return
+    }
     open(data.map { [UInt8]($0) }, name: nil)
+  }
+
+  /// Drops a Photos load still running.
+  private func forget() {
+    loading?.cancel()
+    loading = nil
+    request += 1
   }
 
   /// The Files picker's result.
@@ -132,8 +150,10 @@ final class Session {
     case .cancelled:
       return
     case .failed:
+      forget()
       stage = .problem(.unreadable)
     case .file(let url):
+      forget()
       switch Self.read(url) {
       case .success(let bytes):
         let name = url.lastPathComponent
@@ -154,7 +174,7 @@ final class Session {
       stage = .problem(.unreadable)
       return
     }
-    switch Opening.inspect(bytes) {
+    switch Self.check(bytes) {
     case .success(let inspection):
       stage = .photo(Photo(
         bytes: bytes,
@@ -177,9 +197,8 @@ final class Session {
       photo.inspection.file
     )
     .bytes
-    guard let url = try? store.save(
-      bytes, as: photo.name
-    ) else {
+    guard let url = try? store.save(bytes)
+    else {
       stage = .problem(.notSaved)
       return
     }
@@ -187,7 +206,7 @@ final class Session {
     let saved = back.map { [UInt8]($0) }
       ?? []
     guard case .success(let after) =
-      Opening.inspect(saved)
+      Self.check(saved)
     else {
       stage = .problem(.unchecked)
       return
@@ -203,10 +222,23 @@ final class Session {
     ))
   }
 
+  /// `bytes` inspected, if they're a JPEG
+  /// with a picture ImageIO can draw.
+  static func check(
+    _ bytes: [UInt8]
+  ) -> Result<Inspection, Problem> {
+    Opening.inspect(bytes).flatMap {
+      Picture.decodes(bytes)
+        ? .success($0) : .failure(.damaged)
+    }
+  }
+
   /// Back to the start; saved copies are
   /// deleted.
   func startOver() {
     store.clear()
+    // Clearing it drops a load still
+    // running (`choose`).
     photoItem = nil
     stage = .start
   }

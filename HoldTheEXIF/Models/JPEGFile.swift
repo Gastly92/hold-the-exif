@@ -82,6 +82,25 @@ struct JPEGFile: Equatable {
     self.trailer = trailer
   }
 
+  /// Frame header markers (SOF0 to SOF15;
+  /// C4, C8 and CC are other segments).
+  private static let frames = Set<UInt8>(
+    0xC0...0xCF
+  )
+  .subtracting([0xC4, 0xC8, 0xCC])
+
+  /// Whether there's a picture to show: a
+  /// frame header and a scan with data.
+  var hasPicture: Bool {
+    let frame = segments.contains {
+      Self.frames.contains($0.marker)
+    }
+    let scan = segments.contains {
+      $0.marker == 0xDA && !$0.scan.isEmpty
+    }
+    return frame && scan
+  }
+
   /// Reads `bytes`, or throws `Failure`.
   init(bytes: [UInt8]) throws {
     guard bytes.starts(with: [0xFF, 0xD8])

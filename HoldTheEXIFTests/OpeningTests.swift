@@ -64,6 +64,44 @@ final class OpeningTests: XCTestCase {
     XCTAssertNil(problem(SamplePhoto.plain))
   }
 
+  /// A file that reads as a JPEG but holds
+  /// no picture is damaged, not a photo.
+  func testNeedsAPicture() throws {
+    let plain = try JPEGFile(
+      bytes: SamplePhoto.plain
+    )
+    func damaged(
+      _ segments: [JPEGFile.Segment]
+    ) -> Bool {
+      let file = JPEGFile(segments: segments)
+      let bytes = file.bytes
+      return Opening.inspect(bytes)
+        == .failure(.damaged)
+    }
+    let parts = plain.segments
+    // Start and end of image only.
+    XCTAssertTrue(damaged([]))
+    // No scan.
+    XCTAssertTrue(damaged(parts.filter {
+      $0.marker != 0xDA
+    }))
+    // No frame header.
+    XCTAssertTrue(damaged(parts.filter {
+      $0.marker != 0xC0
+    }))
+    // A scan without data.
+    let empty = parts.map {
+      $0.marker == 0xDA
+        ? JPEGFile.Segment(
+          marker: 0xDA,
+          payload: $0.payload
+        )
+        : $0
+    }
+    XCTAssertTrue(damaged(empty))
+    XCTAssertFalse(damaged(parts))
+  }
+
   /// Every problem has a title and a
   /// message, and they differ by cause.
   func testExplainsEveryProblem() {

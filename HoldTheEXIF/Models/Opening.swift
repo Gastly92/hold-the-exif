@@ -205,8 +205,9 @@ enum Opening {
       return .failure(.unsupported(kind))
     }
     let file = try? JPEGFile(bytes: bytes)
-    return file.map {
-      .success(Inspection(file: $0))
-    } ?? .failure(.damaged)
+    guard let file, file.hasPicture else {
+      return .failure(.damaged)
+    }
+    return .success(Inspection(file: file))
   }
 }

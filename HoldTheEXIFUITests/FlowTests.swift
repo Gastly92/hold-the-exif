@@ -15,8 +15,7 @@ final class FlowTests: XCTestCase {
     XCTAssertTrue(
       app.bar("Clean Copy").appears()
     )
-    let verdict =
-      "Checked: nothing private left"
+    let verdict = "Checked: metadata removed"
     XCTAssertTrue(
       app.text(verdict).appears()
     )

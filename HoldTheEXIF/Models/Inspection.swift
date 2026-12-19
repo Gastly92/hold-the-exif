@@ -197,18 +197,37 @@ struct Inspection: Equatable {
       let size = file.trailer.count
       return size == 0 ? nil : .bytes(size)
     case .thumbnail:
-      let jfif = roles.contains(
+      let jfxx = roles.contains(
         .jfifThumbnail
+      )
+      let jfif = file.segments.contains(
+        where: jfifThumbnail
       )
       let ifd1 = exif?.entries.contains {
         $0.place == .thumbnail
       } ?? false
-      return jfif || ifd1 ? .count(1) : nil
+      let found = [jfxx, jfif, ifd1]
+        .filter(\.self)
+      return found.isEmpty
+        ? nil : .count(found.count)
     default:
       return exif.flatMap {
         exifDetail(kind, in: $0)
       }
     }
+  }
+
+  /// Whether `segment` is a JFIF header
+  /// holding a thumbnail: a width, height
+  /// or pixels after its first 12 bytes
+  /// (ITU T.871).
+  private static func jfifThumbnail(
+    _ segment: JPEGFile.Segment
+  ) -> Bool {
+    let thumb = segment.payload.dropFirst(12)
+    let any = thumb.count > 2
+      || thumb.contains { $0 != 0 }
+    return Role(segment) == .jfif && any
   }
 
   /// How much of `kind` the EXIF data

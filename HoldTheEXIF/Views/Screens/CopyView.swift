@@ -54,7 +54,7 @@ struct CopyView: View {
   private var verdict: some View {
     if report.isClean {
       Label(
-        "Checked: nothing private left",
+        "Checked: metadata removed",
         systemImage: "checkmark.seal.fill"
       )
       .foregroundStyle(.green)
@@ -80,8 +80,11 @@ struct CopyView: View {
       }
     } footer: {
       Text("""
-        Saved as \(name). Your original \
-        stays as it was.
+        Saved as \(name), without the \
+        photo's file name. The check \
+        covers the data listed here, not \
+        what's visible in the picture. \
+        Your original stays as it was.
         """)
     }
   }
