@@ -9,6 +9,8 @@ struct Photo {
   /// Its file name, when picked in Files.
   let name: String?
   let inspection: Inspection
+  /// Its picture, drawn small.
+  let drawing: Drawing
 }
 
 /// A clean copy, saved and reopened.
@@ -19,6 +21,8 @@ struct Copy {
   let bytes: [UInt8]
   /// How it compares with the photo.
   let report: Report
+  /// Its picture, drawn small.
+  let drawing: Drawing
 }
 
 /// Where the app is.
@@ -31,14 +35,6 @@ enum Stage {
   case copy(Photo, Copy)
   /// Something went wrong.
   case problem(Problem)
-}
-
-/// A clean copy as saved, before it's
-/// checked.
-struct Saved {
-  let url: URL
-  /// Its bytes as read back from `url`.
-  let bytes: [UInt8]
 }
 
 /// What the Files picker gave back.
@@ -94,14 +90,14 @@ final class Session {
   /// work shows its result only if nothing
   /// newer came since.
   private(set) var request = 0
-  private let store: any CopyStore
+  private let exporter: Exporter
 
   init(
     stage: Stage = .start,
     store: any CopyStore = Exports()
   ) {
     self.stage = stage
-    self.store = store
+    exporter = Exporter(store: store)
   }
 
   /// The Photos picker's selection:
@@ -224,14 +220,15 @@ final class Session {
   static func opened(
     _ bytes: [UInt8],
     name: String?,
-    _ checked: Result<Inspection, Problem>
+    _ checked: Result<Checked, Problem>
   ) -> Stage {
     switch checked {
-    case .success(let inspection):
+    case .success(let checked):
       .photo(Photo(
         bytes: bytes,
         name: name,
-        inspection: inspection
+        inspection: checked.inspection,
+        drawing: checked.drawing
       ))
     case .failure(let problem):
       .problem(problem)
@@ -240,99 +237,52 @@ final class Session {
 
   /// Makes a clean copy of the photo, saves
   /// it, reads the saved file back and
-  /// compares it with the photo.
+  /// compares it with the photo, away from
+  /// the main actor.
   func clean() {
     guard case .photo(let photo) = stage
     else { return }
     forget()
     let mine = request
     working = Task {
-      await copy(photo, request: mine)
+      let made = await exporter.copy(
+        of: photo.inspection
+      )
+      let next = Self.copied(photo, made)
+      show(next, request: mine)
     }
   }
 
-  private func copy(
+  /// The stage for a copy of `photo`.
+  static func copied(
     _ photo: Photo,
-    request mine: Int
-  ) async {
-    guard mine == request else {
-      return
-    }
-    let saved = Self.save(photo, in: store)
-    let checked = await Self.check(
-      saved?.bytes ?? []
-    )
-    show(
-      Self.compare(photo, saved, checked),
-      request: mine
-    )
-  }
-
-  /// Saves a clean copy of `photo` in
-  /// `store`, replacing any other, and
-  /// reads it back (nil: not saved).
-  static func save(
-    _ photo: Photo,
-    in store: any CopyStore
-  ) -> Saved? {
-    store.clear()
-    let bytes = Cleaner.clean(
-      photo.inspection.file
-    )
-    .bytes
-    guard let url = try? store.save(bytes)
-    else { return nil }
-    let back = try? Data(contentsOf: url)
-    return Saved(
-      url: url,
-      bytes: back.map { [UInt8]($0) } ?? []
-    )
-  }
-
-  /// The stage for a copy of `photo`, once
-  /// `saved` is checked.
-  static func compare(
-    _ photo: Photo,
-    _ saved: Saved?,
-    _ checked: Result<Inspection, Problem>
+    _ made: Result<Copy, Problem>
   ) -> Stage {
-    guard let saved else {
-      return .problem(.notSaved)
+    switch made {
+    case .success(let copy):
+      .copy(photo, copy)
+    case .failure(let problem):
+      .problem(problem)
     }
-    guard case .success(let after) = checked
-    else { return .problem(.unchecked) }
-    let report = Report(
-      before: photo.inspection,
-      after: after
-    )
-    return .copy(photo, Copy(
-      url: saved.url,
-      bytes: saved.bytes,
-      report: report
-    ))
   }
 
-  /// `bytes` inspected, if they're a JPEG
-  /// with a picture ImageIO can draw. Runs
-  /// away from the main actor.
+  /// `bytes` checked (`Checked.of`), away
+  /// from the main actor.
   @concurrent
   nonisolated static func check(
     _ bytes: [UInt8]
-  ) async -> Result<Inspection, Problem> {
-    Opening.inspect(bytes).flatMap {
-      Picture.decodes(bytes)
-        ? .success($0) : .failure(.damaged)
-    }
+  ) async -> sending Checked.Outcome {
+    Checked.of(bytes)
   }
 
   /// Back to the start; saved copies are
   /// deleted.
   func startOver() {
-    store.clear()
     // Clearing it drops work still
     // running (`choose`).
     photoItem = nil
     stage = .start
+    working = Task { await exporter.clear() }
   }
 
   /// The file at `url` (picked in Files),

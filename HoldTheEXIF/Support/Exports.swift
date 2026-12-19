@@ -2,7 +2,7 @@ import Foundation
 
 /// Where clean copies are saved before
 /// they're shared.
-protocol CopyStore {
+protocol CopyStore: Sendable {
   /// Saves `bytes` and says where.
   func save(_ bytes: [UInt8]) throws -> URL
   /// Deletes every copy saved.

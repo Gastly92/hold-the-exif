@@ -1,5 +1,4 @@
 import SwiftUI
-import UIKit
 
 /// One kind of data: its name and icon,
 /// how much there is, and a note (why it's
@@ -78,26 +77,26 @@ struct KindRow: View {
   }
 }
 
-/// A photo's picture, turned as it would
-/// be shown, or nothing if it can't be
-/// drawn.
+/// A photo's picture, drawn small and
+/// turned as it would be shown.
 struct Preview: View {
-  let bytes: [UInt8]
+  let drawing: Drawing
 
-  init(bytes: [UInt8]) {
-    self.bytes = bytes
+  init(_ drawing: Drawing) {
+    self.drawing = drawing
   }
 
   var body: some View {
-    let image = UIImage(data: Data(bytes))
-    if let image {
-      Image(uiImage: image)
-        .resizable()
-        .scaledToFit()
-        .frame(maxHeight: 180)
-        .fullWidth()
-        .accessibilityLabel("Photo preview")
-    }
+    Image(
+      drawing.image,
+      scale: 1,
+      orientation: drawing.orientation,
+      label: Text("Photo preview")
+    )
+    .resizable()
+    .scaledToFit()
+    .frame(maxHeight: 180)
+    .fullWidth()
   }
 }
 

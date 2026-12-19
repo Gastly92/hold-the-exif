@@ -44,7 +44,7 @@ struct PhotoView: View {
 
   private var about: some View {
     Section {
-      Preview(bytes: photo.bytes)
+      Preview(photo.drawing)
       LabeledContent("Type") {
         Text(verbatim: "JPEG")
           .testID("value.type")

@@ -22,7 +22,7 @@ struct CopyView: View {
     List {
       Section {
         verdict
-        Preview(bytes: copy.bytes)
+        Preview(copy.drawing)
       }
       if report.isClean {
         share

@@ -55,9 +55,13 @@ final class SessionTests: XCTestCase {
       width: 0, height: 0
     )
     let checked = await Session.check(flat)
-    XCTAssertEqual(
-      checked, .failure(.damaged)
-    )
+    XCTAssertThrowsError(
+      try checked.get()
+    ) {
+      XCTAssertEqual(
+        $0 as? Problem, .damaged
+      )
+    }
   }
 
   /// The copy is saved, read back from disk
@@ -94,6 +98,7 @@ final class SessionTests: XCTestCase {
     XCTAssertEqual(session.request, done)
     XCTAssertNotNil(session.copy)
     session.startOver()
+    await session.working?.value
     let path = copy.url.path(
       percentEncoded: false
     )

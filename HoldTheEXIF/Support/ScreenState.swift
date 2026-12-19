@@ -33,27 +33,21 @@ extension ScreenID {
     default:
       nil
     }
-    // As the session would show them; the
-    // samples are known to draw, so ImageIO
-    // isn't asked.
+    // As the session would show them, made
+    // here and now (the samples are small).
     var stage = bytes.map {
       Session.opened(
         $0,
         name: Self.sampleName,
-        Opening.inspect($0)
+        Checked.of($0)
       )
     } ?? .start
     if self == .copy,
       case .photo(let photo) = stage {
-      let saved = Session.save(
-        photo, in: store
+      let made = Exporter.copy(
+        of: photo.inspection, in: store
       )
-      let after = Opening.inspect(
-        saved?.bytes ?? []
-      )
-      stage = Session.compare(
-        photo, saved, after
-      )
+      stage = Session.copied(photo, made)
     }
     return Session(
       stage: stage,
@@ -66,31 +60,33 @@ extension ScreenID {
   /// picture changed, as a bad export would.
   private static var failedCopy: Stage {
     let bytes = SamplePhoto.tagged
-    let empty = JPEGFile(segments: [])
-    let file = try? JPEGFile(bytes: bytes)
-    let photo = Inspection(
-      file: file ?? empty
-    )
-    let kept = photo.file.segments.filter {
-      Role($0) != .exif
-    }
-    let bad = JPEGFile(
-      segments: Array(kept.dropLast())
-    )
-    let report = Report(
-      before: photo,
-      after: Inspection(file: bad)
-    )
-    let copy = Copy(
-      url: URL(filePath: "/dev/null"),
-      bytes: bad.bytes,
-      report: report
-    )
-    let shown = Photo(
-      bytes: bytes,
-      name: sampleName,
-      inspection: photo
-    )
-    return .copy(shown, copy)
+    let checked = try? Checked.of(bytes)
+      .get()
+    return checked.map { found in
+      let photo = found.inspection
+      let kept = photo.file.segments.filter {
+        Role($0) != .exif
+      }
+      let bad = JPEGFile(
+        segments: Array(kept.dropLast())
+      )
+      let report = Report(
+        before: photo,
+        after: Inspection(file: bad)
+      )
+      let copy = Copy(
+        url: URL(filePath: "/dev/null"),
+        bytes: bad.bytes,
+        report: report,
+        drawing: found.drawing
+      )
+      let shown = Photo(
+        bytes: bytes,
+        name: sampleName,
+        inspection: photo,
+        drawing: found.drawing
+      )
+      return Stage.copy(shown, copy)
+    } ?? .start
   }
 }

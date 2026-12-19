@@ -1,5 +1,6 @@
 @testable import HoldTheEXIF
 import ImageIO
+import SwiftUI
 import UniformTypeIdentifiers
 import XCTest
 
@@ -228,39 +229,55 @@ final class ImageIOTests: XCTestCase {
   }
 
   /// A full-size iPhone photo (48
-  /// megapixels) opens, and its copy
-  /// checks out.
+  /// megapixels), turned, picked in Files:
+  /// it opens with a small preview, upright,
+  /// and its copy checks out.
+  @MainActor
   func testOpensAFullSizePhoto()
     async throws {
     let width = 8064
     let height = 6048
+    let folder = FileManager.default
+      .temporaryDirectory
+      .appending(path: UUID().uuidString)
+    defer {
+      try? FileManager.default
+        .removeItem(at: folder)
+    }
+    try FileManager.default.createDirectory(
+      at: folder,
+      withIntermediateDirectories: true
+    )
+    let url = folder.appending(path: "A.jpg")
     let bytes = try written(
       width: width, height: height
     )
-    let photo = try await Session.check(
-      bytes
+    try Data(bytes).write(to: url)
+    let session = Session(
+      store: Exports(
+        folder: folder.appending(path: "Out")
+      )
     )
-    .get()
+    session.receive(.file(url))
+    await session.working?.value
+    let photo = try XCTUnwrap(session.photo)
     XCTAssertEqual(
-      photo.file.pixels, width * height
+      photo.inspection.file.pixels,
+      width * height
     )
-    let clean = Cleaner.clean(photo.file)
-    let copy = try await Session.check(
-      clean.bytes
+    let shown = photo.drawing
+    XCTAssertLessThanOrEqual(
+      shown.image.width * shown.image.height,
+      Picture.limit
     )
-    .get()
-    let report = Report(
-      before: photo, after: copy
+    XCTAssertEqual(shown.orientation, .right)
+    session.clean()
+    await session.working?.value
+    let copy = try XCTUnwrap(session.copy)
+    XCTAssertTrue(copy.report.isClean)
+    XCTAssertEqual(
+      copy.drawing.image.width,
+      shown.image.width
     )
-    XCTAssertTrue(report.isClean)
-  }
-
-  /// Only bytes ImageIO can draw count as a
-  /// picture.
-  func testDecodesOnlyPictures() {
-    XCTAssertTrue(
-      Picture.decodes(SamplePhoto.plain)
-    )
-    XCTAssertFalse(Picture.decodes([1, 2]))
   }
 }
