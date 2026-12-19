@@ -23,7 +23,8 @@ struct ScreenHost: View {
   var body: some View {
     NavigationStack {
       switch (screen, session.stage) {
-      case (.details, .photo(let photo)):
+      case (.details, .photo(let photo)),
+        (.heicDetails, .photo(let photo)):
         DetailsView(photo: photo)
       default:
         stage

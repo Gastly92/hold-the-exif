@@ -1,0 +1,202 @@
+import Foundation
+
+extension HEIFFile {
+  /// EXIF orientations 1 to 8, each as how
+  /// it moves x (right) and y (down):
+  /// [xx, xy, yx, yy].
+  private static let turns: [[Int]] = [
+    [1, 0, 0, 1], [-1, 0, 0, 1],
+    [-1, 0, 0, -1], [1, 0, 0, -1],
+    [0, 1, 1, 0], [0, -1, 1, 0],
+    [0, -1, -1, 0], [0, 1, -1, 0],
+  ]
+
+  /// Property types that hold text about
+  /// the photo, not how it looks.
+  static let noteTypes: Set<String> = [
+    "udes",
+  ]
+
+  /// The items that make up the picture:
+  /// the primary item, the tiles it's made
+  /// of, and the pictures that go with it
+  /// (an alpha, depth or HDR map), each
+  /// with its own tiles.
+  var pictureIDs: [UInt32] {
+    var found: [UInt32] = []
+    var next = [primary]
+    while let id = next.popLast() {
+      guard !found.contains(id),
+        item(id) != nil
+      else { continue }
+      found.append(id)
+      next += linked(from: id, "dimg")
+      next += linking(to: id, "auxl")
+    }
+    return found.sorted()
+  }
+
+  /// Thumbnails of the picture.
+  var thumbnailIDs: [UInt32] {
+    pictureIDs.flatMap {
+      linking(to: $0, "thmb")
+    }
+    .filter { !pictureIDs.contains($0) }
+  }
+
+  /// EXIF items.
+  var exifItems: [Item] {
+    items.filter { $0.type == "Exif" }
+  }
+
+  /// XMP items.
+  var xmpItems: [Item] {
+    items.filter {
+      $0.type == "mime"
+        && $0.contentType
+          == "application/rdf+xml"
+    }
+  }
+
+  /// Items that are none of the above, and
+  /// boxes and properties the app doesn't
+  /// use or keep: other data.
+  var otherCount: Int {
+    let named = pictureIDs + thumbnailIDs
+      + (exifItems + xmpItems).map(\.id)
+    let items = items.filter {
+      !named.contains($0.id)
+    }
+    return items.count + others.count
+      + notes.count
+  }
+
+  /// Properties that are notes about the
+  /// photo, such as a description.
+  var notes: [Box] {
+    properties.filter {
+      Self.noteTypes.contains($0.type)
+    }
+  }
+
+  /// The first EXIF item's fields, if any:
+  /// its data starts with the offset to
+  /// its TIFF header.
+  var exif: Exif? {
+    exifItems.lazy.compactMap { item in
+      var read = BoxReader(item.data)
+      let skip = try? read.number(4)
+      guard let skip,
+        (try? read.take(skip)) != nil
+      else { return nil }
+      return Exif(
+        payload: Exif.prefix + read.rest
+      )
+    }
+    .first
+  }
+
+  /// How the picture is turned, as an EXIF
+  /// orientation (1 to 8): its rotation
+  /// and mirror properties, in order.
+  var turn: Int {
+    let start = Self.turns[0]
+    let moved = properties(of: primary)
+      .reduce(start) { turned, box in
+        switch box.type {
+        case "irot":
+          let byte = box.body.first ?? 0
+          var done = turned
+          // Each step turns 90°
+          // counterclockwise (EXIF 8).
+          for _ in 0..<Int(byte & 3) {
+            done = times(Self.turns[7], done)
+          }
+          return done
+        case "imir":
+          let byte = box.body.first ?? 0
+          let axis = Int(byte & 1)
+          return times(
+            Self.turns[axis == 0 ? 1 : 3],
+            turned
+          )
+        default:
+          return turned
+        }
+      }
+    return (Self.turns.firstIndex(of: moved)
+      ?? 0) + 1
+  }
+
+  /// The color profiles the picture uses
+  /// (not color descriptions, "nclx").
+  var profiles: [[UInt8]] {
+    let kinds = ["prof", "rICC"].map {
+      Array($0.utf8)
+    }
+    return properties(of: primary).filter {
+      $0.type == "colr"
+        && kinds.contains(
+          Array($0.body.prefix(4))
+        )
+    }
+    .map(\.body)
+  }
+
+  /// How many pixels the picture has, as
+  /// its size property says (0: none).
+  var pixels: Int {
+    let ispe = properties(of: primary)
+      .first { $0.type == "ispe" }
+    var read = BoxReader(ispe?.body ?? [])
+    let size = try? (
+      read.full(),
+      read.number(4),
+      read.number(4)
+    )
+    return size.map { $0.1 * $0.2 } ?? 0
+  }
+
+  /// Whether there's a picture to show:
+  /// the primary item, with bytes or made
+  /// of tiles.
+  var hasPicture: Bool {
+    guard let main = item(primary) else {
+      return false
+    }
+    return !main.data.isEmpty
+      || !linked(from: primary, "dimg")
+        .isEmpty
+  }
+
+  /// The picture as stored: each picture
+  /// item's type, bytes and properties but
+  /// notes, in order of ID. A clean copy
+  /// keeps them byte for byte.
+  var imageBytes: [UInt8] {
+    pictureIDs.compactMap(item).flatMap {
+      let looks = properties(of: $0.id)
+        .filter {
+          !Self.noteTypes.contains($0.type)
+        }
+      return Array($0.type.utf8) + $0.data
+        + looks.flatMap {
+          Array($0.type.utf8) + $0.body
+        }
+    }
+  }
+
+  /// `turns` matrices multiplied: `lhs`
+  /// applied after `rhs`.
+  private func times(
+    _ lhs: [Int],
+    _ rhs: [Int]
+  ) -> [Int] {
+    [
+      lhs[0] * rhs[0] + lhs[1] * rhs[2],
+      lhs[0] * rhs[1] + lhs[1] * rhs[3],
+      lhs[2] * rhs[0] + lhs[3] * rhs[2],
+      lhs[2] * rhs[1] + lhs[3] * rhs[3],
+    ]
+  }
+}

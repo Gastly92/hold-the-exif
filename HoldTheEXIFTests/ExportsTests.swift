@@ -19,6 +19,12 @@ final class ExportsTests: XCTestCase {
     XCTAssertEqual(
       one.lastPathComponent, "Photo.jpg"
     )
+    let heic = try exports.save(
+      SamplePhoto.plainHEIC
+    )
+    XCTAssertEqual(
+      heic.lastPathComponent, "Photo.heic"
+    )
     XCTAssertNotEqual(one, two)
     XCTAssertEqual(
       try Data(contentsOf: one), Data([1, 2])

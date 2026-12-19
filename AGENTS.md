@@ -43,12 +43,15 @@ uploading) runs in CI.
 - The JPEG flow replaced the template's
   sample. Parsing and cleaning are in
   `Models/` (`JPEGFile` segments,
-  `TIFF`/`Exif` fields, `Inspection`
-  kinds, `Cleaner`, `Report`), the flow
+  `HEIFFile` items and boxes, `TIFF`/
+  `Exif` fields, `Inspection` kinds,
+  `Cleaner`, `Report`), the flow
   in `Support/Session.swift` (pick,
   inspect, clean, save, read back,
   compare). `SamplePhoto` builds the
-  synthetic photos tests and screens use.
+  synthetic photos tests and screens use
+  (`SampleHEIC` the HEIC ones, from a
+  48 × 32 libheif file).
   The sample's SwiftData store,
   notifications, settings and long-press
   helper are gone; take them from the

@@ -83,9 +83,10 @@ enum FileKind: Equatable {
 /// Why a photo couldn't be opened or
 /// cleaned, as the app explains it.
 enum Problem: Error, Equatable {
-  /// Not a JPEG: another format.
+  /// Not a JPEG or HEIC: another format.
   case unsupported(FileKind)
-  /// Starts like a JPEG but is damaged.
+  /// Starts like a JPEG or HEIC but is
+  /// damaged.
   case damaged
   /// Bigger than `Opening.limit` or
   /// `Opening.pixelLimit`.
@@ -101,10 +102,12 @@ enum Problem: Error, Equatable {
   var title: String {
     switch self {
     case .unsupported:
-      String(localized: "Not a JPEG photo")
+      String(
+        localized: "Not a supported photo"
+      )
     case .damaged:
       String(
-        localized: "This JPEG is damaged"
+        localized: "This photo is damaged"
       )
     case .tooLarge:
       String(
@@ -165,19 +168,21 @@ enum Problem: Error, Equatable {
     if kind == .video {
       return String(localized: """
         This is a video. Hold the EXIF \
-        works with JPEG photos for now.
+        works with JPEG and HEIC photos for \
+        now.
         """)
     }
     guard let name = kind.name else {
       return String(localized: """
         This file type isn't supported. \
-        Hold the EXIF works with JPEG \
-        photos for now.
+        Hold the EXIF works with JPEG and \
+        HEIC photos for now.
         """)
     }
     return String(localized: """
       This is a \(name) file. Hold the EXIF \
-      works with JPEG photos for now.
+      works with JPEG and HEIC photos for \
+      now.
       """)
   }
 }
@@ -203,6 +208,12 @@ enum Opening {
     )
   }
 
+  /// A photo read, and how many pixels
+  /// its picture has.
+  private typealias Opened = (
+    photo: Inspection, pixels: Int
+  )
+
   /// `bytes` inspected, or why not.
   static func inspect(
     _ bytes: [UInt8]
@@ -210,17 +221,49 @@ enum Opening {
     guard bytes.count <= limit else {
       return .failure(.tooLarge)
     }
-    let kind = FileKind(bytes)
-    guard kind == .jpeg else {
+    let found: Opened?
+    switch FileKind(bytes) {
+    case .jpeg:
+      found = jpeg(bytes)
+    case .heic:
+      found = heif(bytes)
+    case let kind:
       return .failure(.unsupported(kind))
     }
-    let file = try? JPEGFile(bytes: bytes)
-    guard let file, file.hasPicture else {
+    guard let found else {
       return .failure(.damaged)
     }
-    guard file.pixels <= pixelLimit else {
+    guard found.pixels <= pixelLimit else {
       return .failure(.tooLarge)
     }
-    return .success(Inspection(file: file))
+    return .success(found.photo)
+  }
+
+  /// A JPEG with a picture, and how many
+  /// pixels it has.
+  private static func jpeg(
+    _ bytes: [UInt8]
+  ) -> Opened? {
+    let file = try? JPEGFile(bytes: bytes)
+    guard let file, file.hasPicture else {
+      return nil
+    }
+    return (
+      Inspection(file: file), file.pixels
+    )
+  }
+
+  /// A HEIF photo with a picture, and how
+  /// many pixels it has.
+  private static func heif(
+    _ bytes: [UInt8]
+  ) -> Opened? {
+    let file = try? HEIFFile(bytes: bytes)
+    guard let file, file.hasPicture else {
+      return nil
+    }
+    return (
+      Inspection(heif: file), file.pixels
+    )
   }
 }
