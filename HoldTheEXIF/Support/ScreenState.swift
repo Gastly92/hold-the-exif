@@ -84,9 +84,15 @@ extension ScreenID {
   /// extension it closes the sheet; on the
   /// `shared` screen it goes back to the
   /// start, so a UI test can see the tap.
+  @MainActor
   var done: ScreenHost.Done? {
-    self == .shared || self == .livePhoto
-      ? { $0.startOver() } : nil
+    let shut: [Self] = [.shared, .livePhoto]
+    guard shut.contains(self) else {
+      return nil
+    }
+    return { @MainActor session in
+      session.startOver()
+    }
   }
 
   /// A copy that failed its check: data
