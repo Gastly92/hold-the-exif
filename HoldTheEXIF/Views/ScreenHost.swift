@@ -77,8 +77,12 @@ struct ScreenHost: View {
         photo: photo,
         session: session
       )
-    case .copy(_, let copy):
-      CopyView(copy: copy, session: session)
+    case let .copy(photo, copy):
+      CopyView(
+        copy: copy,
+        live: photo.isLive,
+        session: session
+      )
     case .problem(let problem):
       ProblemView(
         problem: problem,

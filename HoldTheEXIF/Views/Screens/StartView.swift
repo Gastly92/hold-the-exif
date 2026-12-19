@@ -44,9 +44,7 @@ struct StartView: View {
     Section {
       PhotosPicker(
         selection: $session.photoItem,
-        matching: .all(of: [
-          .images, .not(.livePhotos),
-        ]),
+        matching: .images,
         preferredItemEncoding: .current
       ) {
         Label(
@@ -65,8 +63,9 @@ struct StartView: View {
         JPEG and HEIC photos up to \
         \(Opening.limitText). You can also \
         share a photo to Hold the EXIF from \
-        Photos or Files. Live Photos and \
-        videos aren't supported yet.
+        Photos or Files. A Live Photo's \
+        copy is a still photo. Videos \
+        aren't supported yet.
         """)
     }
   }

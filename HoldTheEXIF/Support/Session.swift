@@ -2,6 +2,7 @@ import Foundation
 import Observation
 import PhotosUI
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// A photo the user picked, as supplied.
 struct Photo {
@@ -11,6 +12,9 @@ struct Photo {
   let inspection: Inspection
   /// Its picture, drawn small.
   let drawing: Drawing
+  /// Whether it's a Live Photo's still: a
+  /// copy leaves the motion out.
+  var isLive = false
 }
 
 /// A clean copy, saved and reopened.
@@ -57,24 +61,37 @@ enum FilePick: Sendable {
   }
 }
 
-/// Something that gives a photo's bytes,
-/// such as an item picked in Photos (none:
-/// it has no photo). It throws a `Problem`
-/// to say why it couldn't give them.
+/// A photo's bytes, as a source gave them.
+struct Picked: Sendable {
+  let bytes: [UInt8]
+  /// Whether they're a Live Photo's still.
+  let isLive: Bool
+}
+
+/// Something that gives a photo, such as
+/// an item picked in Photos (none: it has
+/// no photo). It throws a `Problem` to say
+/// why it couldn't give one.
 protocol PhotoSource: Sendable {
-  func photoBytes()
-    async throws -> [UInt8]?
+  func photo() async throws -> Picked?
 }
 
 extension PhotosPickerItem: PhotoSource {
   /// The photo as Photos supplies it (the
   /// picker asks for the current encoding,
-  /// so it isn't converted).
-  func photoBytes()
-    async throws -> [UInt8]? {
-    try await loadTransferable(
+  /// so it isn't converted); a Live
+  /// Photo's still alone.
+  func photo() async throws -> Picked? {
+    let live = supportedContentTypes
+      .contains(.livePhoto)
+    let data = try await loadTransferable(
       type: Data.self
-    ).map { [UInt8]($0) }
+    )
+    return data.map {
+      Picked(
+        bytes: [UInt8]($0), isLive: live
+      )
+    }
   }
 }
 
@@ -143,10 +160,12 @@ final class Session {
     request mine: Int
   ) async {
     do {
-      let bytes = try await source
-        .photoBytes()
+      let picked = try await source.photo()
       await open(
-        bytes, name: nil, request: mine
+        picked?.bytes,
+        name: nil,
+        request: mine,
+        live: picked?.isLive == true
       )
     } catch {
       let problem = error as? Problem
@@ -222,11 +241,13 @@ final class Session {
   }
 
   /// Inspects `bytes` (none: they couldn't
-  /// be read), away from the main actor.
+  /// be read; `live`: a Live Photo's
+  /// still), away from the main actor.
   func open(
     _ bytes: [UInt8]?,
     name: String?,
-    request mine: Int
+    request mine: Int,
+    live: Bool = false
   ) async {
     guard let bytes else {
       show(
@@ -237,7 +258,7 @@ final class Session {
     }
     let checked = await Self.check(bytes)
     let next = Self.opened(
-      bytes, name: name, checked
+      bytes, name: name, checked, live: live
     )
     show(next, request: mine)
   }
@@ -246,7 +267,8 @@ final class Session {
   static func opened(
     _ bytes: [UInt8],
     name: String?,
-    _ checked: Result<Checked, Problem>
+    _ checked: Result<Checked, Problem>,
+    live: Bool = false
   ) -> Stage {
     switch checked {
     case .success(let checked):
@@ -254,7 +276,8 @@ final class Session {
         bytes: bytes,
         name: name,
         inspection: checked.inspection,
-        drawing: checked.drawing
+        drawing: checked.drawing,
+        isLive: live
       ))
     case .failure(let problem):
       .problem(problem)

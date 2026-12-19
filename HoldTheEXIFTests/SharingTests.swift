@@ -72,6 +72,7 @@ final class SharingTests: XCTestCase {
     let session = await open([jpeg])
     let photo = try XCTUnwrap(session.photo)
     XCTAssertNil(photo.name)
+    XCTAssertFalse(photo.isLive)
     XCTAssertEqual(
       photo.inspection.kind, .jpeg
     )
@@ -137,18 +138,38 @@ final class SharingTests: XCTestCase {
     )
   }
 
-  func testRefusesLivePhotos() async throws {
-    let url = try file(SamplePhoto.plain)
-    let live = give(url, as: .jpeg)
+  /// `provider`, also named a Live Photo.
+  private func named(
+    _ provider: NSItemProvider =
+      NSItemProvider()
+  ) -> NSItemProvider {
     let type = "com.apple.live-photo"
-    live.registerDataRepresentation(
+    provider.registerDataRepresentation(
       forTypeIdentifier: type,
       visibility: .all
     ) { done in
       done(Data(), nil)
       return nil
     }
+    return provider
+  }
+
+  /// A Live Photo opens as its still,
+  /// marked so the copy says the motion is
+  /// left out.
+  func testOpensALivePhotosStill()
+    async throws {
+    let url = try file(SamplePhoto.plain)
+    let live = named(give(url, as: .jpeg))
     let session = await open([live])
+    let photo = try XCTUnwrap(session.photo)
+    XCTAssertTrue(photo.isLive)
+  }
+
+  /// A Live Photo shared without a still
+  /// can't be opened.
+  func testNeedsALivePhotosStill() async {
+    let session = await open([named()])
     XCTAssertEqual(
       session.problem, .livePhoto
     )
@@ -173,8 +194,8 @@ final class SharingTests: XCTestCase {
   }
 
   /// A picture shared with a movie is a
-  /// Live Photo, even unnamed.
-  func testRefusesAPictureWithAMovie()
+  /// Live Photo's still, even unnamed.
+  func testOpensAPictureWithAMovie()
     async throws {
     let still = try file(SamplePhoto.plain)
     let movie = try file([0, 0, 0, 8])
@@ -182,9 +203,8 @@ final class SharingTests: XCTestCase {
       give(still, as: .jpeg),
       give(movie, as: .quickTimeMovie),
     ])
-    XCTAssertEqual(
-      session.problem, .livePhoto
-    )
+    let photo = try XCTUnwrap(session.photo)
+    XCTAssertTrue(photo.isLive)
   }
 
   func testRefusesHugeShares() async throws {

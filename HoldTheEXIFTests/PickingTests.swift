@@ -140,7 +140,18 @@ final class PickingTests: XCTestCase {
       from: Source(data: SamplePhoto.plain),
       request: session.request
     )
-    XCTAssertNotNil(session.photo)
+    XCTAssertEqual(
+      session.photo?.isLive, false
+    )
+    await session.load(
+      from: Source(
+        data: SamplePhoto.plain, live: true
+      ),
+      request: session.request
+    )
+    XCTAssertEqual(
+      session.photo?.isLive, true
+    )
     await session.load(
       from: Source(data: nil),
       request: session.request
@@ -237,6 +248,11 @@ final class PickingTests: XCTestCase {
 /// Gives fixed bytes, as Photos would.
 private struct Source: PhotoSource {
   let data: [UInt8]?
+  var live = false
 
-  func photoBytes() -> [UInt8]? { data }
+  func photo() -> Picked? {
+    data.map {
+      Picked(bytes: $0, isLive: live)
+    }
+  }
 }

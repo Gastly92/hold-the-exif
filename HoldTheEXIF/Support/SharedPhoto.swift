@@ -42,7 +42,7 @@ struct SharedPhoto: PhotoSource {
 
   /// Whether it's a Live Photo, named so
   /// or a picture shared with a movie: a
-  /// copy of the picture alone would lose
+  /// copy of the picture alone leaves out
   /// the motion.
   var isLivePhoto: Bool {
     let named = providers.contains {
@@ -55,15 +55,12 @@ struct SharedPhoto: PhotoSource {
     return named || movie && !images.isEmpty
   }
 
-  /// The photo's bytes in its item's best
-  /// type, unless it's a Live Photo, more
-  /// than one photo, or too big (none:
-  /// nothing shared is an image).
-  func photoBytes()
-    async throws -> [UInt8]? {
-    if isLivePhoto {
-      throw Problem.livePhoto
-    }
+  /// The photo in its item's best type (a
+  /// Live Photo's still alone), unless it's
+  /// more than one photo, a Live Photo with
+  /// no still, or too big (none: nothing
+  /// shared is an image).
+  func photo() async throws -> Picked? {
     let found = images
     guard found.count < 2 else {
       throw Problem.severalPhotos
@@ -72,11 +69,19 @@ struct SharedPhoto: PhotoSource {
       let type = Self.types.first(
         where: image.gives
       )
-    else { return nil }
+    else {
+      if isLivePhoto {
+        throw Problem.livePhoto
+      }
+      return nil
+    }
     let read = await Self.read(
       type, from: image
     )
-    return try read.get()
+    return Picked(
+      bytes: try read.get(),
+      isLive: isLivePhoto
+    )
   }
 
   /// The file `provider` gives as `type`,

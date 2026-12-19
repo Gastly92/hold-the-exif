@@ -95,8 +95,8 @@ enum Problem: Error, Equatable {
   /// doesn't know to be shown, so a copy
   /// couldn't be checked.
   case unknownPart
-  /// A Live Photo, shared from another
-  /// app: a copy would lose its motion.
+  /// A Live Photo shared from another app
+  /// without its still picture.
   case livePhoto
   /// More than one photo shared at once.
   case severalPhotos
@@ -128,7 +128,7 @@ enum Problem: Error, Equatable {
       )
     case .livePhoto:
       String(localized: """
-        Live Photos aren't supported yet
+        Can't open this Live Photo
         """)
     case .severalPhotos:
       String(localized: """
@@ -171,12 +171,10 @@ enum Problem: Error, Equatable {
         """)
     case .livePhoto:
       String(localized: """
-        A clean copy would be a still photo \
-        without the Live Photo's motion, so \
-        none was made. To clean only the \
-        still, duplicate it in Photos as a \
-        still photo and share that. Nothing \
-        was changed.
+        It was shared without a still \
+        picture to clean. Choose it in Hold \
+        the EXIF from Photos instead. \
+        Nothing was changed.
         """)
     case .severalPhotos:
       String(localized: """

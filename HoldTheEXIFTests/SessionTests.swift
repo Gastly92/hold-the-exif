@@ -222,6 +222,15 @@ final class SessionTests: XCTestCase {
     XCTAssertTrue(good.report.isClean)
     let heic = try XCTUnwrap(copy(.heicCopy))
     XCTAssertTrue(heic.report.isClean)
+    let live = ScreenID.liveCopy.session(
+      store: exports
+    ).stage
+    guard case let .copy(still, _) = live
+    else {
+      XCTFail("No copy")
+      return
+    }
+    XCTAssertTrue(still.isLive)
   }
 }
 

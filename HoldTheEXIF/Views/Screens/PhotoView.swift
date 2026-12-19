@@ -54,6 +54,15 @@ struct PhotoView: View {
         Text(verbatim: type)
           .testID("value.type")
       }
+      if photo.isLive {
+        Label(
+          """
+          A Live Photo: the clean copy is a \
+          still photo, without the motion.
+          """,
+          systemImage: "livephoto"
+        )
+      }
       LabeledContent("Size") {
         Text(
           Int64(photo.bytes.count),
