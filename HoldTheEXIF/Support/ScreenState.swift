@@ -33,6 +33,11 @@ extension ScreenID {
         stage: fixed, store: store
       )
     }
+    if let batch = batch(store: store) {
+      return Session(
+        stage: .batch(batch), store: store
+      )
+    }
     let bytes: [UInt8]? = switch self {
     case .photo, .copy, .shared:
       SamplePhoto.tagged
@@ -85,6 +90,8 @@ extension ScreenID {
       Self.failedCopy
     case .opening:
       .opening
+    case .cleaning:
+      .cleaning(done: 2, count: 5)
     default:
       nil
     }
@@ -102,6 +109,69 @@ extension ScreenID {
     return { @MainActor session in
       session.startOver()
     }
+  }
+
+  /// Several photos cleaned: a JPEG and a
+  /// Live Photo's still, and on
+  /// `batchMixed` also a damaged photo
+  /// and a copy that failed its check.
+  private func batch(
+    store: any CopyStore
+  ) -> [Cleaned]? {
+    let mixed = self == .batchMixed
+    guard self == .batch || mixed else {
+      return nil
+    }
+    var all = [
+      Self.cleaned(
+        SamplePhoto.tagged,
+        number: 1,
+        in: store
+      ),
+      Self.cleaned(
+        SamplePhoto.taggedHEIC,
+        number: 2,
+        in: store,
+        live: true
+      ),
+    ]
+    guard mixed else {
+      return all
+    }
+    all.append(Self.cleaned(
+      SamplePhoto.damaged,
+      number: 3,
+      in: store
+    ))
+    if case let .copy(_, bad) =
+      Self.failedCopy {
+      all.append(Cleaned(
+        number: 4, outcome: .success(bad)
+      ))
+    }
+    return all
+  }
+
+  /// `bytes` checked and copied as a
+  /// batch's number `number`.
+  private static func cleaned(
+    _ bytes: [UInt8],
+    number: Int,
+    in store: any CopyStore,
+    live: Bool = false
+  ) -> Cleaned {
+    let made = Checked.of(bytes).flatMap {
+      Exporter.copy(
+        of: $0.inspection,
+        in: store,
+        number: number
+      )
+    }
+    return Cleaned(
+      number: number,
+      outcome: made,
+      isLive: live
+    )
   }
 
   /// A copy that failed its check: data
@@ -127,7 +197,6 @@ extension ScreenID {
       )
       let copy = Copy(
         url: URL(filePath: "/dev/null"),
-        bytes: bad.bytes,
         report: report,
         drawing: found.drawing
       )

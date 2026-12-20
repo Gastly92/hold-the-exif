@@ -3,8 +3,12 @@ import Foundation
 /// Where clean copies are saved before
 /// they're shared.
 protocol CopyStore: Sendable {
-  /// Saves `bytes` and says where.
-  func save(_ bytes: [UInt8]) throws -> URL
+  /// Saves `bytes` (with a `number`, as
+  /// one of several) and says where.
+  func save(
+    _ bytes: [UInt8],
+    number: Int?
+  ) throws -> URL
   /// Deletes every copy saved.
   func clear()
 }
@@ -28,15 +32,22 @@ struct Exports: CopyStore {
 
   /// A copy's file name: neutral, as the
   /// photo's own name can say where or who
-  /// it is, with its type's extension.
+  /// it is, numbered as one of several,
+  /// with its type's extension.
   static func fileName(
-    _ bytes: [UInt8]
+    _ bytes: [UInt8],
+    number: Int? = nil
   ) -> String {
-    FileKind(bytes) == .heic
-      ? "Photo.heic" : "Photo.jpg"
+    let name = number.map { "Photo \($0)" }
+    let type = FileKind(bytes) == .heic
+      ? "heic" : "jpg"
+    return "\(name ?? "Photo").\(type)"
   }
 
-  func save(_ bytes: [UInt8]) throws -> URL {
+  func save(
+    _ bytes: [UInt8],
+    number: Int?
+  ) throws -> URL {
     let place = folder.appending(
       path: UUID().uuidString
     )
@@ -45,7 +56,9 @@ struct Exports: CopyStore {
       withIntermediateDirectories: true
     )
     let file = place.appending(
-      path: Self.fileName(bytes)
+      path: Self.fileName(
+        bytes, number: number
+      )
     )
     try Data(bytes).write(
       to: file, options: .atomic

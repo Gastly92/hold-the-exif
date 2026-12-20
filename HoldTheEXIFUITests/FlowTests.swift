@@ -24,6 +24,17 @@ final class FlowTests: XCTestCase {
     )
   }
 
+  /// A photo of several opens its own
+  /// copy's check.
+  @MainActor
+  func testOpensACopyFromABatch() {
+    let app = App.start(screen: .batch)
+    app.button("batch.1").tap()
+    XCTAssertTrue(
+      app.bar("Clean Copy").appears()
+    )
+  }
+
   @MainActor
   func testOpensTechnicalDetails() {
     let app = App.start(screen: .plainPhoto)

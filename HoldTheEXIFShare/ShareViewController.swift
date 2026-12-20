@@ -19,7 +19,7 @@ final class ShareViewController:
       .inputItems
       .compactMap { $0 as? NSExtensionItem }
     let session = Session()
-    session.choose(
+    session.open(
       SharedPhoto(items: items ?? [])
     )
     let context = extensionContext

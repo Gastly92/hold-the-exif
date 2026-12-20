@@ -83,6 +83,13 @@ struct ScreenHost: View {
         live: photo.isLive,
         session: session
       )
+    case let .cleaning(done, count):
+      CleaningView(done: done, of: count)
+    case .batch(let results):
+      BatchView(
+        results: results,
+        session: session
+      )
     case .problem(let problem):
       ProblemView(
         problem: problem,

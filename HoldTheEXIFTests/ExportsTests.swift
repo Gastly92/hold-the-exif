@@ -14,16 +14,23 @@ final class ExportsTests: XCTestCase {
   }
 
   func testSavesEachCopyApart() throws {
-    let one = try exports.save([1, 2])
-    let two = try exports.save([3])
+    let one = try exports.save(
+      [1, 2], number: nil
+    )
+    let two = try exports.save(
+      [3], number: 2
+    )
     XCTAssertEqual(
       one.lastPathComponent, "Photo.jpg"
     )
     let heic = try exports.save(
-      SamplePhoto.plainHEIC
+      SamplePhoto.plainHEIC, number: nil
     )
     XCTAssertEqual(
       heic.lastPathComponent, "Photo.heic"
+    )
+    XCTAssertEqual(
+      two.lastPathComponent, "Photo 2.jpg"
     )
     XCTAssertNotEqual(one, two)
     XCTAssertEqual(
@@ -40,10 +47,12 @@ final class ExportsTests: XCTestCase {
   }
 
   func testFailsWhereItCantWrite() throws {
-    let file = try exports.save([1])
+    let file = try exports.save(
+      [1], number: nil
+    )
     let blocked = Exports(folder: file)
     XCTAssertThrowsError(
-      try blocked.save([1])
+      try blocked.save([1], number: 1)
     )
   }
 

@@ -58,10 +58,9 @@ final class SharingTests: XCTestCase {
     let session = Session(
       store: Exports(folder: out)
     )
-    session.choose(
+    session.open(
       SharedPhoto(providers: providers)
     )
-    XCTAssertTrue(session.isOpening)
     await session.working?.value
     return session
   }
@@ -175,21 +174,43 @@ final class SharingTests: XCTestCase {
     )
   }
 
-  /// Two photos, even a JPEG and a HEIC of
-  /// one picture in separate items, aren't
-  /// opened: which to clean is unclear.
-  func testRefusesSeveralPhotos()
+  /// Several photos are cleaned together,
+  /// each from its own item.
+  func testCleansSeveralPhotos()
     async throws {
-    let jpeg = try file(SamplePhoto.plain)
+    let jpeg = try file(SamplePhoto.tagged)
     let heic = try file(
       SamplePhoto.taggedHEIC
     )
+    let paired = give(
+      try file([0, 0, 0, 8]),
+      as: .quickTimeMovie,
+      in: give(heic, as: .heic)
+    )
     let session = await open([
-      give(jpeg, as: .jpeg),
-      give(heic, as: .heic),
+      give(jpeg, as: .jpeg), paired,
     ])
+    let all = try XCTUnwrap(session.batch)
     XCTAssertEqual(
-      session.problem, .severalPhotos
+      all.map(\.isLive), [false, true]
+    )
+    XCTAssertEqual(
+      Cleaned.passed(all).count, 2
+    )
+  }
+
+  /// More photos than a batch takes aren't
+  /// opened.
+  func testRefusesTooManyPhotos()
+    async throws {
+    let url = try file(SamplePhoto.plain)
+    let many = Array(
+      repeating: give(url, as: .jpeg),
+      count: Opening.batchLimit + 1
+    )
+    let session = await open(many)
+    XCTAssertEqual(
+      session.problem, .tooMany
     )
   }
 
@@ -204,7 +225,7 @@ final class SharingTests: XCTestCase {
       give(movie, as: .quickTimeMovie),
     ])
     XCTAssertEqual(
-      session.problem, .severalPhotos
+      session.problem, .withVideo
     )
   }
 
@@ -262,15 +283,5 @@ final class SharingTests: XCTestCase {
     done(session)
     XCTAssertTrue(session.isAtStart)
     XCTAssertNil(ScreenID.photo.done)
-  }
-}
-
-extension Session {
-  /// Whether a photo is being opened.
-  var isOpening: Bool {
-    guard case .opening = stage else {
-      return false
-    }
-    return true
   }
 }
