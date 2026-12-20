@@ -71,32 +71,40 @@ final class BatchTests: XCTestCase {
     )
   }
 
-  /// A video picked in Files with a photo
-  /// is cleaned with it, named by number;
-  /// the file kept to read it is deleted.
-  func testCleansAVideoWithAPhoto()
+  /// Videos picked in Files with photos
+  /// are cleaned with them, each kind
+  /// numbered on its own; the files kept
+  /// to read the videos are deleted.
+  func testCleansVideosWithPhotos()
     async throws {
     let session = session()
+    let video = SamplePhoto.taggedVideo
     let urls = [
-      try file(SamplePhoto.tagged, "A.jpg"),
+      try file(video, "A.mov"),
+      try file(video, "B.mov"),
+      try file(SamplePhoto.tagged, "C.jpg"),
       try file(
-        SamplePhoto.taggedVideo, "B.mov"
+        SamplePhoto.taggedPNG, "D.png"
       ),
     ]
     session.receive(.files(urls))
     await session.working?.value
     let all = try XCTUnwrap(session.batch)
     XCTAssertEqual(
-      all.map(\.isVideo), [false, true]
+      all.map(\.number), [1, 2, 3, 4]
+    )
+    XCTAssertEqual(
+      all.map(\.named), [1, 2, 1, 2]
     )
     let names = all.compactMap {
       $0.copy?.url.lastPathComponent
     }
+    XCTAssertEqual(names, [
+      "Video 1.mov", "Video 2.mov",
+      "Photo 1.jpg", "Photo 2.png",
+    ])
     XCTAssertEqual(
-      names, ["Photo 1.jpg", "Video 2.mov"]
-    )
-    XCTAssertEqual(
-      Cleaned.passed(all).count, 2
+      Cleaned.passed(all).count, 4
     )
     let kept = try? FileManager.default
       .contentsOfDirectory(
@@ -127,7 +135,7 @@ final class BatchTests: XCTestCase {
       $0.copy?.url.lastPathComponent
     }
     XCTAssertEqual(
-      names, ["Photo 1.jpg", "Video 2.mov"]
+      names, ["Photo 1.jpg", "Video 1.mov"]
     )
   }
 

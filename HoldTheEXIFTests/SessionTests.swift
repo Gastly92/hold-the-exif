@@ -39,13 +39,13 @@ final class SessionTests: XCTestCase {
       session.problem, .unreadable
     )
     await session.open(
-      SamplePhoto.png,
+      SamplePhoto.gif,
       name: nil,
       request: session.request
     )
     XCTAssertEqual(
       session.problem,
-      .unsupported(.png)
+      .unsupported(.gif)
     )
   }
 

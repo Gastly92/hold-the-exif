@@ -115,11 +115,11 @@ final class SharingTests: XCTestCase {
   /// supported.
   func testSaysWhatIsntSupported()
     async throws {
-    let url = try file(SamplePhoto.png)
-    let png = give(url, as: .png)
-    let session = await open([png])
+    let url = try file(SamplePhoto.gif)
+    let gif = give(url, as: .gif)
+    let session = await open([gif])
     XCTAssertEqual(
-      session.problem, .unsupported(.png)
+      session.problem, .unsupported(.gif)
     )
   }
 

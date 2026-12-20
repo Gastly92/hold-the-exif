@@ -17,7 +17,7 @@ final class JPEGFileTests: XCTestCase {
 
   func testRejectsOtherBytes() {
     XCTAssertThrowsError(
-      try JPEGFile(bytes: SamplePhoto.png)
+      try JPEGFile(bytes: SamplePhoto.gif)
     ) {
       XCTAssertEqual(
         $0 as? JPEGFile.Failure, .notJPEG

@@ -3,8 +3,11 @@ import Foundation
 /// One of several photos or videos,
 /// cleaned: its copy, or why there's none.
 struct Cleaned {
-  /// Its place among the photos, from 1.
+  /// Its place among them all, from 1.
   let number: Int
+  /// Its place among the photos, or among
+  /// the videos, from 1: what it's named.
+  let named: Int
   let outcome: Result<Copy, Problem>
   /// Whether it's a Live Photo's still.
   var isLive = false
@@ -105,9 +108,7 @@ extension Session {
       )
       show(next, request: mine)
       let one = await cleaned(
-        source,
-        number: done.count + 1,
-        request: mine
+        source, after: done, request: mine
       )
       guard let one, current(mine) else {
         return
@@ -124,11 +125,12 @@ extension Session {
   }
 
   /// The photo or video `source` gives,
-  /// checked and copied as number
-  /// `number`; nil if newer work came.
+  /// checked and copied after `done`,
+  /// numbered among its own kind; nil if
+  /// newer work came.
   private func cleaned(
     _ source: some PhotoSource,
-    number: Int,
+    after done: [Cleaned],
     request mine: Int
   ) async -> Cleaned? {
     let loaded = await picked(
@@ -157,12 +159,17 @@ extension Session {
         video: url
       )
     }
+    let named = done.filter {
+      $0.isVideo == video
+    }
+    .count + 1
     let made = await copy(
-      checked, number: number, request: mine
+      checked, number: named, request: mine
     )
     return made.map {
       Cleaned(
-        number: number,
+        number: done.count + 1,
+        named: named,
         outcome: $0,
         isLive: live,
         isVideo: video

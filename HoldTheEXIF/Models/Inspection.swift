@@ -105,22 +105,26 @@ struct Inspection: Equatable {
   enum Source: Equatable {
     case jpeg(JPEGFile)
     case heif(HEIFFile)
+    case png(PNGFile)
     /// A video, and where it's saved.
     case video(VideoFile, URL)
   }
 
   /// A picture as stored: a JPEG's tables,
-  /// frame and scans, or a HEIF picture.
+  /// frame and scans, a HEIF picture, or a
+  /// PNG's picture chunks.
   enum Stored: Equatable {
     case jpeg([UInt8])
     case heif(HEIFFile.Picture)
+    case png([UInt8])
     /// A video's fingerprint
     /// (`VideoFile.fingerprint`).
     case video([UInt8])
   }
 
-  /// One segment (JPEG) or item or box
-  /// (HEIF), for the technical view.
+  /// One segment (JPEG), item or box
+  /// (HEIF) or chunk (PNG), for the
+  /// technical view.
   struct Part: Equatable {
     /// Its standard short name, e.g. "APP1"
     /// or "Exif".
@@ -142,6 +146,10 @@ struct Inspection: Equatable {
     /// EXIF data doesn't say (a thumbnail
     /// in it adds one).
     let counts: [Kind: Int]
+    /// What text outside EXIF says of a
+    /// kind EXIF also holds (a PNG's text
+    /// and time chunks; nil: compressed).
+    let notes: [Kind: [String?]]
     let picture: Stored
     let profiles: [[UInt8]]
     let trailer: Int
@@ -149,7 +157,7 @@ struct Inspection: Equatable {
 
   /// EXIF tags sorted into kinds; the rest
   /// count as other EXIF data.
-  private static let tags: [
+  static let tags: [
     Kind: Set<UInt16>
   ] = [
     .date: [
@@ -189,6 +197,10 @@ struct Inspection: Equatable {
 
   init(heif: HEIFFile) {
     self.init(.heif(heif), Reading(heif))
+  }
+
+  init(png: PNGFile) {
+    self.init(.png(png), Reading(png))
   }
 
   /// A video at `url`, read as `file`, with
@@ -239,6 +251,8 @@ struct Inspection: Equatable {
       .jpeg
     case .heif:
       .heic
+    case .png:
+      .png
     case .video:
       .video
     }
@@ -280,9 +294,10 @@ struct Inspection: Equatable {
       return count == 0
         ? nil : .count(count)
     default:
-      return read.exif.flatMap {
+      let inExif = read.exif.flatMap {
         exifDetail(kind, in: $0)
       }
+      return inExif ?? noted(kind, read)
     }
   }
 
@@ -315,62 +330,6 @@ struct Inspection: Equatable {
         ? nil : .count(rest.count)
     default:
       return named(kind, in: exif)
-    }
-  }
-
-  /// The text of `kind`'s fields, joined
-  /// (e.g. make and model), or how many
-  /// there are if none is text.
-  private static func named(
-    _ kind: Kind,
-    in exif: Exif
-  ) -> Detail? {
-    let wanted = tags[kind, default: []]
-    let fields = exif.entries
-      .map(\.field)
-      .filter { wanted.contains($0.tag) }
-    guard !fields.isEmpty else {
-      return nil
-    }
-    let words = fields.compactMap(\.text)
-      .map {
-        $0.trimmingCharacters(
-          in: .whitespaces
-        )
-      }
-      .filter { !$0.isEmpty }
-    let when = kind == .date
-      ? taken(exif).map { [$0] } : nil
-    let shown = when ?? unique(words)
-    return shown.isEmpty || kind == .identity
-      ? .count(fields.count)
-      : .text(shown.joined(separator: " "))
-  }
-
-  /// When the photo was taken: the
-  /// original time, else when it was
-  /// digitized or last changed.
-  private static func taken(
-    _ exif: Exif
-  ) -> String? {
-    let places: [(UInt16, Exif.Place)] = [
-      (0x9003, .capture),
-      (0x9004, .capture),
-      (0x0132, .main),
-    ]
-    return places.lazy
-      .compactMap {
-        exif.field($0.0, in: $0.1)?.text
-      }
-      .first { !$0.isEmpty }
-  }
-
-  /// `words` without repeats, in order.
-  private static func unique(
-    _ words: [String]
-  ) -> [String] {
-    words.reduce(into: []) {
-      if !$0.contains($1) { $0.append($1) }
     }
   }
 }

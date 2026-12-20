@@ -40,6 +40,7 @@ extension Inspection.Reading {
       .colorProfile: count(.colorProfile),
       .thumbnail: thumbnails.count,
     ]
+    notes = [:]
     picture = .jpeg(file.imageBytes)
     profiles = file.segments
       .filter { Role($0) == .colorProfile }
@@ -89,6 +90,7 @@ extension Inspection.Reading {
       .otherData: file.otherCount,
       .thumbnail: thumbnails.count,
     ]
+    notes = [:]
     picture = .heif(file.picture)
     profiles = file.profiles
     trailer = 0

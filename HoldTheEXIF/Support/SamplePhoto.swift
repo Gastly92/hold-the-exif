@@ -18,11 +18,8 @@ enum SamplePhoto {
     Array(plain.prefix(200))
   }
 
-  /// The start of a PNG file.
-  static let png: [UInt8] = [
-    0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A,
-    0x1A, 0x0A,
-  ]
+  /// The start of a GIF file.
+  static let gif = Array("GIF89a".utf8)
 
   /// `plain` with every kind of metadata
   /// the app reports: EXIF (location,
