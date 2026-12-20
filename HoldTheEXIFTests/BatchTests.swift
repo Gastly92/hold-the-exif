@@ -165,6 +165,22 @@ final class BatchTests: XCTestCase {
     XCTAssertTrue(session.isAtStart)
   }
 
+  /// A photo that loads after Cancel is
+  /// dropped before it's inspected.
+  func testDropsALoadAfterCancel() async {
+    let session = session()
+    let late = Hook(
+      bytes: SamplePhoto.tagged
+    ) {
+      await session.startOver()
+    }
+    let picked = await session.picked(
+      from: late, request: session.request
+    )
+    XCTAssertNil(picked)
+    XCTAssertTrue(session.isAtStart)
+  }
+
   /// A batch overtaken by newer work stops
   /// and shows nothing.
   func testIgnoresLateBatches() async {
@@ -206,13 +222,20 @@ private struct Given: PhotoSource {
   }
 }
 
-/// Runs `action` as it loads, then fails.
+/// Runs `action` as it loads, then gives
+/// `bytes`, or fails without them.
 private struct Hook: PhotoSource {
+  var bytes: [UInt8]?
   let action: @Sendable () async -> Void
 
   func photo() async throws -> Picked? {
     await action()
-    throw Problem.damaged
+    guard let bytes else {
+      throw Problem.damaged
+    }
+    return Picked(
+      bytes: bytes, isLive: false
+    )
   }
 }
 

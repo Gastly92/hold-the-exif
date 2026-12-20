@@ -132,38 +132,71 @@ extension Session {
     number: Int,
     request mine: Int
   ) async -> Cleaned? {
-    let picked: Picked
+    let loaded = await picked(
+      from: source, request: mine
+    )
+    switch loaded {
+    case nil:
+      return nil
+    case .failure(let problem):
+      return Cleaned(
+        number: number,
+        outcome: .failure(problem)
+      )
+    case .success(let photo):
+      let made = await copy(
+        photo.bytes,
+        number: number,
+        request: mine
+      )
+      return made.map {
+        Cleaned(
+          number: number,
+          outcome: $0,
+          isLive: photo.isLive
+        )
+      }
+    }
+  }
+
+  /// The photo `source` gives, or why not;
+  /// nil if newer work came while it
+  /// loaded, so it's never inspected.
+  func picked(
+    from source: some PhotoSource,
+    request mine: Int
+  ) async -> Result<Picked, Problem>? {
+    let loaded: Result<Picked, Problem>
     do {
       guard let photo =
         try await source.photo()
       else { throw Problem.unreadable }
-      picked = photo
+      loaded = .success(photo)
     } catch {
       let problem = error as? Problem
-      return Cleaned(
-        number: number,
-        outcome: .failure(
-          problem ?? .unreadable
-        )
+      loaded = .failure(
+        problem ?? .unreadable
       )
     }
-    let made: Result<Copy, Problem>?
-    switch await Self.check(picked.bytes) {
+    return current(mine) ? loaded : nil
+  }
+
+  /// `bytes` checked and copied as number
+  /// `number`; nil if newer work came.
+  private func copy(
+    _ bytes: [UInt8],
+    number: Int,
+    request mine: Int
+  ) async -> Result<Copy, Problem>? {
+    switch await Self.check(bytes) {
     case .success(let found):
-      made = await exporter.copy(
+      return await exporter.copy(
         of: found.inspection,
         generation: mine,
         number: number
       )
     case .failure(let problem):
-      made = .failure(problem)
-    }
-    return made.map {
-      Cleaned(
-        number: number,
-        outcome: $0,
-        isLive: picked.isLive
-      )
+      return .failure(problem)
     }
   }
 }
