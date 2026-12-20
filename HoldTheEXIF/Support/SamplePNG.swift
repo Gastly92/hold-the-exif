@@ -99,11 +99,12 @@ extension SamplePhoto {
   /// The pixels, row by row (each starting
   /// with filter 0), compressed.
   private static var pixels: PNGFile.Chunk {
-    let rows = (0..<high).flatMap { row in
-      [0] + (0..<wide).flatMap {
-        color(column: $0, row: row)
+    let rows: [UInt8] = (0..<high)
+      .flatMap { row in
+        [0] + (0..<wide).flatMap {
+          color(column: $0, row: row)
+        }
       }
-    }
     return .init(
       type: "IDAT", data: zlib(rows)
     )

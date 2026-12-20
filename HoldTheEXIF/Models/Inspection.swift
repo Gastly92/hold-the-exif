@@ -157,7 +157,7 @@ struct Inspection: Equatable {
 
   /// EXIF tags sorted into kinds; the rest
   /// count as other EXIF data.
-  private static let tags: [
+  static let tags: [
     Kind: Set<UInt16>
   ] = [
     .date: [
