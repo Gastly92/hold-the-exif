@@ -97,7 +97,29 @@
     "Photos": {},
     "Picture": {},
     "Removed": {},
-    "Removed: %@": {},
+    "Removed %lld kinds of data": {
+      "comment": "How many kinds of data were removed from one photo of several.",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Removed %lld kind of data"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Removed %lld kinds of data"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Saved as %@, without the photo's file name. The check covers the data listed here, not what's visible in the picture. Your original stays as it was.": {},
     "Saved as Photo 1, Photo 2 and so on, without the photos' file names. Each check covers the data in the file, not what's visible in the picture. Your originals stay as they were.": {},
     "See what a photo carries, then share a copy without its hidden data. Your original is never changed.": {},

@@ -28,10 +28,10 @@ struct Cleaned {
         localized: "Nothing needed removing"
       )
     }
-    let list = kinds.map(\.title)
-      .formatted(.list(type: .and))
     return String(
-      localized: "Removed: \(list)"
+      localized: """
+        Removed \(kinds.count) kinds of data
+        """
     )
   }
 

@@ -83,7 +83,7 @@ final class BatchTests: XCTestCase {
     )
     let all = try XCTUnwrap(session.batch)
     XCTAssertTrue(
-      all[0].summary.hasPrefix("Removed: ")
+      all[0].summary.hasPrefix("Removed ")
     )
     XCTAssertEqual(
       all[1].summary,
