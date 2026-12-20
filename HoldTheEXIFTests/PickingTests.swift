@@ -46,14 +46,14 @@ final class PickingTests: XCTestCase {
       session.problem, .unreadable
     )
     let url = try file(SamplePhoto.plain)
-    session.receive(.file(url))
+    session.receive(.files([url]))
     await session.working?.value
     let photo = try XCTUnwrap(session.photo)
     XCTAssertEqual(photo.name, "Trip.jpg")
     let missing = folder.appending(
       path: "None"
     )
-    session.receive(.file(missing))
+    session.receive(.files([missing]))
     await session.working?.value
     XCTAssertEqual(
       session.problem, .unreadable
@@ -97,15 +97,15 @@ final class PickingTests: XCTestCase {
     let other = CocoaError(.fileReadUnknown)
     let url = URL(filePath: "/tmp/a.jpg")
     func name(
-      _ result: Result<URL, any Error>
+      _ result: Result<[URL], any Error>
     ) -> String {
       switch FilePick(result) {
       case .cancelled:
         "cancelled"
       case .failed:
         "failed"
-      case .file(let url):
-        url.path()
+      case .files(let urls):
+        urls.map { $0.path() }.joined()
       }
     }
     XCTAssertEqual(
@@ -115,7 +115,10 @@ final class PickingTests: XCTestCase {
       name(.failure(other)), "failed"
     )
     XCTAssertEqual(
-      name(.success(url)), "/tmp/a.jpg"
+      name(.success([url])), "/tmp/a.jpg"
+    )
+    XCTAssertEqual(
+      name(.success([])), "cancelled"
     )
   }
 
@@ -124,7 +127,7 @@ final class PickingTests: XCTestCase {
   func testImportsOnMain() async throws {
     let session = Session(store: exports)
     let url = try file(SamplePhoto.plain)
-    session.importFile(.success(url))
+    session.importFile(.success([url]))
     var tries = 0
     while session.working == nil,
       tries < 100 {
@@ -187,7 +190,7 @@ final class PickingTests: XCTestCase {
     )
     let first = session.request
     let url = try file(SamplePhoto.plain)
-    session.receive(.file(url))
+    session.receive(.files([url]))
     await session.working?.value
     await session.load(
       from: late, request: first
@@ -220,7 +223,7 @@ final class PickingTests: XCTestCase {
     let copy = try XCTUnwrap(session.copy)
     session.startOver()
     let url = try file(SamplePhoto.plain)
-    session.receive(.file(url))
+    session.receive(.files([url]))
     await session.clearing?.value
     await session.working?.value
     XCTAssertNotNil(session.photo)
@@ -239,11 +242,11 @@ final class PickingTests: XCTestCase {
   /// pick) changes nothing.
   func testPicksFromPhotos() async {
     let session = Session(store: exports)
-    session.photoItem = nil
+    session.photoItems = []
     XCTAssertNil(session.working)
-    session.photoItem = PhotosPickerItem(
-      itemIdentifier: "none"
-    )
+    session.photoItems = [
+      PhotosPickerItem(itemIdentifier: "x"),
+    ]
     let loaded = expectation(
       description: "loaded"
     )

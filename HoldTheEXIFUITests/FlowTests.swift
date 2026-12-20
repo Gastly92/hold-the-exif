@@ -24,6 +24,28 @@ final class FlowTests: XCTestCase {
     )
   }
 
+  /// A photo of several opens its own
+  /// copy's check.
+  @MainActor
+  func testOpensACopyFromABatch() {
+    let app = App.start(screen: .batch)
+    app.button("batch.1").tap()
+    XCTAssertTrue(
+      app.bar("Clean Copy").appears()
+    )
+  }
+
+  /// Cancel stops a batch and goes back to
+  /// the start.
+  @MainActor
+  func testCancelsABatch() {
+    let app = App.start(screen: .cleaning)
+    app.button("Cancel").tap()
+    XCTAssertTrue(
+      app.bar("Hold the EXIF").appears()
+    )
+  }
+
   @MainActor
   func testOpensTechnicalDetails() {
     let app = App.start(screen: .plainPhoto)

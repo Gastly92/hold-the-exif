@@ -36,14 +36,22 @@ struct StartView: View {
     .fileImporter(
       isPresented: $session.isChoosingFile,
       allowedContentTypes: [.jpeg, .heic],
+      allowsMultipleSelection: true,
       onCompletion: session.importFile
     )
+  }
+
+  /// The most photos picked at once.
+  private var limit: Int {
+    Opening.batchLimit
   }
 
   private var choose: some View {
     Section {
       PhotosPicker(
-        selection: $session.photoItem,
+        selection: $session.photoItems,
+        maxSelectionCount: limit,
+        selectionBehavior: .ordered,
         matching: .images,
         preferredItemEncoding: .current
       ) {
@@ -61,11 +69,13 @@ struct StartView: View {
     } footer: {
       Text("""
         JPEG and HEIC photos up to \
-        \(Opening.limitText). You can also \
-        share a photo to Hold the EXIF from \
-        Photos or Files. A Live Photo's \
-        copy is a still photo. Videos \
-        aren't supported yet.
+        \(Opening.limitText). Choose up to \
+        \(Opening.batchLimit) to clean them \
+        together. You can also share \
+        photos to Hold the EXIF from Photos \
+        or Files. A Live Photo's copy is a \
+        still photo. Videos aren't \
+        supported yet.
         """)
     }
   }

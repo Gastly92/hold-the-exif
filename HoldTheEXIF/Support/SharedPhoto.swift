@@ -65,16 +65,27 @@ struct SharedPhoto: PhotoSource {
     return named || paired
   }
 
-  /// The photo in its item's best type (a
-  /// Live Photo's still alone), unless more
-  /// than one photo or video is shared, a
-  /// Live Photo has no still, or it's too
-  /// big (none: nothing shared is an
-  /// image).
-  func photo() async throws -> Picked? {
-    guard media.count < 2 else {
-      throw Problem.severalPhotos
+  /// Each photo shared, apart, to clean
+  /// several; refused if a video comes with
+  /// them (one item holding a picture and
+  /// a movie is a Live Photo, not a video).
+  var photos: Result<[Self], Problem> {
+    let found = images
+    guard media.count == found.count else {
+      return .failure(.withVideo)
     }
+    return .success(found.map {
+      Self(providers: [$0])
+    })
+  }
+
+  /// The photo in its item's best type (a
+  /// Live Photo's still alone), unless a
+  /// Live Photo has no still or it's too
+  /// big (none: nothing shared is an
+  /// image). For one photo: `photos` splits
+  /// several.
+  func photo() async throws -> Picked? {
     guard let image = images.first,
       let type = Self.types.first(
         where: image.gives

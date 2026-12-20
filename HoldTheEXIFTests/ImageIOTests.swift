@@ -258,7 +258,7 @@ final class ImageIOTests: XCTestCase {
         folder: folder.appending(path: "Out")
       )
     )
-    session.receive(.file(url))
+    session.receive(.files([url]))
     await session.working?.value
     let photo = try XCTUnwrap(session.photo)
     XCTAssertEqual(

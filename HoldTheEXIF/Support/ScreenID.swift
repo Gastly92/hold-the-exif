@@ -20,6 +20,9 @@ enum ScreenID: String, CaseIterable {
   /// A Live Photo's still, and its copy.
   case livePhoto, liveCopy
   case unsupported, damaged
+  /// Several photos: being cleaned, all
+  /// passed, and some failed.
+  case cleaning, batch, batchMixed
   /// The Share extension: a shared photo,
   /// with Done to close the sheet.
   case shared

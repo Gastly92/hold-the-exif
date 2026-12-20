@@ -2,7 +2,6 @@ import Foundation
 import Observation
 import PhotosUI
 import SwiftUI
-import UniformTypeIdentifiers
 
 /// A photo the user picked, as supplied.
 struct Photo {
@@ -21,8 +20,6 @@ struct Photo {
 struct Copy {
   /// Where it's saved, to share.
   let url: URL
-  /// Its bytes as read back from `url`.
-  let bytes: [UInt8]
   /// How it compares with the photo.
   let report: Report
   /// Its picture, drawn small.
@@ -39,65 +36,13 @@ enum Stage {
   case photo(Photo)
   /// A copy made and checked.
   case copy(Photo, Copy)
+  /// Several photos being cleaned: how
+  /// many are done, of how many.
+  case cleaning(done: Int, count: Int)
+  /// Several photos cleaned.
+  case batch([Cleaned])
   /// Something went wrong.
   case problem(Problem)
-}
-
-/// What the Files picker gave back.
-enum FilePick: Sendable {
-  case file(URL)
-  case cancelled
-  case failed
-
-  init(_ result: Result<URL, any Error>) {
-    switch result {
-    case .success(let url):
-      self = .file(url)
-    case .failure(let error):
-      let code = (error as? CocoaError)?.code
-      self = code == .userCancelled
-        ? .cancelled : .failed
-    }
-  }
-}
-
-/// A photo's bytes, as a source gave them.
-struct Picked: Sendable {
-  let bytes: [UInt8]
-  /// Whether they're a Live Photo's still.
-  let isLive: Bool
-}
-
-extension Picked {
-  /// `data` from an item of `types` (a Live
-  /// Photo's include its own).
-  init(_ data: Data, types: [UTType]) {
-    self.init(
-      bytes: [UInt8](data),
-      isLive: types.contains(.livePhoto)
-    )
-  }
-}
-
-/// Something that gives a photo, such as
-/// an item picked in Photos (none: it has
-/// no photo). It throws a `Problem` to say
-/// why it couldn't give one.
-protocol PhotoSource: Sendable {
-  func photo() async throws -> Picked?
-}
-
-extension PhotosPickerItem: PhotoSource {
-  /// The photo as Photos supplies it (the
-  /// picker asks for the current encoding,
-  /// so it isn't converted); a Live
-  /// Photo's still alone.
-  func photo() async throws -> Picked? {
-    let types = supportedContentTypes
-    return try await loadTransferable(
-      type: Data.self
-    ).map { Picked($0, types: types) }
-  }
 }
 
 /// The app's one flow: pick a photo, see
@@ -125,7 +70,7 @@ final class Session {
   /// cancel it.
   private(set) var clearing:
     Task<Void, Never>?
-  private let exporter: Exporter
+  let exporter: Exporter
 
   init(
     stage: Stage = .start,
@@ -137,8 +82,19 @@ final class Session {
 
   /// The Photos picker's selection:
   /// picking a photo loads it.
-  var photoItem: PhotosPickerItem? {
-    didSet { choose(photoItem) }
+  var photoItems: [PhotosPickerItem] = [] {
+    didSet { pick(photoItems) }
+  }
+
+  /// Opens one photo picked in Photos, or
+  /// cleans several (none: the picker was
+  /// closed).
+  func pick(_ items: [PhotosPickerItem]) {
+    if items.count > 1 {
+      clean(items)
+    } else {
+      choose(items.first)
+    }
   }
 
   /// Loads a photo picked in Photos or
@@ -182,7 +138,7 @@ final class Session {
   }
 
   /// Drops work still running.
-  private func forget() {
+  func forget() {
     working?.cancel()
     working = nil
     isCopying = false
@@ -191,7 +147,7 @@ final class Session {
 
   /// Shows `next`, unless something newer
   /// than `mine` came.
-  private func show(
+  func show(
     _ next: Stage,
     request mine: Int
   ) {
@@ -204,7 +160,7 @@ final class Session {
 
   /// The Files picker's result.
   nonisolated func importFile(
-    _ result: Result<URL, any Error>
+    _ result: Result<[URL], any Error>
   ) {
     let pick = FilePick(result)
     Task { @MainActor in
@@ -212,21 +168,43 @@ final class Session {
     }
   }
 
-  /// Opens a file picked in Files.
+  /// Opens a file picked in Files, or
+  /// cleans several.
   func receive(_ pick: FilePick) {
     switch pick {
     case .cancelled:
       return
     case .failed:
-      forget()
-      stage = .problem(.unreadable)
-    case .file(let url):
-      forget()
-      let mine = request
-      working = Task {
-        await open(url, request: mine)
+      refuse(.unreadable)
+    case .files(let urls):
+      if urls.count > 1 {
+        clean(urls.map(PickedFile.init))
+      } else {
+        run { mine in
+          await self.open(
+            urls[0], request: mine
+          )
+        }
       }
     }
+  }
+
+  /// Shows `problem`, dropping work still
+  /// running.
+  func refuse(_ problem: Problem) {
+    forget()
+    stage = .problem(problem)
+  }
+
+  /// Runs `job` as the newest work, with
+  /// its request number.
+  func run(
+    _ job: @escaping @MainActor (Int) async
+      -> Void
+  ) {
+    forget()
+    let mine = request
+    working = Task { await job(mine) }
   }
 
   /// Reads and opens the file at `url`.
@@ -339,55 +317,11 @@ final class Session {
   func startOver() {
     // Clearing it drops work still
     // running (`choose`).
-    photoItem = nil
+    photoItems = []
     stage = .start
     let mine = request
     clearing = Task {
       await exporter.clear(generation: mine)
     }
-  }
-
-  /// The file at `url` (picked in Files),
-  /// if it's small enough to open. Runs
-  /// away from the main actor.
-  @concurrent
-  nonisolated static func read(
-    _ url: URL
-  ) async -> Result<[UInt8], Problem> {
-    readNow(url)
-  }
-
-  /// The file at `url`, if it's small
-  /// enough to open, read on this thread.
-  nonisolated static func readNow(
-    _ url: URL
-  ) -> Result<[UInt8], Problem> {
-    let scoped = url
-      .startAccessingSecurityScopedResource()
-    defer { release(url, scoped: scoped) }
-    let size = try? url.resourceValues(
-      forKeys: [.fileSizeKey]
-    ).fileSize
-    guard let size else {
-      return .failure(.unreadable)
-    }
-    guard size <= Opening.limit else {
-      return .failure(.tooLarge)
-    }
-    let data = try? Data(contentsOf: url)
-    return data.map { .success([UInt8]($0)) }
-      ?? .failure(.unreadable)
-  }
-
-  /// Ends access to a file picked in Files,
-  /// if it was granted.
-  nonisolated static func release(
-    _ url: URL,
-    scoped: Bool
-  ) {
-    guard scoped else {
-      return
-    }
-    url.stopAccessingSecurityScopedResource()
   }
 }

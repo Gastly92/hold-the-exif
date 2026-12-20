@@ -98,9 +98,11 @@ enum Problem: Error, Equatable {
   /// A Live Photo shared from another app
   /// without its still picture.
   case livePhoto
-  /// More than one photo or video shared
+  /// A video shared with the photos.
+  case withVideo
+  /// More than `Opening.batchLimit` photos
   /// at once.
-  case severalPhotos
+  case tooMany
   /// The file couldn't be read.
   case unreadable
   /// The copy couldn't be saved.
@@ -131,10 +133,14 @@ enum Problem: Error, Equatable {
       String(localized: """
         Can't open this Live Photo
         """)
-    case .severalPhotos:
+    case .withVideo:
       String(localized: """
-        Share one photo at a time
+        Videos aren't supported yet
         """)
+    case .tooMany:
+      String(
+        localized: "Too many photos"
+      )
     case .unreadable:
       String(
         localized: "Couldn't open the file"
@@ -177,12 +183,19 @@ enum Problem: Error, Equatable {
         the EXIF from Photos instead. \
         Nothing was changed.
         """)
-    case .severalPhotos:
+    case .withVideo:
       String(localized: """
-        More than one photo or video was \
-        shared, so nothing was opened. \
-        Share one photo at a time. Nothing \
-        was changed.
+        A video was shared with the photos, \
+        so nothing was opened. Share the \
+        photos without it. Nothing was \
+        changed.
+        """)
+    case .tooMany:
+      String(localized: """
+        Hold the EXIF cleans up to \
+        \(Opening.batchLimit) photos at a \
+        time. Choose fewer and try again. \
+        Nothing was changed.
         """)
     case .unreadable:
       String(localized: """
@@ -235,6 +248,8 @@ enum Problem: Error, Equatable {
 enum Opening {
   /// The biggest file opened: 50 MB.
   static let limit = 50_000_000
+  /// The most photos cleaned at once.
+  static let batchLimit = 20
   /// The most pixels opened: 100 million,
   /// twice what an iPhone camera takes, so
   /// checking a picture stays quick.

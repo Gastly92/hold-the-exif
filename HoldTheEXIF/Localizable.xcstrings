@@ -26,18 +26,24 @@
     },
     "A Live Photo: the clean copy is a still photo, without the motion.": {},
     "A still photo: the Live Photo's motion isn't included.": {},
+    "A still photo: the motion isn't included.": {},
+    "A video was shared with the photos, so nothing was opened. Share the photos without it. Nothing was changed.": {},
     "Adobe color data": {},
     "After End of Image": {},
     "Camera": {},
     "Can't check this photo": {},
     "Can't open this Live Photo": {},
+    "Cancel": {},
     "Changed": {},
     "Changed or missing in the copy": {},
     "Checked: metadata removed": {},
+    "Checked: metadata removed from every copy": {},
     "Choose Another": {},
     "Choose from Files": {},
     "Choose from Photos": {},
+    "Clean Copies": {},
     "Clean Copy": {},
+    "Cleaning photo %lld of %lld…": {},
     "Color profile": {},
     "Comment": {},
     "Comments": {},
@@ -45,6 +51,7 @@
     "Couldn't open the file": {},
     "Data after the image": {},
     "Date and time taken": {},
+    "Didn't pass the check, so it isn't offered.": {},
     "Done": {},
     "EXIF Fields": {},
     "EXIF metadata": {},
@@ -53,6 +60,7 @@
     "Everything happens on your iPhone. Nothing is uploaded.": {},
     "File name": {},
     "Hold the EXIF": {},
+    "Hold the EXIF cleans up to %lld photos at a time. Choose fewer and try again. Nothing was changed.": {},
     "Hold the EXIF opens photos up to %@ and %lld megapixels. Nothing was changed.": {},
     "IPTC metadata": {},
     "In this photo": {},
@@ -60,7 +68,7 @@
     "Items": {},
     "JFIF header": {},
     "JFIF thumbnail": {},
-    "JPEG and HEIC photos up to %@. You can also share a photo to Hold the EXIF from Photos or Files. A Live Photo's copy is a still photo. Videos aren't supported yet.": {},
+    "JPEG and HEIC photos up to %@. Choose up to %lld to clean them together. You can also share photos to Hold the EXIF from Photos or Files. A Live Photo's copy is a still photo. Videos aren't supported yet.": {},
     "Kept": {},
     "Kept so colors look the same. A color profile can hold text, such as who made it.": {},
     "Kept so the photo stays the right way up. Nothing else is kept with it.": {},
@@ -71,27 +79,56 @@
     "Mirrored and turned 90° clockwise": {},
     "Mirrored and turned 90° counterclockwise": {},
     "Mirrored upside down": {},
-    "More than one photo or video was shared, so nothing was opened. Share one photo at a time. Nothing was changed.": {},
     "Names and serial numbers": {},
     "Not a supported photo": {},
     "Not as Expected": {},
     "Not in the Photo": {},
+    "Not offered": {},
     "Nothing found: no location, dates, camera details or other metadata.": {},
+    "Nothing needed removing": {},
     "Opening the photo…": {},
     "Orientation": {},
     "Other app data": {},
     "Other camera settings": {},
     "Part of the file is missing or malformed, so it can't be checked. Nothing was changed.": {},
+    "Passed": {},
     "Photo": {},
+    "Photo %lld": {},
     "Photo preview": {},
+    "Photos": {},
     "Picture": {},
     "Removed": {},
+    "Removed %lld kinds of data": {
+      "comment": "How many kinds of data were removed from one photo of several.",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Removed %lld kind of data"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Removed %lld kinds of data"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Saved as %@, without the photo's file name. The check covers the data listed here, not what's visible in the picture. Your original stays as it was.": {},
+    "Saved as Photo 1, Photo 2 and so on, without the photos' file names. Each check covers the data in the file, not what's visible in the picture. Your originals stay as they were.": {},
     "See what a photo carries, then share a copy without its hidden data. Your original is never changed.": {},
     "Segments": {},
-    "Share one photo at a time": {},
+    "Share or Save Copies": {},
     "Share or Save Copy": {},
     "Size": {},
+    "Some photos have no copy that passed the check, so only the others are offered.": {},
     "Still in the copy": {},
     "Technical Details": {},
     "The copy couldn't be read back to check it, so it isn't offered. Your photo wasn't changed.": {},
@@ -107,11 +144,13 @@
     "This is a video. Hold the EXIF works with JPEG and HEIC photos for now.": {},
     "This photo is damaged": {},
     "Thumbnail": {},
+    "Too many photos": {},
     "Turned 90° clockwise": {},
     "Turned 90° counterclockwise": {},
     "Turned upside down": {},
     "Type": {},
     "Unchanged, not re-encoded": {},
+    "Videos aren't supported yet": {},
     "XMP metadata": {}
   },
   "version": "1.0"

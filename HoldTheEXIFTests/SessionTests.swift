@@ -114,9 +114,6 @@ final class SessionTests: XCTestCase {
     let saved = try Data(
       contentsOf: copy.url
     )
-    XCTAssertEqual(
-      [UInt8](saved), copy.bytes
-    )
     XCTAssertLessThan(
       saved.count, original.count
     )
@@ -257,6 +254,13 @@ extension Session {
     return photo
   }
 
+  /// The photos cleaned together, if any.
+  var batch: [Cleaned]? {
+    guard case .batch(let all) = stage
+    else { return nil }
+    return all
+  }
+
   /// The stage's copy, if any.
   var copy: Copy? {
     guard case .copy(_, let copy) = stage
@@ -267,7 +271,9 @@ extension Session {
 
 /// Can't save anything.
 private struct FailingStore: CopyStore {
-  func save(_: [UInt8]) throws -> URL {
+  func save(
+    _: [UInt8], number _: Int?
+  ) throws -> URL {
     throw CocoaError(.fileWriteOutOfSpace)
   }
 
@@ -278,7 +284,9 @@ private struct FailingStore: CopyStore {
 
 /// Says it saved, but the file is gone.
 private struct LosingStore: CopyStore {
-  func save(_: [UInt8]) -> URL {
+  func save(
+    _: [UInt8], number _: Int?
+  ) -> URL {
     URL(filePath: "/nonexistent/copy.jpg")
   }
 
