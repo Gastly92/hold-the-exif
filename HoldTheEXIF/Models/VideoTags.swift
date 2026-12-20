@@ -121,7 +121,8 @@ extension VideoFile {
         ?? .count(mine.count)
     case .date, .camera, .software, .lens:
       let shown = kind == .date
-        ? Array(unique.prefix(1)) : unique
+        ? unique.prefix(1).map(When.shown)
+        : unique
       return shown.isEmpty
         ? .count(mine.count)
         : .text(shown.joined(separator: " "))

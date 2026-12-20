@@ -30,9 +30,9 @@ final class VideoTagsTests: XCTestCase {
       ),
       Finding(
         kind: .date,
-        detail: .text(
+        detail: .text(When.shown(
           "2024-05-01T10:00:00+0200"
-        )
+        ))
       ),
       Finding(
         kind: .camera,

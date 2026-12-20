@@ -19,7 +19,9 @@ extension Inspection {
       )
     }
     .filter { !$0.isEmpty }
-    let shown = unique(words)
+    let shown = unique(words).map {
+      kind == .date ? When.shown($0) : $0
+    }
     return shown.isEmpty || kind == .identity
       ? .count(all.count)
       : .text(shown.joined(separator: " "))
@@ -47,7 +49,8 @@ extension Inspection {
       }
       .filter { !$0.isEmpty }
     let when = kind == .date
-      ? taken(exif).map { [$0] } : nil
+      ? taken(exif).map { [When.shown($0)] }
+      : nil
     let shown = when ?? unique(words)
     return shown.isEmpty || kind == .identity
       ? .count(fields.count)

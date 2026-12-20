@@ -36,7 +36,7 @@ struct StartView: View {
     .fileImporter(
       isPresented: $session.isChoosingFile,
       allowedContentTypes: [
-        .jpeg, .heic, .png,
+        .jpeg, .heic, .png, .webP,
         .quickTimeMovie, .mpeg4Movie,
       ],
       allowsMultipleSelection: true,
@@ -73,7 +73,8 @@ struct StartView: View {
       }
     } footer: {
       Text("""
-        JPEG, HEIC and PNG photos up to \
+        JPEG, HEIC, PNG and WebP photos up \
+        to \
         \(Opening.limitText), and MOV and \
         MP4 videos up to \
         \(Opening.videoLimitText). \

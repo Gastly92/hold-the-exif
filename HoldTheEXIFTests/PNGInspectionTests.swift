@@ -90,7 +90,9 @@ final class PNGInspectionTests: XCTestCase {
     XCTAssertEqual(found, [
       Finding(
         kind: .date,
-        detail: .text("2026:01:16 18:05:12")
+        detail: .text(
+          When.shown("2026:01:16 18:05:12")
+        )
       ),
       Finding(
         kind: .camera, detail: .count(1)
