@@ -85,7 +85,7 @@ extension MediaItem {
   /// Whether it's a video: a movie, not an
   /// image (a Live Photo is both, and opens
   /// as its still).
-  var isVideo: Bool {
+  var isMovie: Bool {
     let types = supportedContentTypes
     let movie = types.contains {
       $0.conforms(to: .movie)
@@ -94,6 +94,10 @@ extension MediaItem {
       $0.conforms(to: .image)
     }
     return movie && !image
+  }
+
+  var isVideo: Bool {
+    isMovie
   }
 
   /// The photo as Photos supplies it (the
@@ -111,7 +115,7 @@ extension MediaItem {
   /// The photo, or the video kept in the
   /// app's folder.
   func pick() async throws -> Pick? {
-    guard isVideo else {
+    guard isMovie else {
       return try await photo()
         .map(Pick.photo)
     }

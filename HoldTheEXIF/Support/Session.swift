@@ -99,7 +99,7 @@ final class Session {
     } else {
       choose(
         items.first,
-        video: items.first?.isVideo == true
+        video: items.first?.isMovie == true
       )
     }
   }
