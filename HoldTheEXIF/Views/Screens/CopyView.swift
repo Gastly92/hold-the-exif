@@ -6,10 +6,17 @@ import SwiftUI
 /// that passes is offered to share.
 struct CopyView: View {
   let copy: Copy
+  /// Whether it's a Live Photo's still.
+  let live: Bool
   let session: Session
 
-  init(copy: Copy, session: Session) {
+  init(
+    copy: Copy,
+    live: Bool,
+    session: Session
+  ) {
     self.copy = copy
+    self.live = live
     self.session = session
   }
 
@@ -22,6 +29,9 @@ struct CopyView: View {
     List {
       Section {
         verdict
+        if live {
+          still
+        }
         Preview(copy.drawing)
       }
       if report.isClean {
@@ -68,6 +78,16 @@ struct CopyView: View {
       )
       .foregroundStyle(.orange)
     }
+  }
+
+  private var still: some View {
+    Label(
+      """
+      A still photo: the Live Photo's \
+      motion isn't included.
+      """,
+      systemImage: "livephoto"
+    )
   }
 
   private var share: some View {

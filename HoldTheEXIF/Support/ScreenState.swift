@@ -10,6 +10,19 @@ extension ScreenID {
   /// The HEIC sample's file name.
   static let heicName = "IMG_0043.heic"
 
+  /// Screens showing a Live Photo's still.
+  private static let live: Set<Self> = [
+    .livePhoto, .liveCopy,
+  ]
+  /// Screens showing the HEIC sample.
+  private static let heic = live.union([
+    .heicPhoto, .heicCopy, .heicDetails,
+  ])
+  /// Screens showing a clean copy.
+  private static let copies: Set<Self> = [
+    .copy, .heicCopy, .liveCopy,
+  ]
+
   /// A session at this screen's state.
   @MainActor
   func session(
@@ -27,7 +40,8 @@ extension ScreenID {
       SamplePhoto.turned
     case .plainPhoto:
       SamplePhoto.plain
-    case .heicPhoto, .heicCopy:
+    case .heicPhoto, .heicCopy, .livePhoto,
+      .liveCopy:
       SamplePhoto.taggedHEIC
     case .heicDetails:
       SamplePhoto.turnedHEIC
@@ -40,19 +54,17 @@ extension ScreenID {
     }
     // As the session would show them, made
     // here and now (the samples are small).
-    let heic: Set<Self> = [
-      .heicPhoto, .heicCopy, .heicDetails,
-    ]
-    let name = heic.contains(self)
+    let name = Self.heic.contains(self)
       ? Self.heicName : Self.sampleName
     var stage = bytes.map {
       Session.opened(
         $0,
         name: name,
-        Checked.of($0)
+        Checked.of($0),
+        live: Self.live.contains(self)
       )
     } ?? .start
-    if [.copy, .heicCopy].contains(self),
+    if Self.copies.contains(self),
       case .photo(let photo) = stage {
       let made = Exporter.copy(
         of: photo.inspection, in: store
@@ -73,8 +85,6 @@ extension ScreenID {
       Self.failedCopy
     case .opening:
       .opening
-    case .livePhoto:
-      .problem(.livePhoto)
     default:
       nil
     }
@@ -86,8 +96,7 @@ extension ScreenID {
   /// start, so a UI test can see the tap.
   @MainActor
   var done: ScreenHost.Done? {
-    let shut: [Self] = [.shared, .livePhoto]
-    guard shut.contains(self) else {
+    guard self == .shared else {
       return nil
     }
     return { @MainActor session in

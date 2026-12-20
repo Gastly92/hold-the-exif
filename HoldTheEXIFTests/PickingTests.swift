@@ -1,6 +1,7 @@
 @testable import HoldTheEXIF
 import PhotosUI
 import SwiftUI
+import UniformTypeIdentifiers
 import XCTest
 
 /// Picking a photo in Photos or Files.
@@ -140,7 +141,18 @@ final class PickingTests: XCTestCase {
       from: Source(data: SamplePhoto.plain),
       request: session.request
     )
-    XCTAssertNotNil(session.photo)
+    XCTAssertEqual(
+      session.photo?.isLive, false
+    )
+    await session.load(
+      from: Source(
+        data: SamplePhoto.plain, live: true
+      ),
+      request: session.request
+    )
+    XCTAssertEqual(
+      session.photo?.isLive, true
+    )
     await session.load(
       from: Source(data: nil),
       request: session.request
@@ -148,6 +160,21 @@ final class PickingTests: XCTestCase {
     XCTAssertEqual(
       session.problem, .unreadable
     )
+  }
+
+  /// A Photos item is a Live Photo when
+  /// its types say so.
+  func testTellsLivePhotos() {
+    let data = Data(SamplePhoto.plain)
+    let live = Picked(
+      data, types: [.livePhoto, .heic]
+    )
+    XCTAssertTrue(live.isLive)
+    XCTAssertEqual(
+      live.bytes, SamplePhoto.plain
+    )
+    let still = Picked(data, types: [.heic])
+    XCTAssertFalse(still.isLive)
   }
 
   /// A slow Photos pick that finishes after
@@ -237,6 +264,11 @@ final class PickingTests: XCTestCase {
 /// Gives fixed bytes, as Photos would.
 private struct Source: PhotoSource {
   let data: [UInt8]?
+  var live = false
 
-  func photoBytes() -> [UInt8]? { data }
+  func photo() -> Picked? {
+    data.map {
+      Picked(bytes: $0, isLive: live)
+    }
+  }
 }
