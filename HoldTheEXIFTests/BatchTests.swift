@@ -106,6 +106,31 @@ final class BatchTests: XCTestCase {
     XCTAssertEqual(kept ?? [], [])
   }
 
+  /// A photo named like a video is
+  /// listed and copied as a photo.
+  func testGoesByWhatAFileHolds()
+    async throws {
+    let session = session()
+    let urls = [
+      try file(SamplePhoto.tagged, "A.mov"),
+      try file(
+        SamplePhoto.taggedVideo, "B.mov"
+      ),
+    ]
+    session.receive(.files(urls))
+    await session.working?.value
+    let all = try XCTUnwrap(session.batch)
+    XCTAssertEqual(
+      all.map(\.isVideo), [false, true]
+    )
+    let names = all.compactMap {
+      $0.copy?.url.lastPathComponent
+    }
+    XCTAssertEqual(
+      names, ["Photo 1.jpg", "Video 2.mov"]
+    )
+  }
+
   /// A video refused before it's copied
   /// still shows as a video.
   func testNamesARefusedVideo()

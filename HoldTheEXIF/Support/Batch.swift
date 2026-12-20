@@ -136,8 +136,9 @@ extension Session {
     )
     let checked: Result<Inspection, Problem>
     var live = false
-    // Known before it loads, so a video
-    // that fails still says so.
+    // A hint before it loads, so a video
+    // that fails still says so; what it
+    // turns out to be wins.
     var video = await source.isVideo
     switch loaded {
     case nil:
@@ -146,6 +147,7 @@ extension Session {
       checked = .failure(problem)
     case .success(.photo(let photo)):
       live = photo.isLive
+      video = false
       let bytes = photo.bytes
       checked = await Self.check(bytes)
         .map(\.inspection)
