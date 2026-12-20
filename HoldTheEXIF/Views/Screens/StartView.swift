@@ -78,8 +78,8 @@ struct StartView: View {
         MP4 videos up to \
         \(Opening.videoLimitText). \
         Choose up to \
-        \(Opening.batchLimit) photos to \
-        clean them together, or one video. \
+        \(Opening.batchLimit) photos and \
+        videos to clean them together. \
         You can also share them to Hold the \
         EXIF from Photos or Files. A Live \
         Photo's copy is a still photo.

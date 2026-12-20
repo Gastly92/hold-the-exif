@@ -13,7 +13,7 @@
 /// fails if a view in `Views/Screens/` isn't
 /// shown there.
 enum ScreenID: String, CaseIterable {
-  case start, opening
+  case start, opening, openingVideo
   case photo, plainPhoto, turned, details
   case copy, unchecked
   case heicPhoto, heicCopy, heicDetails
@@ -21,8 +21,10 @@ enum ScreenID: String, CaseIterable {
   case livePhoto, liveCopy
   case unsupported, damaged
   /// Several photos: being cleaned, all
-  /// passed, and some failed.
+  /// passed, and some failed; and a photo
+  /// with a video.
   case cleaning, batch, batchMixed
+  case batchVideo
   /// A video, its copy and its boxes.
   case video, videoCopy, videoDetails
   /// The Share extension: a shared photo,

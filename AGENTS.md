@@ -520,8 +520,9 @@ uploading) runs in CI.
   shared is kept apart in another
   (`Videos`); the session deletes all
   but the one it shows (and any that
-  comes too late), and all on Start
-  Over and launch. Each `ScreenID`
+  comes too late, or a batch's once
+  copied), and all on Start Over and
+  launch. Each `ScreenID`
   builds its `Session` from `SamplePhoto`
   (`ScreenState.swift`). What a photo
   holds is shown with `value.` test IDs,

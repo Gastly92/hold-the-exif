@@ -65,6 +65,11 @@ struct SharedPhoto: PhotoSource {
     return named || paired
   }
 
+  /// Whether it's a video on its own.
+  var isVideo: Bool {
+    movie != nil
+  }
+
   /// The video shared, if it was shared
   /// on its own (not a Live Photo's
   /// motion).
@@ -75,22 +80,18 @@ struct SharedPhoto: PhotoSource {
     return media.first { $0.gives(.movie) }
   }
 
-  /// Each photo shared, apart, to clean
-  /// several, or a video on its own;
-  /// refused if a video comes with others
-  /// (one item holding a picture and a
-  /// movie is a Live Photo, not a video).
-  var photos: Result<[Self], Problem> {
-    let found = images
-    guard media.count == found.count
-      || movie != nil
-    else { return .failure(.withVideo) }
+  /// Each photo or video shared, apart, to
+  /// clean several (one item holding a
+  /// picture and a movie is a Live Photo,
+  /// not a video).
+  var photos: [Self] {
+    let found = media
     guard !found.isEmpty else {
-      return .success([self])
+      return [self]
     }
-    return .success(found.map {
+    return found.map {
       Self(providers: [$0])
-    })
+    }
   }
 
   /// The photo, or the video shared on its

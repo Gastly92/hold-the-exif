@@ -50,6 +50,18 @@ struct Exports: CopyStore {
     return "\(name ?? "Photo").\(type)"
   }
 
+  /// A video copy's file name, the same
+  /// way.
+  static func videoName(
+    _ file: VideoFile,
+    number: Int?
+  ) -> String {
+    let name = number.map { "Video \($0)" }
+    let type = file.isQuickTime
+      ? "mov" : "mp4"
+    return "\(name ?? "Video").\(type)"
+  }
+
   func save(
     _ bytes: [UInt8],
     number: Int?

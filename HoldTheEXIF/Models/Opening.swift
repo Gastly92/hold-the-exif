@@ -98,10 +98,8 @@ enum Problem: Error, Equatable {
   /// A Live Photo shared from another app
   /// without its still picture.
   case livePhoto
-  /// A video shared with the photos.
-  case withVideo
   /// More than `Opening.batchLimit` photos
-  /// at once.
+  /// and videos at once.
   case tooMany
   /// A video whose structure couldn't be
   /// read, or that's split in fragments.
@@ -139,10 +137,6 @@ enum Problem: Error, Equatable {
       String(localized: """
         Can't open this Live Photo
         """)
-    case .withVideo:
-      String(localized: """
-        Share a video on its own
-        """)
     case .damagedVideo:
       String(
         localized: "Can't read this video"
@@ -153,7 +147,7 @@ enum Problem: Error, Equatable {
       )
     case .tooMany:
       String(
-        localized: "Too many photos"
+        localized: "Too many at once"
       )
     case .unreadable:
       String(
@@ -197,14 +191,6 @@ enum Problem: Error, Equatable {
         the EXIF from Photos instead. \
         Nothing was changed.
         """)
-    case .withVideo:
-      String(localized: """
-        A video was shared with other \
-        photos or videos, so nothing was \
-        opened. Share a video on its own, \
-        or the photos without it. Nothing \
-        was changed.
-        """)
     case .damagedVideo:
       String(localized: """
         Its structure couldn't be read, so \
@@ -222,9 +208,9 @@ enum Problem: Error, Equatable {
     case .tooMany:
       String(localized: """
         Hold the EXIF cleans up to \
-        \(Opening.batchLimit) photos at a \
-        time. Choose fewer and try again. \
-        Nothing was changed.
+        \(Opening.batchLimit) photos and \
+        videos at a time. Choose fewer and \
+        try again. Nothing was changed.
         """)
     case .unreadable:
       String(localized: """
@@ -252,9 +238,9 @@ enum Problem: Error, Equatable {
   ) -> String {
     if kind == .video {
       return String(localized: """
-        This is a video. Hold the EXIF \
-        cleans videos one at a time: choose \
-        it on its own.
+        This video came in as a photo, so \
+        it wasn't opened. Choose it again \
+        from Photos or Files.
         """)
     }
     guard let name = kind.name else {

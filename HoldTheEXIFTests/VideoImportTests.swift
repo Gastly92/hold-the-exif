@@ -67,6 +67,67 @@ final class VideoImportTests: XCTestCase {
     XCTAssertEqual(kept ?? [], [])
   }
 
+  /// A batch's Photos video that arrives
+  /// after Start Over is deleted.
+  func testDropsALateBatchVideo()
+    async throws {
+    let gate = Gate()
+    let late = try file(
+      SamplePhoto.plainVideo, named: "A.mov"
+    )
+    let slow = Slow(movie: late, gate: gate)
+    let session = Session(store: exports)
+    session.clean([slow, slow])
+    let batch = session.working
+    await gate.reached()
+    session.startOver()
+    await gate.open()
+    await batch?.value
+    XCTAssertTrue(session.isAtStart)
+    let kept = try? FileManager.default
+      .contentsOfDirectory(
+        at: Videos.folder,
+        includingPropertiesForKeys: nil
+      )
+    XCTAssertEqual(kept ?? [], [])
+  }
+
+  /// Photos hands over a movie's file,
+  /// which is kept before it's deleted.
+  func testKeepsAMovieFromPhotos()
+    async throws {
+    let plain = SamplePhoto.plainVideo
+    let url = try file(plain)
+    let provider = NSItemProvider()
+    provider.registerFileRepresentation(
+      for: .quickTimeMovie
+    ) { done in
+      done(url, false, nil)
+      return nil
+    }
+    let loaded = expectation(
+      description: "loaded"
+    )
+    _ = provider.loadTransferable(
+      type: PickedMovie.self
+    ) { @Sendable result in
+      let kept = try? result.get().url
+      let path = kept?.path(
+        percentEncoded: false
+      )
+      let home = Videos.folder.path(
+        percentEncoded: false
+      )
+      XCTAssertEqual(
+        path?.hasPrefix(home), true
+      )
+      loaded.fulfill()
+    }
+    await fulfillment(
+      of: [loaded], timeout: 10
+    )
+  }
+
   /// A Photos video that arrives after a
   /// newer pick opened leaves that one be,
   /// and its own copy is deleted.

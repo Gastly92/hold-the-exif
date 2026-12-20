@@ -1,14 +1,16 @@
 import SwiftUI
 
-/// A photo being opened: shown while a
-/// photo picked in Photos, or shared from
-/// another app, loads and is checked. A
-/// still image, not a spinner, so its
-/// snapshot is the same every run.
+/// A photo or video being opened: shown
+/// while one picked or shared from another
+/// app loads and is checked. A still
+/// image, not a spinner, so its snapshot
+/// is the same every run.
 struct OpeningView: View {
+  let video: Bool
   @ScaledMetric private var iconSize: CGFloat
 
-  init() {
+  init(video: Bool) {
+    self.video = video
     _iconSize = ScaledMetric(
       wrappedValue: 48,
       relativeTo: .largeTitle
@@ -18,11 +20,11 @@ struct OpeningView: View {
   var body: some View {
     ScrollView {
       VStack(spacing: 16) {
-        Image(systemName: "photo")
-          .font(.system(size: iconSize))
-          .foregroundStyle(.secondary)
-          .accessibilityHidden(true)
-        Text("Opening the photo…")
+        Image(systemName: icon)
+        .font(.system(size: iconSize))
+        .foregroundStyle(.secondary)
+        .accessibilityHidden(true)
+        Text(title)
           .font(.title2.bold())
       }
       .multilineTextAlignment(.center)
@@ -31,5 +33,15 @@ struct OpeningView: View {
       .padding(.top, 40)
       .fullWidth()
     }
+  }
+
+  private var icon: String {
+    video ? "video" : "photo"
+  }
+
+  private var title: LocalizedStringKey {
+    video
+      ? "Opening the video…"
+      : "Opening the photo…"
   }
 }

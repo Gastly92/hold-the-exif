@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// One photo of several: whether its copy
-/// passed, and what was removed or went
-/// wrong.
+/// One photo or video of several: whether
+/// its copy passed, and what was removed
+/// or went wrong.
 struct BatchRow: View {
   private static let passed =
     "checkmark.seal.fill"
@@ -15,7 +15,7 @@ struct BatchRow: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 4) {
       Label {
-        Text("Photo \(cleaned.number)")
+        Text(name)
       } icon: {
         icon
       }
@@ -32,6 +32,14 @@ struct BatchRow: View {
       .foregroundStyle(.secondary)
       .wrapsText()
     }
+  }
+
+  /// "Photo 2" or "Video 2".
+  private var name: LocalizedStringKey {
+    let number = cleaned.number
+    return cleaned.isVideo
+      ? "Video \(number)"
+      : "Photo \(number)"
   }
 
   @ViewBuilder
