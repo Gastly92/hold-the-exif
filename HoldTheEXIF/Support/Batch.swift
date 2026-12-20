@@ -5,7 +5,7 @@ import Foundation
 struct Cleaned {
   /// Its place among the photos, from 1.
   let number: Int
-  var outcome: Result<Copy, Problem>
+  let outcome: Result<Copy, Problem>
   /// Whether it's a Live Photo's still.
   var isLive = false
   /// Whether it's a video.
@@ -135,22 +135,20 @@ extension Session {
       from: source, request: mine
     )
     let checked: Result<Inspection, Problem>
-    var one = Cleaned(
-      number: number,
-      outcome: .failure(.unreadable)
-    )
+    var live = false
+    var video = false
     switch loaded {
     case nil:
       return nil
     case .failure(let problem):
       checked = .failure(problem)
     case .success(.photo(let photo)):
-      one.isLive = photo.isLive
+      live = photo.isLive
       let bytes = photo.bytes
       checked = await Self.check(bytes)
         .map(\.inspection)
     case .success(.video(let url)):
-      one.isVideo = true
+      video = true
       checked = await Self.inspect(
         video: url
       )
@@ -158,11 +156,14 @@ extension Session {
     let made = await copy(
       checked, number: number, request: mine
     )
-    guard let made else {
-      return nil
+    return made.map {
+      Cleaned(
+        number: number,
+        outcome: $0,
+        isLive: live,
+        isVideo: video
+      )
     }
-    one.outcome = made
-    return one
   }
 
   /// What `source` gives, or why not; nil
