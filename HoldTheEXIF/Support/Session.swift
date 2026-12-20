@@ -34,8 +34,8 @@ struct Copy {
 enum Stage {
   /// No photo yet.
   case start
-  /// A photo being opened.
-  case opening
+  /// A photo, or a video, being opened.
+  case opening(video: Bool)
   /// A photo inspected.
   case photo(Photo)
   /// A copy made and checked.
@@ -97,21 +97,26 @@ final class Session {
     if items.count > 1 {
       clean(items)
     } else {
-      choose(items.first)
+      choose(
+        items.first,
+        video: items.first?.isVideo == true
+      )
     }
   }
 
   /// Loads a photo picked in Photos or
   /// shared from another app (none: the
-  /// picker was closed).
+  /// picker was closed); `video` says
+  /// what's opening.
   func choose(
-    _ source: (some PhotoSource)?
+    _ source: (some PhotoSource)?,
+    video: Bool = false
   ) {
     forget()
     guard let source else {
       return
     }
-    stage = .opening
+    stage = .opening(video: video)
     let mine = request
     working = Task {
       await load(from: source, request: mine)
@@ -195,11 +200,15 @@ final class Session {
       if urls.count > 1 {
         clean(urls.map(PickedFile.init))
       } else {
+        let url = urls[0]
         run { mine in
           await self.open(
-            urls[0], request: mine
+            url, request: mine
           )
         }
+        stage = .opening(
+          video: Self.isVideo(url)
+        )
       }
     }
   }

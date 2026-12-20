@@ -54,6 +54,9 @@ final class VideoSessionTests: XCTestCase {
     let url = try file(tagged)
     let session = Session(store: exports)
     session.receive(.files([url]))
+    XCTAssertTrue(
+      session.isOpening(video: true)
+    )
     await session.working?.value
     let photo = try XCTUnwrap(session.photo)
     XCTAssertEqual(photo.name, "Trip.mov")
@@ -193,50 +196,17 @@ final class VideoSessionTests: XCTestCase {
       [video, still],
       request: session.request
     )
+    let all = try XCTUnwrap(session.batch)
     XCTAssertEqual(
-      session.batch?.map(\.problem),
-      [.unsupported(.video), nil]
+      all.map(\.isVideo), [true, false]
     )
-  }
-
-  /// Photos hands over a movie's file,
-  /// which is kept before it's deleted.
-  func testKeepsAMovieFromPhotos()
-    async throws {
-    let plain = SamplePhoto.plainVideo
-    let url = try file(plain)
-    let provider = NSItemProvider()
-    provider.registerFileRepresentation(
-      for: .quickTimeMovie
-    ) { done in
-      done(url, false, nil)
-      return nil
-    }
-    let loaded = expectation(
-      description: "loaded"
-    )
-    _ = provider.loadTransferable(
-      type: PickedMovie.self
-    ) { @Sendable result in
-      let kept = try? result.get().url
-      let path = kept?.path(
-        percentEncoded: false
-      )
-      let home = Videos.folder.path(
-        percentEncoded: false
-      )
-      XCTAssertEqual(
-        path?.hasPrefix(home), true
-      )
-      loaded.fulfill()
-    }
-    await fulfillment(
-      of: [loaded], timeout: 10
+    XCTAssertEqual(
+      Cleaned.passed(all).count, 2
     )
   }
 
   /// A video shared on its own opens; two
-  /// together are refused.
+  /// together are cleaned together.
   func testOpensASharedVideo() async throws {
     let tagged = SamplePhoto.taggedVideo
     let url = try file(tagged)
@@ -244,6 +214,9 @@ final class VideoSessionTests: XCTestCase {
     let session = Session(store: exports)
     session.open(
       SharedPhoto(providers: [one])
+    )
+    XCTAssertTrue(
+      session.isOpening(video: true)
     )
     await session.working?.value
     XCTAssertEqual(
@@ -254,8 +227,10 @@ final class VideoSessionTests: XCTestCase {
         providers: [one, movie(url)]
       )
     )
+    await session.working?.value
     XCTAssertEqual(
-      session.problem, .withVideo
+      session.batch?.map(\.isVideo),
+      [true, true]
     )
     session.open(
       SharedPhoto(providers: [movie(nil)])

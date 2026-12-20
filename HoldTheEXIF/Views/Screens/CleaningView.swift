@@ -1,10 +1,11 @@
 import SwiftUI
 
-/// Several photos being cleaned, one at a
-/// time: how many are done, and Cancel to
-/// stop and go back to the start. A still
-/// image, not a spinner, so its snapshot
-/// is the same every run.
+/// Several photos or videos being
+/// cleaned, one at a time: how many are
+/// done, and Cancel to stop and go back to
+/// the start. A still image, not a
+/// spinner, so its snapshot is the same
+/// every run.
 struct CleaningView: View {
   let done: Int
   let count: Int
@@ -33,8 +34,7 @@ struct CleaningView: View {
           .foregroundStyle(.secondary)
           .accessibilityHidden(true)
         Text("""
-          Cleaning photo \(done + 1) of \
-          \(count)…
+          Cleaning \(done + 1) of \(count)…
           """)
           .font(.title2.bold())
         ProgressView(

@@ -107,7 +107,9 @@ extension ScreenID {
     case .unchecked:
       Self.failedCopy
     case .opening:
-      .opening
+      .opening(video: false)
+    case .openingVideo:
+      .opening(video: true)
     case .cleaning:
       .cleaning(done: 2, count: 5)
     default:
@@ -132,10 +134,14 @@ extension ScreenID {
   /// Several photos cleaned: a JPEG and a
   /// Live Photo's still, and on
   /// `batchMixed` also a damaged photo
-  /// and a copy that failed its check.
+  /// and a copy that failed its check; on
+  /// `batchVideo`, a JPEG and a video.
   private func batch(
     store: any CopyStore
   ) -> [Cleaned]? {
+    if self == .batchVideo {
+      return Self.withVideo(store: store)
+    }
     let mixed = self == .batchMixed
     guard self == .batch || mixed else {
       return nil
@@ -192,22 +198,55 @@ extension ScreenID {
     )
   }
 
+  /// A JPEG and the video sample, cleaned
+  /// together.
+  private static func withVideo(
+    store: any CopyStore
+  ) -> [Cleaned] {
+    let made = sampleVideo?.flatMap {
+      Exporter.copy(
+        of: $0, in: store, number: 2
+      )
+    }
+    let video = Cleaned(
+      number: 2,
+      outcome: made ?? .failure(.unreadable),
+      isVideo: true
+    )
+    return [
+      cleaned(
+        SamplePhoto.tagged,
+        number: 1,
+        in: store
+      ),
+      video,
+    ]
+  }
+
   /// The video sample, saved as a file and
-  /// opened (and on `videoCopy`, copied),
-  /// as the session would show it.
+  /// opened.
+  private static var sampleVideo: Result<
+    Inspection, Problem
+  >? {
+    let url = FileManager.default
+      .temporaryDirectory
+      .appending(path: videoName)
+    try? Data(SamplePhoto.taggedVideo)
+      .write(to: url)
+    let source = try? FileBytes(url)
+    return source.map {
+      Opening.video($0, at: url)
+    }
+  }
+
+  /// The video sample opened (and on
+  /// `videoCopy`, copied), as the session
+  /// would show it.
   @MainActor
   private func video(
     store: any CopyStore
   ) -> Stage {
-    let url = FileManager.default
-      .temporaryDirectory
-      .appending(path: Self.videoName)
-    try? Data(SamplePhoto.taggedVideo)
-      .write(to: url)
-    let source = try? FileBytes(url)
-    let checked = source.map {
-      Opening.video($0, at: url)
-    }
+    let checked = Self.sampleVideo
     let stage = checked.map {
       Session.opened(
         video: $0, name: Self.videoName

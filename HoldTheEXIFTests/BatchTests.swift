@@ -71,6 +71,41 @@ final class BatchTests: XCTestCase {
     )
   }
 
+  /// A video picked in Files with a photo
+  /// is cleaned with it, named by number;
+  /// the file kept to read it is deleted.
+  func testCleansAVideoWithAPhoto()
+    async throws {
+    let session = session()
+    let urls = [
+      try file(SamplePhoto.tagged, "A.jpg"),
+      try file(
+        SamplePhoto.taggedVideo, "B.mov"
+      ),
+    ]
+    session.receive(.files(urls))
+    await session.working?.value
+    let all = try XCTUnwrap(session.batch)
+    XCTAssertEqual(
+      all.map(\.isVideo), [false, true]
+    )
+    let names = all.compactMap {
+      $0.copy?.url.lastPathComponent
+    }
+    XCTAssertEqual(
+      names, ["Photo 1.jpg", "Video 2.mov"]
+    )
+    XCTAssertEqual(
+      Cleaned.passed(all).count, 2
+    )
+    let kept = try? FileManager.default
+      .contentsOfDirectory(
+        at: Videos.folder,
+        includingPropertiesForKeys: nil
+      )
+    XCTAssertEqual(kept ?? [], [])
+  }
+
   /// Each copy says what was removed.
   func testSumsUpEachCopy() async throws {
     let session = session()
@@ -212,12 +247,14 @@ private struct Given: PhotoSource {
     self.fails = fails
   }
 
-  func photo() throws -> Picked? {
+  func pick() throws -> Pick? {
     if fails {
       throw Problem.livePhoto
     }
     return data.map {
-      Picked(bytes: $0, isLive: false)
+      .photo(
+        Picked(bytes: $0, isLive: false)
+      )
     }
   }
 }
@@ -228,14 +265,14 @@ private struct Hook: PhotoSource {
   var bytes: [UInt8]?
   let action: @Sendable () async -> Void
 
-  func photo() async throws -> Picked? {
+  func pick() async throws -> Pick? {
     await action()
     guard let bytes else {
       throw Problem.damaged
     }
-    return Picked(
+    return .photo(Picked(
       bytes: bytes, isLive: false
-    )
+    ))
   }
 }
 

@@ -48,21 +48,13 @@ enum Pick {
   case video(URL)
 }
 
-/// Something that gives a photo, such as
-/// an item picked in Photos (none: it has
-/// no photo). It throws a `Problem` to say
-/// why it couldn't give one.
+/// Something that gives a photo or a
+/// video, such as an item picked in Photos
+/// (none: it has neither). It throws a
+/// `Problem` to say why it couldn't give
+/// one.
 protocol PhotoSource: Sendable {
-  func photo() async throws -> Picked?
-  /// A photo, or a video from a source
-  /// that can give one.
   func pick() async throws -> Pick?
-}
-
-extension PhotoSource {
-  func pick() async throws -> Pick? {
-    try await photo().map(Pick.photo)
-  }
 }
 
 /// An item picked in Photos: its types,
@@ -83,7 +75,7 @@ extension MediaItem {
   /// Whether it's a video: a movie, not an
   /// image (a Live Photo is both, and opens
   /// as its still).
-  private var isVideo: Bool {
+  var isVideo: Bool {
     let types = supportedContentTypes
     let movie = types.contains {
       $0.conforms(to: .movie)
@@ -97,12 +89,9 @@ extension MediaItem {
   /// The photo as Photos supplies it (the
   /// picker asks for the current encoding,
   /// so it isn't converted); a Live
-  /// Photo's still alone. A video is
-  /// refused: it's opened on its own.
+  /// Photo's still alone. For an image:
+  /// `pick` opens a video as one.
   func photo() async throws -> Picked? {
-    guard !isVideo else {
-      throw Problem.unsupported(.video)
-    }
     let types = supportedContentTypes
     return try await loadTransferable(
       type: Data.self
@@ -140,16 +129,14 @@ struct PickedMovie: Transferable {
   }
 }
 
-/// A file picked in Files, one of several.
+/// A file picked in Files, one of several:
+/// a photo, or a video kept in the app's
+/// folder.
 struct PickedFile: PhotoSource {
   let url: URL
 
-  func photo() async throws -> Picked? {
-    let bytes = try await Session.read(url)
-      .get()
-    return Picked(
-      bytes: bytes, isLive: false
-    )
+  func pick() async throws -> Pick? {
+    try await Session.fetch(url).get()
   }
 }
 
@@ -187,14 +174,15 @@ extension Session {
     return Videos.kept(url).map(Pick.video)
   }
 
-  /// The file at `url` (picked in Files),
-  /// if it's small enough to open. Runs
-  /// away from the main actor.
-  @concurrent
-  nonisolated static func read(
+  /// Whether the file at `url` is named
+  /// as a video (MOV or MP4).
+  nonisolated static func isVideo(
     _ url: URL
-  ) async -> Result<[UInt8], Problem> {
-    readNow(url)
+  ) -> Bool {
+    let type = UTType(
+      filenameExtension: url.pathExtension
+    )
+    return type?.conforms(to: .movie) == true
   }
 
   /// The file at `url`, if it's small

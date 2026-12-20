@@ -71,8 +71,8 @@ struct ScreenHost: View {
     switch session.stage {
     case .start:
       StartView(session: session)
-    case .opening:
-      OpeningView()
+    case .opening(let video):
+      OpeningView(video: video)
     case .photo(let photo):
       PhotoView(
         photo: photo,

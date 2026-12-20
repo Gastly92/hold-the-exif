@@ -47,6 +47,9 @@ final class PickingTests: XCTestCase {
     )
     let url = try file(SamplePhoto.plain)
     session.receive(.files([url]))
+    XCTAssertTrue(
+      session.isOpening(video: false)
+    )
     await session.working?.value
     let photo = try XCTUnwrap(session.photo)
     XCTAssertEqual(photo.name, "Trip.jpg")
@@ -60,7 +63,7 @@ final class PickingTests: XCTestCase {
     )
   }
 
-  func testRefusesHugeFiles() async throws {
+  func testRefusesHugeFiles() throws {
     let url = try file([])
     let handle = try FileHandle(
       forWritingTo: url
@@ -69,12 +72,12 @@ final class PickingTests: XCTestCase {
       atOffset: UInt64(Opening.limit + 1)
     )
     try handle.close()
-    let read = await Session.read(url)
+    let read = Session.readNow(url)
     XCTAssertEqual(read, .failure(.tooLarge))
   }
 
   func testSaysWhenAFileCantBeRead()
-    async throws {
+    throws {
     let url = try file([1, 2, 3])
     try FileManager.default.setAttributes(
       [.posixPermissions: 0],
@@ -82,7 +85,7 @@ final class PickingTests: XCTestCase {
         percentEncoded: false
       )
     )
-    let read = await Session.read(url)
+    let read = Session.readNow(url)
     XCTAssertEqual(
       read, .failure(.unreadable)
     )
@@ -269,9 +272,9 @@ private struct Source: PhotoSource {
   let data: [UInt8]?
   var live = false
 
-  func photo() -> Picked? {
+  func pick() -> Pick? {
     data.map {
-      Picked(bytes: $0, isLive: live)
+      .photo(Picked(bytes: $0, isLive: live))
     }
   }
 }

@@ -71,7 +71,11 @@ actor Exporter {
     if case let .video(file, url) =
       photo.source {
       return video(
-        photo, file: file, at: url, in: store
+        photo,
+        file: file,
+        at: url,
+        in: store,
+        number: number
       )
     }
     let bytes = Cleaner.bytes(of: photo)
@@ -99,20 +103,22 @@ actor Exporter {
   }
 
   /// A clean copy of the video `photo`
-  /// (read as `file`, saved at `url`):
-  /// copied whole, changed in place
-  /// (`VideoCleaner`), read back and
-  /// compared with `photo`.
+  /// (read as `file`, saved at `url`, as
+  /// a batch's `number`): copied whole,
+  /// changed in place (`VideoCleaner`),
+  /// read back and compared with `photo`.
   nonisolated private static func video(
     _ photo: Inspection,
     file: VideoFile,
     at url: URL,
-    in store: any CopyStore
+    in store: any CopyStore,
+    number: Int?
   ) -> Result<Copy, Problem> {
-    let name = file.isQuickTime
-      ? "Video.mov" : "Video.mp4"
     let saved = try? store.copy(
-      url, named: name
+      url,
+      named: Exports.videoName(
+        file, number: number
+      )
     )
     let patches = try? VideoCleaner
       .patches(file)

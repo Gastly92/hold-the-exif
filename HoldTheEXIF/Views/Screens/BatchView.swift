@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Several photos cleaned, each copy
-/// checked on its own: only those that
+/// Several photos or videos cleaned, each
+/// copy checked on its own: only those that
 /// passed are offered to share.
 struct BatchView: View {
   let results: [Cleaned]
@@ -27,7 +27,7 @@ struct BatchView: View {
       if !passed.isEmpty {
         share
       }
-      Section("Photos") {
+      Section(heading) {
         ForEach(results, id: \.number) {
           row($0)
         }
@@ -37,6 +37,13 @@ struct BatchView: View {
     .toolbar {
       StartOverButton(session: session)
     }
+  }
+
+  /// What the list holds.
+  private var heading: LocalizedStringKey {
+    results.contains(where: \.isVideo)
+      ? "Photos and Videos"
+      : "Photos"
   }
 
   @ViewBuilder
@@ -53,9 +60,9 @@ struct BatchView: View {
     } else {
       Label(
         """
-        Some photos have no copy that \
-        passed the check, so only the \
-        others are offered.
+        Some have no copy that passed \
+        the check, so only the others are \
+        offered.
         """,
         systemImage: ProblemView.icon
       )
@@ -73,12 +80,12 @@ struct BatchView: View {
       }
     } footer: {
       Text("""
-        Saved as Photo 1, Photo 2 and so \
-        on, without the photos' file \
-        names. Each check covers the data \
-        in the file, not what's visible \
-        in the picture. Your originals \
-        stay as they were.
+        Each is saved by its number, such \
+        as Photo 1 or Video 2, without its \
+        file name. Each check covers the \
+        data in the file, not what's \
+        visible in the picture. Your \
+        originals stay as they were.
         """)
     }
   }
@@ -94,7 +101,7 @@ struct BatchView: View {
         destination: CopyView(
           copy: copy,
           live: one.isLive,
-          video: false,
+          video: one.isVideo,
           session: session
         )
       ) {

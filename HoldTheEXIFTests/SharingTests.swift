@@ -215,17 +215,23 @@ final class SharingTests: XCTestCase {
   }
 
   /// A photo and a separate video aren't a
-  /// Live Photo: neither is opened.
-  func testRefusesAPhotoAndAVideo()
+  /// Live Photo: both are cleaned.
+  func testCleansAPhotoAndAVideo()
     async throws {
     let still = try file(SamplePhoto.plain)
-    let movie = try file([0, 0, 0, 8])
+    let movie = try file(
+      SamplePhoto.taggedVideo
+    )
     let session = await open([
       give(still, as: .jpeg),
       give(movie, as: .quickTimeMovie),
     ])
+    let all = try XCTUnwrap(session.batch)
     XCTAssertEqual(
-      session.problem, .withVideo
+      all.map(\.isVideo), [false, true]
+    )
+    XCTAssertEqual(
+      Cleaned.passed(all).count, 2
     )
   }
 

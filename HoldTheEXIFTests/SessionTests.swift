@@ -254,6 +254,14 @@ extension Session {
     return photo
   }
 
+  /// Whether a video (or a photo) is
+  /// opening.
+  func isOpening(video: Bool) -> Bool {
+    guard case .opening(let shown) = stage
+    else { return false }
+    return shown == video
+  }
+
   /// The photos cleaned together, if any.
   var batch: [Cleaned]? {
     guard case .batch(let all) = stage

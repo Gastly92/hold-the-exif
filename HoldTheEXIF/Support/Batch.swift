@@ -1,13 +1,15 @@
 import Foundation
 
-/// One of several photos, cleaned: its
-/// copy, or why there's none.
+/// One of several photos or videos,
+/// cleaned: its copy, or why there's none.
 struct Cleaned {
   /// Its place among the photos, from 1.
   let number: Int
-  let outcome: Result<Copy, Problem>
+  var outcome: Result<Copy, Problem>
   /// Whether it's a Live Photo's still.
   var isLive = false
+  /// Whether it's a video.
+  var isVideo = false
 
   /// Its copy, if one was made.
   var copy: Copy? {
@@ -54,8 +56,9 @@ struct Cleaned {
 }
 
 extension Session {
-  /// Cleans each photo `sources` give, one
-  /// at a time, then shows them all.
+  /// Cleans each photo or video `sources`
+  /// give, one at a time, then shows them
+  /// all.
   func clean(
     _ sources: [some PhotoSource]
   ) {
@@ -72,18 +75,14 @@ extension Session {
   }
 
   /// What another app shares: one photo
-  /// opens as usual, several are cleaned
-  /// together.
+  /// or video opens as usual, several are
+  /// cleaned together.
   func open(_ shared: SharedPhoto) {
-    switch shared.photos {
-    case .failure(let problem):
-      refuse(problem)
-    case .success(let photos):
-      if photos.count > 1 {
-        clean(photos)
-      } else {
-        choose(shared)
-      }
+    let each = shared.photos
+    if each.count > 1 {
+      clean(each)
+    } else {
+      choose(shared, video: shared.isVideo)
     }
   }
 
@@ -124,9 +123,9 @@ extension Session {
     mine == request && !Task.isCancelled
   }
 
-  /// The photo `source` gives, checked and
-  /// copied as number `number`; nil if
-  /// newer work came.
+  /// The photo or video `source` gives,
+  /// checked and copied as number
+  /// `number`; nil if newer work came.
   private func cleaned(
     _ source: some PhotoSource,
     number: Int,
@@ -135,43 +134,51 @@ extension Session {
     let loaded = await picked(
       from: source, request: mine
     )
+    let checked: Result<Inspection, Problem>
+    var one = Cleaned(
+      number: number,
+      outcome: .failure(.unreadable)
+    )
     switch loaded {
     case nil:
       return nil
     case .failure(let problem):
-      return Cleaned(
-        number: number,
-        outcome: .failure(problem)
+      checked = .failure(problem)
+    case .success(.photo(let photo)):
+      one.isLive = photo.isLive
+      let bytes = photo.bytes
+      checked = await Self.check(bytes)
+        .map(\.inspection)
+    case .success(.video(let url)):
+      one.isVideo = true
+      checked = await Self.inspect(
+        video: url
       )
-    case .success(let photo):
-      let made = await copy(
-        photo.bytes,
-        number: number,
-        request: mine
-      )
-      return made.map {
-        Cleaned(
-          number: number,
-          outcome: $0,
-          isLive: photo.isLive
-        )
-      }
     }
+    let made = await copy(
+      checked, number: number, request: mine
+    )
+    guard let made else {
+      return nil
+    }
+    one.outcome = made
+    return one
   }
 
-  /// The photo `source` gives, or why not;
-  /// nil if newer work came while it
-  /// loaded, so it's never inspected.
-  func picked(
+  /// What `source` gives, or why not; nil
+  /// if newer work came while it loaded,
+  /// so it's never inspected.
+  private func picked(
     from source: some PhotoSource,
     request mine: Int
-  ) async -> Result<Picked, Problem>? {
-    let loaded: Result<Picked, Problem>
+  ) async -> Result<Pick, Problem>? {
+    let loaded: Result<Pick, Problem>
     do {
-      guard let photo =
-        try await source.photo()
-      else { throw Problem.unreadable }
-      loaded = .success(photo)
+      let pick = try await source.pick()
+      guard let pick else {
+        throw Problem.unreadable
+      }
+      loaded = .success(pick)
     } catch {
       let problem = error as? Problem
       loaded = .failure(
@@ -181,17 +188,18 @@ extension Session {
     return current(mine) ? loaded : nil
   }
 
-  /// `bytes` checked and copied as number
-  /// `number`; nil if newer work came.
+  /// What `checked` found, copied as
+  /// number `number`; nil if newer work
+  /// came.
   private func copy(
-    _ bytes: [UInt8],
+    _ checked: Result<Inspection, Problem>,
     number: Int,
     request mine: Int
   ) async -> Result<Copy, Problem>? {
-    switch await Self.check(bytes) {
+    switch checked {
     case .success(let found):
       return await exporter.copy(
-        of: found.inspection,
+        of: found,
         generation: mine,
         number: number
       )
