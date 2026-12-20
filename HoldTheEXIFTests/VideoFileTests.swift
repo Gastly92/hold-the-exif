@@ -157,7 +157,7 @@ final class VideoFileTests: XCTestCase {
   func testRefusesEndlessBoxes() {
     let free = Array(
       repeating: BoxWriter.box("free", []),
-      count: 100_000
+      count: 100_001
     ).flatMap(\.self)
     let top = SamplePhoto.plainVideo + free
     let inside = Maker.file(
