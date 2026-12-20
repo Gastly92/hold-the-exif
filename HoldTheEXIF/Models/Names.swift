@@ -179,6 +179,12 @@ extension Role {
       String(localized: "Picture")
     case .thumbnail:
       String(localized: "Thumbnail")
+    case .media:
+      String(localized: "Video and sound")
+    case .timed:
+      String(localized: "Timed metadata")
+    case .structure:
+      String(localized: "File structure")
     }
   }
 }

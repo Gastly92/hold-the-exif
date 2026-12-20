@@ -65,18 +65,43 @@ struct SharedPhoto: PhotoSource {
     return named || paired
   }
 
+  /// The video shared, if it was shared
+  /// on its own (not a Live Photo's
+  /// motion).
+  private var movie: NSItemProvider? {
+    guard images.isEmpty, media.count == 1,
+      !isLivePhoto
+    else { return nil }
+    return media.first { $0.gives(.movie) }
+  }
+
   /// Each photo shared, apart, to clean
-  /// several; refused if a video comes with
-  /// them (one item holding a picture and
-  /// a movie is a Live Photo, not a video).
+  /// several, or a video on its own;
+  /// refused if a video comes with others
+  /// (one item holding a picture and a
+  /// movie is a Live Photo, not a video).
   var photos: Result<[Self], Problem> {
     let found = images
-    guard media.count == found.count else {
-      return .failure(.withVideo)
+    guard media.count == found.count
+      || movie != nil
+    else { return .failure(.withVideo) }
+    guard !found.isEmpty else {
+      return .success([self])
     }
     return .success(found.map {
       Self(providers: [$0])
     })
+  }
+
+  /// The photo, or the video shared on its
+  /// own, kept in the app's folder.
+  func pick() async throws -> Pick? {
+    guard let movie else {
+      return try await photo()
+        .map(Pick.photo)
+    }
+    let kept = await Self.keep(movie)
+    return .video(try kept.get())
   }
 
   /// The photo in its item's best type (a
@@ -103,6 +128,29 @@ struct SharedPhoto: PhotoSource {
       bytes: try read.get(),
       isLive: isLivePhoto
     )
+  }
+
+  /// The video `provider` gives, kept in
+  /// the app's folder before the provider
+  /// deletes its file.
+  private static func keep(
+    _ provider: NSItemProvider
+  ) async -> Result<URL, Problem> {
+    await withCheckedContinuation { done in
+      _ = provider.loadFileRepresentation(
+        for: .movie,
+        openInPlace: false
+      ) { url, _, _ in
+        let kept = url.flatMap {
+          try? Videos.keep($0)
+        }
+        done.resume(
+          returning: kept.map {
+            .success($0)
+          } ?? .failure(.unreadable)
+        )
+      }
+    }
   }
 
   /// The file `provider` gives as `type`,

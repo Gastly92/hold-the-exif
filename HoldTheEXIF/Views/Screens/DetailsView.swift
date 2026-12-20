@@ -35,9 +35,12 @@ struct DetailsView: View {
           segment(parts[$0])
         }
       } header: {
-        if photo.inspection.kind == .heic {
+        switch photo.inspection.kind {
+        case .heic:
           Text("Items")
-        } else {
+        case .video:
+          Text("Boxes")
+        default:
           Text("Segments")
         }
       }

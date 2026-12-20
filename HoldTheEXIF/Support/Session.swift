@@ -3,14 +3,17 @@ import Observation
 import PhotosUI
 import SwiftUI
 
-/// A photo the user picked, as supplied.
+/// A photo or video the user picked, as
+/// supplied.
 struct Photo {
-  let bytes: [UInt8]
+  /// Its size in bytes.
+  let size: Int
   /// Its file name, when picked in Files.
   let name: String?
   let inspection: Inspection
-  /// Its picture, drawn small.
-  let drawing: Drawing
+  /// Its picture, drawn small (none for a
+  /// video, read but never drawn).
+  let drawing: Drawing?
   /// Whether it's a Live Photo's still: a
   /// copy leaves the motion out.
   var isLive = false
@@ -22,8 +25,9 @@ struct Copy {
   let url: URL
   /// How it compares with the photo.
   let report: Report
-  /// Its picture, drawn small.
-  let drawing: Drawing
+  /// Its picture, drawn small (none for a
+  /// video).
+  let drawing: Drawing?
 }
 
 /// Where the app is.
@@ -121,13 +125,23 @@ final class Session {
     request mine: Int
   ) async {
     do {
-      let picked = try await source.photo()
-      await open(
-        picked?.bytes,
-        name: nil,
-        request: mine,
-        live: picked?.isLive == true
-      )
+      switch try await source.pick() {
+      case .video(let url):
+        await openVideo(
+          url, name: nil, request: mine
+        )
+      case .photo(let picked):
+        await open(
+          picked.bytes,
+          name: nil,
+          request: mine,
+          live: picked.isLive
+        )
+      case .none:
+        await open(
+          nil, name: nil, request: mine
+        )
+      }
     } catch {
       let problem = error as? Problem
       show(
@@ -212,11 +226,17 @@ final class Session {
     _ url: URL,
     request mine: Int
   ) async {
-    switch await Self.read(url) {
-    case .success(let bytes):
-      let name = url.lastPathComponent
+    let name = url.lastPathComponent
+    switch await Self.fetch(url) {
+    case .success(.video(let kept)):
+      await openVideo(
+        kept, name: name, request: mine
+      )
+    case .success(.photo(let picked)):
       await open(
-        bytes, name: name, request: mine
+        picked.bytes,
+        name: name,
+        request: mine
       )
     case .failure(let problem):
       show(.problem(problem), request: mine)
@@ -256,7 +276,7 @@ final class Session {
     switch checked {
     case .success(let checked):
       .photo(Photo(
-        bytes: bytes,
+        size: bytes.count,
         name: name,
         inspection: checked.inspection,
         drawing: checked.drawing,
@@ -319,6 +339,7 @@ final class Session {
     // running (`choose`).
     photoItems = []
     stage = .start
+    Videos.clear()
     let mine = request
     clearing = Task {
       await exporter.clear(generation: mine)

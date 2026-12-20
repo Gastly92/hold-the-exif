@@ -9,6 +9,12 @@ protocol CopyStore: Sendable {
     _ bytes: [UInt8],
     number: Int?
   ) throws -> URL
+  /// Saves a copy of the file at `url`,
+  /// named `name`, and says where.
+  func copy(
+    _ url: URL,
+    named name: String
+  ) throws -> URL
   /// Deletes every copy saved.
   func clear()
 }
@@ -48,6 +54,31 @@ struct Exports: CopyStore {
     _ bytes: [UInt8],
     number: Int?
   ) throws -> URL {
+    let file = try place(
+      Self.fileName(bytes, number: number)
+    )
+    try Data(bytes).write(
+      to: file, options: .atomic
+    )
+    return file
+  }
+
+  func copy(
+    _ url: URL,
+    named name: String
+  ) throws -> URL {
+    let file = try place(name)
+    try FileManager.default.copyItem(
+      at: url, to: file
+    )
+    return file
+  }
+
+  /// Where a copy named `name` goes: in a
+  /// new folder of its own.
+  private func place(
+    _ name: String
+  ) throws -> URL {
     let place = folder.appending(
       path: UUID().uuidString
     )
@@ -55,15 +86,7 @@ struct Exports: CopyStore {
       at: place,
       withIntermediateDirectories: true
     )
-    let file = place.appending(
-      path: Self.fileName(
-        bytes, number: number
-      )
-    )
-    try Data(bytes).write(
-      to: file, options: .atomic
-    )
-    return file
+    return place.appending(path: name)
   }
 
   func clear() {

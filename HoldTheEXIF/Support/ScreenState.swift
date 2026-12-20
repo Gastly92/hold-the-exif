@@ -9,6 +9,8 @@ extension ScreenID {
   static let sampleName = "IMG_0042.jpg"
   /// The HEIC sample's file name.
   static let heicName = "IMG_0043.heic"
+  /// The video sample's file name.
+  static let videoName = "IMG_0044.MOV"
 
   /// Screens showing a Live Photo's still.
   private static let live: Set<Self> = [
@@ -18,27 +20,19 @@ extension ScreenID {
   private static let heic = live.union([
     .heicPhoto, .heicCopy, .heicDetails,
   ])
+  /// Screens showing the video sample.
+  private static let videos: Set<Self> = [
+    .video, .videoCopy, .videoDetails,
+  ]
   /// Screens showing a clean copy.
   private static let copies: Set<Self> = [
     .copy, .heicCopy, .liveCopy,
   ]
 
-  /// A session at this screen's state.
-  @MainActor
-  func session(
-    store: any CopyStore = Exports()
-  ) -> Session {
-    if let fixed {
-      return Session(
-        stage: fixed, store: store
-      )
-    }
-    if let batch = batch(store: store) {
-      return Session(
-        stage: .batch(batch), store: store
-      )
-    }
-    let bytes: [UInt8]? = switch self {
+  /// The sample photo this screen opens,
+  /// if any.
+  private var sample: [UInt8]? {
+    switch self {
     case .photo, .copy, .shared:
       SamplePhoto.tagged
     case .turned, .details:
@@ -57,6 +51,30 @@ extension ScreenID {
     default:
       nil
     }
+  }
+
+  /// A session at this screen's state.
+  @MainActor
+  func session(
+    store: any CopyStore = Exports()
+  ) -> Session {
+    if let fixed {
+      return Session(
+        stage: fixed, store: store
+      )
+    }
+    if let batch = batch(store: store) {
+      return Session(
+        stage: .batch(batch), store: store
+      )
+    }
+    if Self.videos.contains(self) {
+      return Session(
+        stage: video(store: store),
+        store: store
+      )
+    }
+    let bytes = sample
     // As the session would show them, made
     // here and now (the samples are small).
     let name = Self.heic.contains(self)
@@ -174,6 +192,36 @@ extension ScreenID {
     )
   }
 
+  /// The video sample, saved as a file and
+  /// opened (and on `videoCopy`, copied),
+  /// as the session would show it.
+  @MainActor
+  private func video(
+    store: any CopyStore
+  ) -> Stage {
+    let url = FileManager.default
+      .temporaryDirectory
+      .appending(path: Self.videoName)
+    try? Data(SamplePhoto.taggedVideo)
+      .write(to: url)
+    let source = try? FileBytes(url)
+    let checked = source.map {
+      Opening.video($0, at: url)
+    }
+    let stage = checked.map {
+      Session.opened(
+        video: $0, name: Self.videoName
+      )
+    } ?? .start
+    guard self == .videoCopy,
+      case .photo(let photo) = stage
+    else { return stage }
+    let made = Exporter.copy(
+      of: photo.inspection, in: store
+    )
+    return Session.copied(photo, made)
+  }
+
   /// A copy that failed its check: data
   /// left in, the orientation lost and the
   /// picture changed, as a bad export would.
@@ -201,7 +249,7 @@ extension ScreenID {
         drawing: found.drawing
       )
       let shown = Photo(
-        bytes: bytes,
+        size: bytes.count,
         name: sampleName,
         inspection: photo,
         drawing: found.drawing

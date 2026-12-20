@@ -58,7 +58,8 @@ struct ScreenHost: View {
   private var page: some View {
     switch (screen, session.stage) {
     case (.details, .photo(let photo)),
-      (.heicDetails, .photo(let photo)):
+      (.heicDetails, .photo(let photo)),
+      (.videoDetails, .photo(let photo)):
       DetailsView(photo: photo)
     default:
       stage
@@ -81,6 +82,7 @@ struct ScreenHost: View {
       CopyView(
         copy: copy,
         live: photo.isLive,
+        video: photo.inspection.video != nil,
         session: session
       )
     case let .cleaning(done, count):

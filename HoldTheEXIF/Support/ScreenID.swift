@@ -23,6 +23,8 @@ enum ScreenID: String, CaseIterable {
   /// Several photos: being cleaned, all
   /// passed, and some failed.
   case cleaning, batch, batchMixed
+  /// A video, its copy and its boxes.
+  case video, videoCopy, videoDetails
   /// The Share extension: a shared photo,
   /// with Done to close the sheet.
   case shared

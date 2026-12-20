@@ -103,6 +103,12 @@ enum Problem: Error, Equatable {
   /// More than `Opening.batchLimit` photos
   /// at once.
   case tooMany
+  /// A video whose structure couldn't be
+  /// read, or that's split in fragments.
+  case damagedVideo
+  /// A video bigger than
+  /// `Opening.videoLimit`.
+  case videoTooLarge
   /// The file couldn't be read.
   case unreadable
   /// The copy couldn't be saved.
@@ -135,8 +141,16 @@ enum Problem: Error, Equatable {
         """)
     case .withVideo:
       String(localized: """
-        Videos aren't supported yet
+        Share a video on its own
         """)
+    case .damagedVideo:
+      String(
+        localized: "Can't read this video"
+      )
+    case .videoTooLarge:
+      String(
+        localized: "This video is too big"
+      )
     case .tooMany:
       String(
         localized: "Too many photos"
@@ -185,10 +199,25 @@ enum Problem: Error, Equatable {
         """)
     case .withVideo:
       String(localized: """
-        A video was shared with the photos, \
-        so nothing was opened. Share the \
-        photos without it. Nothing was \
-        changed.
+        A video was shared with other \
+        photos or videos, so nothing was \
+        opened. Share a video on its own, \
+        or the photos without it. Nothing \
+        was changed.
+        """)
+    case .damagedVideo:
+      String(localized: """
+        Its structure couldn't be read, so \
+        it can't be checked. Hold the EXIF \
+        works with MOV and MP4 videos as \
+        cameras and phones save them. \
+        Nothing was changed.
+        """)
+    case .videoTooLarge:
+      String(localized: """
+        Hold the EXIF opens videos up to \
+        \(Opening.videoLimitText). Nothing \
+        was changed.
         """)
     case .tooMany:
       String(localized: """
@@ -224,8 +253,8 @@ enum Problem: Error, Equatable {
     if kind == .video {
       return String(localized: """
         This is a video. Hold the EXIF \
-        works with JPEG and HEIC photos for \
-        now.
+        cleans videos one at a time: choose \
+        it on its own.
         """)
     }
     guard let name = kind.name else {
@@ -250,6 +279,15 @@ enum Opening {
   static let limit = 50_000_000
   /// The most photos cleaned at once.
   static let batchLimit = 20
+  /// The biggest video opened: 4 GB.
+  static let videoLimit = 4_000_000_000
+  /// `videoLimit` for people, e.g. "4 GB".
+  static var videoLimitText: String {
+    ByteCountFormatter.string(
+      fromByteCount: Int64(videoLimit),
+      countStyle: .file
+    )
+  }
   /// The most pixels opened: 100 million,
   /// twice what an iPhone camera takes, so
   /// checking a picture stays quick.
@@ -326,5 +364,31 @@ enum Opening {
     return .success(
       (Inspection(heif: file), pixels)
     )
+  }
+}
+
+extension Opening {
+  /// The video `source` reads, saved at
+  /// `url`, inspected, or why not.
+  static func video(
+    _ source: some ByteSource,
+    at url: URL
+  ) -> Result<Inspection, Problem> {
+    guard source.size <= videoLimit else {
+      return .failure(.videoTooLarge)
+    }
+    do {
+      let file = try VideoFile(source)
+      let mark = try file.fingerprint(
+        source
+      )
+      return .success(Inspection(
+        video: file,
+        at: url,
+        fingerprint: mark
+      ))
+    } catch {
+      return .failure(.damagedVideo)
+    }
   }
 }

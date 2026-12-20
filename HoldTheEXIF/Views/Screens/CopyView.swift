@@ -8,15 +8,19 @@ struct CopyView: View {
   let copy: Copy
   /// Whether it's a Live Photo's still.
   let live: Bool
+  /// Whether it's a video's copy.
+  let video: Bool
   let session: Session
 
   init(
     copy: Copy,
     live: Bool,
+    video: Bool,
     session: Session
   ) {
     self.copy = copy
     self.live = live
+    self.video = video
     self.session = session
   }
 
@@ -32,7 +36,9 @@ struct CopyView: View {
         if live {
           still
         }
-        Preview(copy.drawing)
+        if let drawing = copy.drawing {
+          Preview(drawing)
+        }
       }
       if report.isClean {
         share
@@ -43,15 +49,7 @@ struct CopyView: View {
         kinds: report.kinds(.removed)
       )
       wrong
-      Section {
-        LabeledContent("Picture") { picture }
-      } footer: {
-        Text("""
-          The picture's compressed data is \
-          compared byte for byte with the \
-          photo's.
-          """)
-      }
+      media
       absent
     }
     .navigationTitle("Clean Copy")
@@ -99,13 +97,52 @@ struct CopyView: View {
         )
       }
     } footer: {
-      Text("""
-        Saved as \(name), without the \
-        photo's file name. The check \
-        covers the data listed here, not \
-        what's visible in the picture. \
-        Your original stays as it was.
-        """)
+      if video {
+        Text("""
+          Saved as \(name), without the \
+          video's file name. The check \
+          covers the data listed here, not \
+          what can be seen or heard in it. \
+          Your original stays as it was.
+          """)
+      } else {
+        Text("""
+          Saved as \(name), without the \
+          photo's file name. The check \
+          covers the data listed here, not \
+          what's visible in the picture. \
+          Your original stays as it was.
+          """)
+      }
+    }
+  }
+
+  /// Whether the picture (and a video's
+  /// sound) is unchanged.
+  @ViewBuilder
+  private var media: some View {
+    if video {
+      Section {
+        LabeledContent("Video and sound") {
+          picture
+        }
+      } footer: {
+        Text("""
+          The video's picture and sound \
+          data are compared byte for byte \
+          with the original's.
+          """)
+      }
+    } else {
+      Section {
+        LabeledContent("Picture") { picture }
+      } footer: {
+        Text("""
+          The picture's compressed data is \
+          compared byte for byte with the \
+          photo's.
+          """)
+      }
     }
   }
 

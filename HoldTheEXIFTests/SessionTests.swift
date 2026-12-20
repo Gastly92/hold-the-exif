@@ -277,6 +277,12 @@ private struct FailingStore: CopyStore {
     throw CocoaError(.fileWriteOutOfSpace)
   }
 
+  func copy(
+    _: URL, named _: String
+  ) throws -> URL {
+    throw CocoaError(.fileWriteOutOfSpace)
+  }
+
   func clear() {
     // Nothing saved.
   }
@@ -288,6 +294,12 @@ private struct LosingStore: CopyStore {
     _: [UInt8], number _: Int?
   ) -> URL {
     URL(filePath: "/nonexistent/copy.jpg")
+  }
+
+  func copy(
+    _: URL, named _: String
+  ) -> URL {
+    URL(filePath: "/nonexistent/copy.mov")
   }
 
   func clear() {

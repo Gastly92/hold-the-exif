@@ -12,6 +12,7 @@ struct HoldTheEXIFApp: App {
     )
     // Copies left from the last run.
     Exports().clear()
+    Videos.clear()
     if launch.isUITesting {
       // No UIKit animations (screen pushes,
       // sheets): a tap that lands while a

@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// A picked photo: what it is, and each
-/// kind of data it carries.
+/// A picked photo or video: what it is,
+/// and each kind of data it carries.
 struct PhotoView: View {
   let photo: Photo
   let session: Session
@@ -20,10 +20,26 @@ struct PhotoView: View {
     photo.inspection.findings
   }
 
+  /// The video, if it's one.
+  private var video: VideoFile? {
+    photo.inspection.video
+  }
+
+  /// The list's heading, as a key: a
+  /// plain string wouldn't be translated.
+  private var heading: LocalizedStringKey {
+    video == nil
+      ? "In this photo" : "In this video"
+  }
+
+  private var title: LocalizedStringKey {
+    video == nil ? "Photo" : "Video"
+  }
+
   var body: some View {
     List {
       about
-      Section("In this photo") {
+      Section(heading) {
         if found.isEmpty {
           Text("""
             Nothing found: no location, \
@@ -41,7 +57,7 @@ struct PhotoView: View {
       details
       clean
     }
-    .navigationTitle("Photo")
+    .navigationTitle(title)
     .toolbar {
       StartOverButton(session: session)
     }
@@ -49,7 +65,7 @@ struct PhotoView: View {
 
   private var about: some View {
     Section {
-      Preview(photo.drawing)
+      picture
       LabeledContent("Type") {
         Text(verbatim: type)
           .testID("value.type")
@@ -79,6 +95,38 @@ struct PhotoView: View {
     }
   }
 
+  /// The photo's picture, or how long and
+  /// big the video is.
+  @ViewBuilder
+  private var picture: some View {
+    if let drawing = photo.drawing {
+      Preview(drawing)
+    } else if let video {
+      LabeledContent("Length") {
+        Text(verbatim: Self.length(video))
+          .testID("value.length")
+      }
+      if let size = video.dimensions {
+        LabeledContent("Dimensions") {
+          Text(verbatim: """
+            \(size.width) × \(size.height)
+            """)
+          .testID("value.dimensions")
+        }
+      }
+    }
+  }
+
+  /// How long `video` plays, e.g. "0:05".
+  private static func length(
+    _ video: VideoFile
+  ) -> String {
+    Duration.seconds(video.duration)
+      .formatted(
+        .time(pattern: .minuteSecond)
+      )
+  }
+
   private var details: some View {
     Section {
       NavigationLink {
@@ -102,12 +150,23 @@ struct PhotoView: View {
       }
       .disabled(session.isCopying)
     } footer: {
-      Text("""
-        The copy keeps the picture exactly \
-        as it is: nothing is re-encoded or \
-        resized. Your original isn't \
-        changed.
-        """)
+      if video == nil {
+        Text("""
+          The copy keeps the picture \
+          exactly as it is: nothing is \
+          re-encoded or resized. Your \
+          original isn't \
+          changed.
+          """)
+      } else {
+        Text("""
+          The copy keeps the picture and \
+          sound exactly as they are: \
+          nothing is re-encoded. Your \
+          original isn't \
+          changed.
+          """)
+      }
     }
   }
 }
