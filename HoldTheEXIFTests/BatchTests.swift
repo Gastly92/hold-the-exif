@@ -1,5 +1,6 @@
 @testable import HoldTheEXIF
 import PhotosUI
+import SwiftUI
 import XCTest
 
 /// Cleaning several photos at once: each
