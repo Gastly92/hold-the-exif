@@ -1,17 +1,24 @@
 import SwiftUI
 
 /// Several photos being cleaned, one at a
-/// time: how many are done. A still
+/// time: how many are done, and Cancel to
+/// stop and go back to the start. A still
 /// image, not a spinner, so its snapshot
 /// is the same every run.
 struct CleaningView: View {
   let done: Int
   let count: Int
+  let session: Session
   @ScaledMetric private var iconSize: CGFloat
 
-  init(done: Int, of count: Int) {
+  init(
+    done: Int,
+    of count: Int,
+    session: Session
+  ) {
     self.done = done
     self.count = count
+    self.session = session
     _iconSize = ScaledMetric(
       wrappedValue: 48,
       relativeTo: .largeTitle
@@ -34,6 +41,10 @@ struct CleaningView: View {
           value: Double(done),
           total: Double(count)
         )
+        Button("Cancel", role: .cancel) {
+          session.startOver()
+        }
+        .buttonStyle(.bordered)
       }
       .multilineTextAlignment(.center)
       .wrapsText()

@@ -35,6 +35,17 @@ final class FlowTests: XCTestCase {
     )
   }
 
+  /// Cancel stops a batch and goes back to
+  /// the start.
+  @MainActor
+  func testCancelsABatch() {
+    let app = App.start(screen: .cleaning)
+    app.button("Cancel").tap()
+    XCTAssertTrue(
+      app.bar("Hold the EXIF").appears()
+    )
+  }
+
   @MainActor
   func testOpensTechnicalDetails() {
     let app = App.start(screen: .plainPhoto)

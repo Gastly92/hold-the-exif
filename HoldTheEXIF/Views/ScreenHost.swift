@@ -84,7 +84,11 @@ struct ScreenHost: View {
         session: session
       )
     case let .cleaning(done, count):
-      CleaningView(done: done, of: count)
+      CleaningView(
+        done: done,
+        of: count,
+        session: session
+      )
     case .batch(let results):
       BatchView(
         results: results,

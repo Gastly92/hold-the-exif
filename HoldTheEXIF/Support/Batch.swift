@@ -98,6 +98,9 @@ extension Session {
     let count = sources.count
     var done: [Cleaned] = []
     for source in sources {
+      guard current(mine) else {
+        return
+      }
       let next = Stage.cleaning(
         done: done.count, count: count
       )
@@ -107,12 +110,18 @@ extension Session {
         number: done.count + 1,
         request: mine
       )
-      guard let one else {
+      guard let one, current(mine) else {
         return
       }
       done.append(one)
     }
     show(.batch(done), request: mine)
+  }
+
+  /// Whether work numbered `mine` is still
+  /// wanted: not cancelled, nothing newer.
+  private func current(_ mine: Int) -> Bool {
+    mine == request && !Task.isCancelled
   }
 
   /// The photo `source` gives, checked and

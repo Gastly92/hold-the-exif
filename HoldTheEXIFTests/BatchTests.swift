@@ -148,6 +148,23 @@ final class BatchTests: XCTestCase {
     XCTAssertNil(session.working)
   }
 
+  /// Cancelling while a photo loads stops
+  /// the batch: the next photo is never
+  /// read, even though this one failed.
+  func testStopsWhenCancelled() async {
+    let session = session()
+    let loads = Loads()
+    let cancel = Hook {
+      await session.startOver()
+    }
+    let next = Hook { await loads.add() }
+    session.clean([cancel, next])
+    await session.working?.value
+    let count = await loads.count
+    XCTAssertEqual(count, 0)
+    XCTAssertTrue(session.isAtStart)
+  }
+
   /// A batch overtaken by newer work stops
   /// and shows nothing.
   func testIgnoresLateBatches() async {
@@ -186,5 +203,24 @@ private struct Given: PhotoSource {
     return data.map {
       Picked(bytes: $0, isLive: false)
     }
+  }
+}
+
+/// Runs `action` as it loads, then fails.
+private struct Hook: PhotoSource {
+  let action: @Sendable () async -> Void
+
+  func photo() async throws -> Picked? {
+    await action()
+    throw Problem.damaged
+  }
+}
+
+/// Counts the photos loaded.
+private actor Loads {
+  private(set) var count = 0
+
+  func add() {
+    count += 1
   }
 }
