@@ -168,7 +168,7 @@ extension Session {
   /// What `source` gives, or why not; nil
   /// if newer work came while it loaded,
   /// so it's never inspected.
-  private func picked(
+  func picked(
     from source: some PhotoSource,
     request mine: Int
   ) async -> Result<Pick, Problem>? {
