@@ -83,9 +83,10 @@ enum FileKind: Equatable {
 /// Why a photo couldn't be opened or
 /// cleaned, as the app explains it.
 enum Problem: Error, Equatable {
-  /// Not a JPEG or HEIC: another format.
+  /// Not a JPEG, HEIC or PNG: another
+  /// format.
   case unsupported(FileKind)
-  /// Starts like a JPEG or HEIC but is
+  /// Starts like a JPEG, HEIC or PNG but is
   /// damaged.
   case damaged
   /// Bigger than `Opening.limit` or
@@ -246,14 +247,14 @@ enum Problem: Error, Equatable {
     guard let name = kind.name else {
       return String(localized: """
         This file type isn't supported. \
-        Hold the EXIF works with JPEG and \
-        HEIC photos for now.
+        Hold the EXIF works with JPEG, HEIC \
+        and PNG photos for now.
         """)
     }
     return String(localized: """
       This is a \(name) file. Hold the EXIF \
-      works with JPEG and HEIC photos for \
-      now.
+      works with JPEG, HEIC and PNG photos \
+      for now.
       """)
   }
 }
@@ -309,6 +310,8 @@ enum Opening {
       found = jpeg(bytes)
     case .heic:
       found = heif(bytes)
+    case .png:
+      found = png(bytes)
     case let kind:
       return .failure(.unsupported(kind))
     }
@@ -330,6 +333,20 @@ enum Opening {
     }
     return .success(
       (Inspection(file: file), file.pixels)
+    )
+  }
+
+  /// A PNG with a picture the app can
+  /// show, and how many pixels it has.
+  private static func png(
+    _ bytes: [UInt8]
+  ) -> Result<Opened, Problem> {
+    let file = try? PNGFile(bytes: bytes)
+    guard let file, file.hasPicture else {
+      return .failure(.damaged)
+    }
+    return .success(
+      (Inspection(png: file), file.pixels)
     )
   }
 

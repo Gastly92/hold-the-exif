@@ -17,6 +17,7 @@ enum ScreenID: String, CaseIterable {
   case photo, plainPhoto, turned, details
   case copy, unchecked
   case heicPhoto, heicCopy, heicDetails
+  case pngPhoto, pngDetails
   /// A Live Photo's still, and its copy.
   case livePhoto, liveCopy
   case unsupported, damaged

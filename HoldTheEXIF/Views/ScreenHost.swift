@@ -59,6 +59,7 @@ struct ScreenHost: View {
     switch (screen, session.stage) {
     case (.details, .photo(let photo)),
       (.heicDetails, .photo(let photo)),
+      (.pngDetails, .photo(let photo)),
       (.videoDetails, .photo(let photo)):
       DetailsView(photo: photo)
     default:

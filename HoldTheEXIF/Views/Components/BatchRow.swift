@@ -36,7 +36,7 @@ struct BatchRow: View {
 
   /// "Photo 2" or "Video 2".
   private var name: LocalizedStringKey {
-    let number = cleaned.number
+    let number = cleaned.named
     return cleaned.isVideo
       ? "Video \(number)"
       : "Photo \(number)"

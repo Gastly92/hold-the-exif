@@ -17,6 +17,8 @@ enum Cleaner {
       clean(file).bytes
     case .heif(let file):
       clean(file).bytes
+    case .png(let file):
+      clean(file).bytes
     case .video:
       []
     }

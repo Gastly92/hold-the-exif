@@ -44,9 +44,12 @@ struct Exports: CopyStore {
     _ bytes: [UInt8],
     number: Int? = nil
   ) -> String {
+    let types: [FileKind: String] = [
+      .heic: "heic", .png: "png",
+    ]
     let name = number.map { "Photo \($0)" }
-    let type = FileKind(bytes) == .heic
-      ? "heic" : "jpg"
+    let type = types[FileKind(bytes)]
+      ?? "jpg"
     return "\(name ?? "Photo").\(type)"
   }
 

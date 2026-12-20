@@ -51,8 +51,8 @@ final class OpeningTests: XCTestCase {
       return problem
     }
     XCTAssertEqual(
-      problem(SamplePhoto.png),
-      .unsupported(.png)
+      problem(SamplePhoto.gif),
+      .unsupported(.gif)
     )
     XCTAssertEqual(
       problem(media("heic")), .damaged
@@ -136,7 +136,7 @@ final class OpeningTests: XCTestCase {
   /// message, and they differ by cause.
   func testExplainsEveryProblem() {
     let all: [Problem] = [
-      .unsupported(.png),
+      .unsupported(.gif),
       .unsupported(.video),
       .unsupported(.unknown),
       .damaged,
@@ -155,7 +155,7 @@ final class OpeningTests: XCTestCase {
       Set(messages).count, all.count
     )
     XCTAssertTrue(
-      messages[0].contains("PNG")
+      messages[0].contains("GIF")
     )
     XCTAssertTrue(
       Problem.tooLarge.message.contains(

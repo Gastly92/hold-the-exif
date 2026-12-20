@@ -11,6 +11,8 @@ extension ScreenID {
   static let heicName = "IMG_0043.heic"
   /// The video sample's file name.
   static let videoName = "IMG_0044.MOV"
+  /// The PNG sample's file name.
+  static let pngName = "IMG_0045.PNG"
 
   /// Screens showing a Live Photo's still.
   private static let live: Set<Self> = [
@@ -20,6 +22,10 @@ extension ScreenID {
   private static let heic = live.union([
     .heicPhoto, .heicCopy, .heicDetails,
   ])
+  /// Screens showing a PNG sample.
+  private static let pngs: Set<Self> = [
+    .pngPhoto, .pngDetails,
+  ]
   /// Screens showing the video sample.
   private static let videos: Set<Self> = [
     .video, .videoCopy, .videoDetails,
@@ -44,8 +50,12 @@ extension ScreenID {
       SamplePhoto.taggedHEIC
     case .heicDetails:
       SamplePhoto.turnedHEIC
+    case .pngPhoto:
+      SamplePhoto.taggedPNG
+    case .pngDetails:
+      SamplePhoto.turnedPNG
     case .unsupported:
-      SamplePhoto.png
+      SamplePhoto.gif
     case .damaged:
       SamplePhoto.damaged
     default:
@@ -79,10 +89,12 @@ extension ScreenID {
     // here and now (the samples are small).
     let name = Self.heic.contains(self)
       ? Self.heicName : Self.sampleName
+    let shown = Self.pngs.contains(self)
+      ? Self.pngName : name
     var stage = bytes.map {
       Session.opened(
         $0,
-        name: name,
+        name: shown,
         Checked.of($0),
         live: Self.live.contains(self)
       )
@@ -170,14 +182,16 @@ extension ScreenID {
     if case let .copy(_, bad) =
       Self.failedCopy {
       all.append(Cleaned(
-        number: 4, outcome: .success(bad)
+        number: 4,
+        named: 4,
+        outcome: .success(bad)
       ))
     }
     return all
   }
 
   /// `bytes` checked and copied as a
-  /// batch's number `number`.
+  /// batch's photo number `number`.
   private static func cleaned(
     _ bytes: [UInt8],
     number: Int,
@@ -193,23 +207,25 @@ extension ScreenID {
     }
     return Cleaned(
       number: number,
+      named: number,
       outcome: made,
       isLive: live
     )
   }
 
   /// A JPEG and the video sample, cleaned
-  /// together.
+  /// together: Photo 1 and Video 1.
   private static func withVideo(
     store: any CopyStore
   ) -> [Cleaned] {
     let made = sampleVideo?.flatMap {
       Exporter.copy(
-        of: $0, in: store, number: 2
+        of: $0, in: store, number: 1
       )
     }
     let video = Cleaned(
       number: 2,
+      named: 1,
       outcome: made ?? .failure(.unreadable),
       isVideo: true
     )

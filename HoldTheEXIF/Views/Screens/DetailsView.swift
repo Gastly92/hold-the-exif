@@ -38,6 +38,8 @@ struct DetailsView: View {
         switch photo.inspection.kind {
         case .heic:
           Text("Items")
+        case .png:
+          Text("Chunks")
         case .video:
           Text("Boxes")
         default:
