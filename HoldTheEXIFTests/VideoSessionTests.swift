@@ -24,6 +24,16 @@ final class VideoSessionTests: XCTestCase {
     Videos.clear()
   }
 
+  /// The videos kept.
+  private func kept() -> [URL] {
+    let all = try? FileManager.default
+      .contentsOfDirectory(
+        at: Videos.folder,
+        includingPropertiesForKeys: nil
+      )
+    return all ?? []
+  }
+
   /// A file named `name` holding `bytes`.
   private func file(
     _ bytes: [UInt8],
@@ -66,14 +76,11 @@ final class VideoSessionTests: XCTestCase {
       try Data(contentsOf: url),
       Data(tagged)
     )
+    // While shown, it's kept; Start Over
+    // deletes it.
+    XCTAssertEqual(kept().count, 1)
     session.startOver()
-    XCTAssertFalse(
-      FileManager.default.fileExists(
-        atPath: Videos.folder.path(
-          percentEncoded: false
-        )
-      )
-    )
+    XCTAssertEqual(kept(), [])
   }
 
   /// An MP4's copy is named so.
