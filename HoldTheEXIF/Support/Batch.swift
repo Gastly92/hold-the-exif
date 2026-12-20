@@ -136,7 +136,9 @@ extension Session {
     )
     let checked: Result<Inspection, Problem>
     var live = false
-    var video = false
+    // Known before it loads, so a video
+    // that fails still says so.
+    var video = await source.isVideo
     switch loaded {
     case nil:
       return nil
@@ -168,7 +170,8 @@ extension Session {
 
   /// What `source` gives, or why not; nil
   /// if newer work came while it loaded,
-  /// so it's never inspected.
+  /// so it's never inspected (a video kept
+  /// for it is deleted).
   func picked(
     from source: some PhotoSource,
     request mine: Int
@@ -186,7 +189,14 @@ extension Session {
         problem ?? .unreadable
       )
     }
-    return current(mine) ? loaded : nil
+    guard current(mine) else {
+      if case .success(.video(let url)) =
+        loaded {
+        Videos.drop(url)
+      }
+      return nil
+    }
+    return loaded
   }
 
   /// What `checked` found, copied as

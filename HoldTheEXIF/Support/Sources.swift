@@ -54,7 +54,17 @@ enum Pick {
 /// `Problem` to say why it couldn't give
 /// one.
 protocol PhotoSource: Sendable {
+  /// Whether it's a video, known before
+  /// it loads.
+  var isVideo: Bool { get async }
+
   func pick() async throws -> Pick?
+}
+
+extension PhotoSource {
+  var isVideo: Bool {
+    false
+  }
 }
 
 /// An item picked in Photos: its types,
@@ -134,6 +144,10 @@ struct PickedMovie: Transferable {
 /// folder.
 struct PickedFile: PhotoSource {
   let url: URL
+
+  var isVideo: Bool {
+    Session.isVideo(url)
+  }
 
   func pick() async throws -> Pick? {
     try await Session.fetch(url).get()

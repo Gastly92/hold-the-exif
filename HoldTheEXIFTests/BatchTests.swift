@@ -106,6 +106,37 @@ final class BatchTests: XCTestCase {
     XCTAssertEqual(kept ?? [], [])
   }
 
+  /// A video refused before it's copied
+  /// still shows as a video.
+  func testNamesARefusedVideo()
+    async throws {
+    let session = session()
+    let huge = try file(
+      SamplePhoto.plainVideo, "B.mov"
+    )
+    let handle = try FileHandle(
+      forWritingTo: huge
+    )
+    try handle.truncate(
+      atOffset: UInt64(
+        Opening.videoLimit + 1
+      )
+    )
+    try handle.close()
+    let photo = try file(
+      SamplePhoto.tagged, "A.jpg"
+    )
+    session.receive(.files([photo, huge]))
+    await session.working?.value
+    let all = try XCTUnwrap(session.batch)
+    XCTAssertEqual(
+      all.map(\.isVideo), [false, true]
+    )
+    XCTAssertEqual(
+      all[1].problem, .videoTooLarge
+    )
+  }
+
   /// Each copy says what was removed.
   func testSumsUpEachCopy() async throws {
     let session = session()
