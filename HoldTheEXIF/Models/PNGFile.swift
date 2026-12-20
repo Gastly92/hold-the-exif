@@ -10,7 +10,8 @@ struct PNGFile: Equatable {
     /// They don't start like a PNG.
     case notPNG
     /// They start like one, but a chunk is
-    /// cut short or malformed.
+    /// cut short, malformed or fails its
+    /// checksum.
     case damaged
   }
 
@@ -77,25 +78,37 @@ struct PNGFile: Equatable {
       $0.isCritical
         && !Self.known.contains($0.type)
     }
-    let header = chunks.first.map {
-      $0.type == "IHDR"
-        && $0.data.count == 13
-    } == true
     let data = chunks.contains {
       $0.type == "IDAT"
     }
-    return header && data && !unknown
+    return sides != nil && data && !unknown
   }
 
   /// How many pixels the picture has, as
-  /// its header says (0: no header).
+  /// its header says (0: no usable one).
   var pixels: Int {
+    sides.map { $0.wide * $0.high } ?? 0
+  }
+
+  /// The picture's width and height, from
+  /// a header first, if PNG allows them:
+  /// 1 to 2^31 - 1 each, so multiplying
+  /// them can't overflow.
+  private var sides: (
+    wide: Int, high: Int
+  )? {
     guard let head = chunks.first,
       head.type == "IHDR",
-      head.data.count >= 8
-    else { return 0 }
+      head.data.count == 13
+    else { return nil }
     let read = Bytes(head.data)
-    return read.number(0) * read.number(4)
+    let wide = read.number(0)
+    let high = read.number(4)
+    let allowed = 1...Int(Int32.max)
+    guard allowed.contains(wide),
+      allowed.contains(high)
+    else { return nil }
+    return (wide, high)
   }
 
   /// The file as bytes: the signature,
@@ -109,7 +122,9 @@ struct PNGFile: Equatable {
   }
 
   /// The chunk at `spot` in `bytes`, and
-  /// where the next one starts.
+  /// where the next one starts; damaged if
+  /// its checksum doesn't match, or it's
+  /// an end that isn't empty.
   private static func chunk(
     at spot: Int,
     in bytes: [UInt8]
@@ -129,6 +144,11 @@ struct PNGFile: Equatable {
       let type = String(
         bytes: name, encoding: .ascii
       )
+    else { throw Failure.damaged }
+    let body = Array(bytes[spot + 4..<end])
+    let sum = Bytes(bytes).number(end)
+    guard sum == Int(Chunk.crc(body)),
+      type != "IEND" || size == 0
     else { throw Failure.damaged }
     let chunk = Chunk(
       type: type,

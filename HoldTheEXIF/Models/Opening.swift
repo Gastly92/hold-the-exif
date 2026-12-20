@@ -345,6 +345,9 @@ enum Opening {
     guard let file, file.hasPicture else {
       return .failure(.damaged)
     }
+    guard file.pixels <= pixelLimit else {
+      return .failure(.tooLarge)
+    }
     return .success(
       (Inspection(png: file), file.pixels)
     )

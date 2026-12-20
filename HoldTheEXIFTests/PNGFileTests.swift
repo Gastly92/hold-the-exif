@@ -61,6 +61,50 @@ final class PNGFileTests: XCTestCase {
     var long = plain
     long[8] = 0x7F
     XCTAssertEqual(failure(long), .damaged)
+    // A changed width, or checksum.
+    var wider = plain
+    wider[19] ^= 1
+    XCTAssertEqual(failure(wider), .damaged)
+    var sum = plain
+    sum[32] ^= 1
+    XCTAssertEqual(failure(sum), .damaged)
+    // An end that isn't empty.
+    let file = try? PNGFile(bytes: plain)
+    let end = Chunk(type: "IEND", data: [0])
+    let full = PNGFile.signature
+      + (file?.chunks ?? []).flatMap(\.bytes)
+      + end.bytes
+    XCTAssertEqual(failure(full), .damaged)
+  }
+
+  /// A width or height of 0, or past what
+  /// PNG allows: nothing to show.
+  func testNeedsSidesPNGAllows() throws {
+    let plain = try PNGFile(
+      bytes: SamplePhoto.plainPNG
+    )
+    let sides: [[UInt8]] = [
+      [0, 0, 0, 0, 0, 0, 0, 32],
+      [0, 0, 0, 48, 0, 0, 0, 0],
+      [0x80, 0, 0, 0, 0, 0, 0, 32],
+      [0xFF, 0xFF, 0xFF, 0xFF]
+        + [0xFF, 0xFF, 0xFF, 0xFF],
+    ]
+    for side in sides {
+      let header = Chunk(
+        type: "IHDR",
+        data: side + [8, 2, 0, 0, 0]
+      )
+      let file = PNGFile(
+        chunks: [header, plain.chunks[1]]
+      )
+      XCTAssertFalse(file.hasPicture)
+      XCTAssertEqual(file.pixels, 0)
+      XCTAssertEqual(
+        Opening.inspect(file.bytes),
+        .failure(.damaged)
+      )
+    }
   }
 
   /// No header first, no pixels, or a
