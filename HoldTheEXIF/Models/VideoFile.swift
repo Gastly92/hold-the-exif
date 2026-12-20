@@ -103,6 +103,11 @@ struct VideoFile: Equatable, Sendable {
       == BoxWriter.code("qt  ")
   }
 
+  /// Its format's short name.
+  var format: String {
+    isQuickTime ? "MOV" : "MP4"
+  }
+
   /// The movie box's bytes in `range` of
   /// the file (none outside it).
   func bytes(

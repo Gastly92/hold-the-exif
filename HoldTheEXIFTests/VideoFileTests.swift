@@ -26,6 +26,7 @@ final class VideoFileTests: XCTestCase {
     XCTAssertEqual(photo.kind, .video)
     let file = try XCTUnwrap(photo.video)
     XCTAssertTrue(file.isQuickTime)
+    XCTAssertEqual(file.format, "MOV")
     XCTAssertEqual(file.turn, 6)
     XCTAssertEqual(photo.turn, 6)
     XCTAssertEqual(
@@ -81,6 +82,7 @@ final class VideoFileTests: XCTestCase {
     let photo = try inspect(bytes)
     let file = try XCTUnwrap(photo.video)
     XCTAssertFalse(file.isQuickTime)
+    XCTAssertEqual(file.format, "MP4")
     XCTAssertEqual(file.turn, 1)
     XCTAssertNil(file.dimensions)
     XCTAssertEqual(file.duration, 0)

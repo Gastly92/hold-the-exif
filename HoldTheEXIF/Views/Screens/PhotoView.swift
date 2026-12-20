@@ -13,7 +13,8 @@ struct PhotoView: View {
 
   /// The file type, e.g. JPEG.
   private var type: String {
-    photo.inspection.kind.name ?? ""
+    video?.format
+      ?? photo.inspection.kind.name ?? ""
   }
 
   private var found: [Finding] {
