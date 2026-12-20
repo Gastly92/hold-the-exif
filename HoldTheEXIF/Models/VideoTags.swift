@@ -127,7 +127,8 @@ extension VideoFile {
     _ text: String
   ) -> Coordinate? {
     var numbers: [String] = []
-    for char in text.prefix { $0 != "/" } {
+    let head = text.prefix { $0 != "/" }
+    for char in head {
       if char == "+" || char == "-" {
         numbers.append(String(char))
       } else if !numbers.isEmpty {
