@@ -5,7 +5,7 @@ import Foundation
 /// movie box describing the picture and
 /// sound, read whole. The picture and sound
 /// themselves are left where they are.
-struct VideoFile: Equatable {
+struct VideoFile: Equatable, Sendable {
   enum Failure: Error {
     case damaged
   }
@@ -13,7 +13,7 @@ struct VideoFile: Equatable {
   /// A box: its type, where it starts in
   /// the file, its header's and its whole
   /// size, and the boxes inside it.
-  struct Box: Equatable {
+  struct Box: Equatable, Sendable {
     let type: String
     let start: Int
     let head: Int
