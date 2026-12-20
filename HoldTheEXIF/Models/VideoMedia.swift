@@ -103,8 +103,9 @@ extension VideoFile {
   /// up the picture and sound: the file
   /// type, the movie's and each media
   /// track's headers (their times left
-  /// out), edits and media descriptions, and
-  /// every sample, read from `source`.
+  /// out), edits and media descriptions
+  /// (not their metadata), and every
+  /// sample, read from `source`.
   func fingerprint(
     _ source: some ByteSource
   ) throws -> [UInt8] {
@@ -117,8 +118,8 @@ extension VideoFile {
       hash.update(data: head)
     }
     let heads = mediaTracks.flatMap { trak in
-      ["tkhd", "edts", "mdia"]
-        .compactMap(trak.first)
+      ["tkhd", "edts"].compactMap(trak.first)
+        + media(of: trak)
     }
     for part in moov.all("mvhd") + heads {
       hash.update(data: zeroed(part))
@@ -131,6 +132,19 @@ extension VideoFile {
       }
     }
     return Array(hash.finalize())
+  }
+
+  /// What a track's media box holds but
+  /// metadata and free space, which the
+  /// clean copy changes.
+  private func media(
+    of track: Box
+  ) -> [Box] {
+    let all = track.first("mdia")?.boxes
+    return (all ?? []).filter {
+      !Self.userData.contains($0.type)
+        && $0.type != "free"
+    }
   }
 
   /// Where `track`'s samples are, a chunk

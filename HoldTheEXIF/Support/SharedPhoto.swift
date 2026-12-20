@@ -141,13 +141,10 @@ struct SharedPhoto: PhotoSource {
         for: .movie,
         openInPlace: false
       ) { url, _, _ in
-        let kept = url.flatMap {
-          try? Videos.keep($0)
-        }
+        let kept = url.map(Videos.kept)
         done.resume(
-          returning: kept.map {
-            .success($0)
-          } ?? .failure(.unreadable)
+          returning: kept
+            ?? .failure(.unreadable)
         )
       }
     }

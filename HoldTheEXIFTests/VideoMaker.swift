@@ -25,9 +25,11 @@ enum VideoMaker {
   }
 
   /// A sound track whose sample table
-  /// holds `table`.
+  /// holds `table`, its media box also
+  /// holding `extra`.
   static func track(
-    _ table: [UInt8]
+    _ table: [UInt8],
+    extra: [UInt8] = []
   ) -> [UInt8] {
     let handler = BoxWriter.full(
       "hdlr",
@@ -39,7 +41,9 @@ enum VideoMaker {
     )
     return BoxWriter.box(
       "trak",
-      BoxWriter.box("mdia", handler + info)
+      BoxWriter.box(
+        "mdia", handler + info + extra
+      )
     )
   }
 

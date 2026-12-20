@@ -80,6 +80,88 @@ final class VideoCleanerTests: XCTestCase {
     )
   }
 
+  /// Metadata in a track's media box is
+  /// found and blanked out too, and the
+  /// copy still matches.
+  func testCleansMediaMetadata() throws {
+    let place = Array(
+      "+48.8567+002.3508/".utf8
+    )
+    let bytes = VideoMaker.file(
+      media: [1, 2, 3, 4],
+      movie: VideoMaker.track(
+        VideoMaker.table("stco", [[24]])
+          + VideoMaker.table(
+            "stsc", [[1, 1, 1]]
+          )
+          + VideoMaker.sizes(
+            each: 4, count: 1
+          ),
+        extra: Self.located(place)
+      )
+    )
+    let url = URL(filePath: "/tmp/a.mp4")
+    let before = try Opening.opened(
+      Memory(bytes: bytes), at: url
+    )
+    XCTAssertEqual(
+      before.findings.map(\.kind),
+      [.location]
+    )
+    let clean = try bytes.patched(
+      VideoCleaner.patches(
+        VideoFile(Memory(bytes: bytes))
+      )
+    )
+    XCTAssertNil(
+      Data(clean).range(of: Data(place))
+    )
+    let after = try Opening.opened(
+      Memory(bytes: clean), at: url
+    )
+    XCTAssertEqual(after.findings, [])
+    XCTAssertTrue(
+      Report(before: before, after: after)
+        .isClean
+    )
+  }
+
+  /// Apple's metadata box holding `place`
+  /// as its one key's value.
+  private static func located(
+    _ place: [UInt8]
+  ) -> [UInt8] {
+    let key = Array(
+      "com.apple.quicktime.location.ISO6709"
+        .utf8
+    )
+    let keys = BoxWriter.full(
+      "keys",
+      BoxWriter.number(1, 4)
+        + BoxWriter.number(key.count + 8, 4)
+        + BoxWriter.code("mdta") + key
+    )
+    let data = BoxWriter.box(
+      "data",
+      BoxWriter.number(1, 4)
+        + VideoMaker.zeros(4) + place
+    )
+    let item = BoxWriter.box(
+      "\u{0}\u{0}\u{0}\u{1}", data
+    )
+    let handler = BoxWriter.full(
+      "hdlr",
+      VideoMaker.zeros(4)
+        + BoxWriter.code("mdta")
+        + VideoMaker.zeros(12)
+    )
+    return BoxWriter.box(
+      "meta",
+      handler + keys
+        + BoxWriter.box("ilst", item)
+    )
+  }
+
   /// A plain video only has its (empty)
   /// times set to 0.
   func testLeavesAPlainVideo() throws {
@@ -136,9 +218,10 @@ final class VideoCleanerTests: XCTestCase {
     )
   }
 
-  /// A video is kept apart, by name, and
-  /// the one kept before is deleted.
-  func testKeepsOneVideo() throws {
+  /// Each video is kept apart, by name;
+  /// the session deletes all but the one
+  /// it shows, or one that came too late.
+  func testKeepsVideosApart() throws {
     let kept = folder.appending(path: "Kept")
     let one = try Videos.keep(
       try file([1]), in: kept
@@ -153,25 +236,48 @@ final class VideoCleanerTests: XCTestCase {
     XCTAssertEqual(
       try Data(contentsOf: two), Data([2])
     )
-    let manager = FileManager.default
-    XCTAssertFalse(
-      manager.fileExists(
-        atPath: one.path(
-          percentEncoded: false
-        )
-      )
-    )
-    Videos.clear(kept)
-    XCTAssertFalse(
-      manager.fileExists(
-        atPath: two.path(
-          percentEncoded: false
-        )
-      )
-    )
+    XCTAssertTrue(exists(one))
+    Videos.clear(keeping: two, in: kept)
+    XCTAssertFalse(exists(one))
+    XCTAssertTrue(exists(two))
+    // A file kept elsewhere stays.
+    let mine = try file([3])
+    Videos.drop(mine, in: kept)
+    XCTAssertTrue(exists(mine))
+    Videos.drop(two, in: kept)
+    XCTAssertFalse(exists(two))
     XCTAssertEqual(
       Videos.folder.lastPathComponent,
       "Videos"
+    )
+  }
+
+  /// A video too big is refused before
+  /// it's copied; one gone, as unreadable.
+  func testRefusesBeforeCopying() throws {
+    let kept = folder.appending(path: "Kept")
+    XCTAssertThrowsError(
+      try Videos.keep(
+        try file([1, 2]), in: kept, limit: 1
+      )
+    ) {
+      XCTAssertEqual(
+        $0 as? Problem, .videoTooLarge
+      )
+    }
+    XCTAssertFalse(exists(kept))
+    let gone = Videos.kept(
+      folder.appending(path: "None")
+    )
+    XCTAssertEqual(
+      gone, .failure(.unreadable)
+    )
+  }
+
+  /// Whether there's a file at `url`.
+  private func exists(_ url: URL) -> Bool {
+    FileManager.default.fileExists(
+      atPath: url.path(percentEncoded: false)
     )
   }
 }

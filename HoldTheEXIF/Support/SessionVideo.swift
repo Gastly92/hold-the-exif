@@ -13,6 +13,12 @@ extension Session {
     let checked = await Self.inspect(
       video: url
     )
+    // Came too late: another pick is
+    // newer, so this copy isn't needed.
+    guard mine == request else {
+      Videos.drop(url)
+      return
+    }
     let next = Self.opened(
       video: checked, name: name
     )
@@ -49,6 +55,23 @@ extension Session {
       ))
     case .failure(let problem):
       .problem(problem)
+    }
+  }
+}
+
+extension Stage {
+  /// The kept video this stage shows, if
+  /// any.
+  var video: URL? {
+    switch self {
+    case .photo(let photo),
+      .copy(let photo, _):
+      guard case .video(_, let url) =
+        photo.inspection.source
+      else { return nil }
+      return url
+    default:
+      return nil
     }
   }
 }

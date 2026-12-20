@@ -38,6 +38,11 @@ extension VideoFile {
     ]),
     (.xmp, ["xmp"]),
   ]
+  /// Boxes of metadata inside the movie,
+  /// a track or its media.
+  static let userData: Set<String> = [
+    "udta", "meta",
+  ]
   /// Seconds from QuickTime's epoch (1904)
   /// to 1970's.
   private static let epoch = 2_082_844_800
@@ -53,19 +58,24 @@ extension VideoFile {
 
   /// Every box the clean copy leaves out:
   /// user data and metadata boxes in the
-  /// movie and its tracks, top-level UUID
-  /// and metadata boxes (XMP, for one),
-  /// and timed metadata tracks.
+  /// movie, its tracks and their media,
+  /// top-level UUID and metadata boxes
+  /// (XMP, for one), and timed metadata
+  /// tracks.
   var metadata: [Box] {
     let top = boxes.filter {
       ["uuid", "meta"].contains($0.type)
     }
-    let inside = ([moov] + mediaTracks)
-      .flatMap { box in
-        box.boxes.filter {
-          ["udta", "meta"].contains($0.type)
-        }
+    let media = mediaTracks.compactMap {
+      $0.first("mdia")
+    }
+    let holders = [moov] + mediaTracks
+      + media
+    let inside = holders.flatMap { box in
+      box.boxes.filter {
+        Self.userData.contains($0.type)
       }
+    }
     return top + inside + timedTracks
   }
 

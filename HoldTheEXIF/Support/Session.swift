@@ -170,6 +170,7 @@ final class Session {
     }
     isCopying = false
     stage = next
+    Videos.clear(keeping: next.video)
   }
 
   /// The Files picker's result.

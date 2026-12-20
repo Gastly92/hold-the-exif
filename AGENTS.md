@@ -516,11 +516,13 @@ uploading) runs in CI.
   temporary folder (`Exports`, behind
   `CopyStore` so tests can fake it),
   cleared on the next copy, Start Over
-  and launch. A video picked or shared
-  is kept in another (`Videos`), cleared
-  on the next pick, Start Over and
-  launch. Each `ScreenID` builds its
-  `Session` from `SamplePhoto`
+  and launch. Each video picked or
+  shared is kept apart in another
+  (`Videos`); the session deletes all
+  but the one it shows (and any that
+  comes too late), and all on Start
+  Over and launch. Each `ScreenID`
+  builds its `Session` from `SamplePhoto`
   (`ScreenState.swift`). What a photo
   holds is shown with `value.` test IDs,
   which `LocalizationTests` lets through.

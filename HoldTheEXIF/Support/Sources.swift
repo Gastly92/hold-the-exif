@@ -184,9 +184,7 @@ extension Session {
         )
       }
     }
-    let kept = try? Videos.keep(url)
-    return kept.map { .success(.video($0)) }
-      ?? .failure(.unreadable)
+    return Videos.kept(url).map(Pick.video)
   }
 
   /// The file at `url` (picked in Files),

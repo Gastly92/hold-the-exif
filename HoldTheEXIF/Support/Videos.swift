@@ -4,11 +4,13 @@ import Foundation
 /// app's temporary folder: the file Photos
 /// or another app hands over is deleted
 /// once read, and a file picked in Files
-/// may be reachable only for a moment. It's
-/// deleted when another is picked, on Start
-/// Over and at launch.
+/// may be reachable only for a moment.
+/// Each pick is kept apart, so a late one
+/// can't touch the video on screen; the
+/// session deletes the others once one
+/// opens, on Start Over and at launch.
 enum Videos {
-  /// Where the video is kept.
+  /// Where the videos are kept.
   static let folder = FileManager.default
     .temporaryDirectory
     .appending(path: "Videos")
@@ -16,13 +18,20 @@ enum Videos {
   private static let block = 1 << 20
 
   /// A copy of the video at `url`, with its
-  /// name, in a folder of its own; any
-  /// other kept is deleted.
+  /// name, in a folder of its own; refused
+  /// (`Problem.videoTooLarge`) before
+  /// copying if it's bigger than `limit`.
   static func keep(
     _ url: URL,
-    in folder: URL = folder
+    in folder: URL = folder,
+    limit: Int = Opening.videoLimit
   ) throws -> URL {
-    clear(folder)
+    let size = try url.resourceValues(
+      forKeys: [.fileSizeKey]
+    ).fileSize ?? 0
+    guard size <= limit else {
+      throw Problem.videoTooLarge
+    }
     let place = folder.appending(
       path: UUID().uuidString
     )
@@ -39,10 +48,54 @@ enum Videos {
     return kept
   }
 
-  /// Deletes the video kept, if any.
-  static func clear(_ folder: URL = folder) {
-    try? FileManager.default
-      .removeItem(at: folder)
+  /// The video at `url` kept, or why not.
+  static func kept(
+    _ url: URL
+  ) -> Result<URL, Problem> {
+    do {
+      return .success(try keep(url))
+    } catch {
+      return .failure(
+        error as? Problem ?? .unreadable
+      )
+    }
+  }
+
+  /// Deletes every video kept but the one
+  /// at `url`, if any.
+  static func clear(
+    keeping url: URL? = nil,
+    in folder: URL = folder
+  ) {
+    let manager = FileManager.default
+    let all = try? manager
+      .contentsOfDirectory(
+        at: folder,
+        includingPropertiesForKeys: nil
+      )
+    let mine = url?
+      .deletingLastPathComponent()
+      .lastPathComponent
+    for place in all ?? []
+    where place.lastPathComponent != mine {
+      try? manager.removeItem(at: place)
+    }
+  }
+
+  /// Deletes the video kept at `url` (one
+  /// that came too late to be shown); a
+  /// file kept elsewhere is left alone.
+  static func drop(
+    _ url: URL,
+    in folder: URL = folder
+  ) {
+    let place = url
+      .deletingLastPathComponent()
+    try? FileManager.default.removeItem(
+      at: folder.appending(
+        path: place.lastPathComponent
+      )
+    )
   }
 
   /// Writes `patches` into the file at
