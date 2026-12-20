@@ -81,7 +81,7 @@ struct PhotoView: View {
       }
       LabeledContent("Size") {
         Text(
-          Int64(photo.bytes.count),
+          Int64(photo.size),
           format: .byteCount(style: .file)
         )
         .testID("value.size")

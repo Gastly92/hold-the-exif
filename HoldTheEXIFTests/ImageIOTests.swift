@@ -265,7 +265,7 @@ final class ImageIOTests: XCTestCase {
       photo.inspection.file.pixels,
       width * height
     )
-    let shown = photo.drawing
+    let shown = try XCTUnwrap(photo.drawing)
     XCTAssertLessThanOrEqual(
       shown.image.width, Picture.side
     )
@@ -275,7 +275,7 @@ final class ImageIOTests: XCTestCase {
     let copy = try XCTUnwrap(session.copy)
     XCTAssertTrue(copy.report.isClean)
     XCTAssertEqual(
-      copy.drawing.image.width,
+      copy.drawing?.image.width,
       shown.image.width
     )
   }
