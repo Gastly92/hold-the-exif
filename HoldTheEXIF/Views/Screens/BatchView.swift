@@ -94,6 +94,7 @@ struct BatchView: View {
         destination: CopyView(
           copy: copy,
           live: one.isLive,
+          video: false,
           session: session
         )
       ) {

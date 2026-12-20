@@ -35,7 +35,10 @@ struct StartView: View {
     .navigationTitle("Hold the EXIF")
     .fileImporter(
       isPresented: $session.isChoosingFile,
-      allowedContentTypes: [.jpeg, .heic],
+      allowedContentTypes: [
+        .jpeg, .heic, .quickTimeMovie,
+        .mpeg4Movie,
+      ],
       allowsMultipleSelection: true,
       onCompletion: session.importFile
     )
@@ -52,7 +55,9 @@ struct StartView: View {
         selection: $session.photoItems,
         maxSelectionCount: limit,
         selectionBehavior: .ordered,
-        matching: .images,
+        matching: .any(
+          of: [.images, .videos]
+        ),
         preferredItemEncoding: .current
       ) {
         Label(
@@ -69,13 +74,15 @@ struct StartView: View {
     } footer: {
       Text("""
         JPEG and HEIC photos up to \
-        \(Opening.limitText). Choose up to \
-        \(Opening.batchLimit) to clean them \
-        together. You can also share \
-        photos to Hold the EXIF from Photos \
-        or Files. A Live Photo's copy is a \
-        still photo. Videos aren't \
-        supported yet.
+        \(Opening.limitText), and MOV and \
+        MP4 videos up to \
+        \(Opening.videoLimitText). \
+        Choose up to \
+        \(Opening.batchLimit) photos to \
+        clean them together, or one video. \
+        You can also share them to Hold the \
+        EXIF from Photos or Files. A Live \
+        Photo's copy is a still photo.
         """)
     }
   }

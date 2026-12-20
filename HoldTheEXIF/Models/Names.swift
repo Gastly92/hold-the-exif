@@ -76,9 +76,9 @@ extension Kind {
     switch self {
     case .orientation:
       String(localized: """
-        Kept so the photo stays the right \
-        way up. Nothing else is kept with \
-        it.
+        Kept so the picture stays the \
+        right way up. Nothing else is kept \
+        with it.
         """)
     case .colorProfile:
       String(localized: """
@@ -179,6 +179,12 @@ extension Role {
       String(localized: "Picture")
     case .thumbnail:
       String(localized: "Thumbnail")
+    case .media:
+      String(localized: "Video and sound")
+    case .timed:
+      String(localized: "Timed metadata")
+    case .structure:
+      String(localized: "File structure")
     }
   }
 }

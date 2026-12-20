@@ -6,6 +6,10 @@ enum Role: Equatable {
   case jfif, exif, xmp, colorProfile, iptc
   case adobe, comment, jfifThumbnail
   case otherApp, image, thumbnail
+  /// A video's parts: its picture and
+  /// sound, timed metadata, and the boxes
+  /// that organize them.
+  case media, timed, structure
 
   private static let xmpID = Array(
     "http://ns.adobe.com/xap/1.0/".utf8
@@ -101,6 +105,8 @@ struct Inspection: Equatable {
   enum Source: Equatable {
     case jpeg(JPEGFile)
     case heif(HEIFFile)
+    /// A video, and where it's saved.
+    case video(VideoFile, URL)
   }
 
   /// A picture as stored: a JPEG's tables,
@@ -108,6 +114,9 @@ struct Inspection: Equatable {
   enum Stored: Equatable {
     case jpeg([UInt8])
     case heif(HEIFFile.Picture)
+    /// A video's fingerprint
+    /// (`VideoFile.fingerprint`).
+    case video([UInt8])
   }
 
   /// One segment (JPEG) or item or box
@@ -182,6 +191,28 @@ struct Inspection: Equatable {
     self.init(.heif(heif), Reading(heif))
   }
 
+  /// A video at `url`, read as `file`, with
+  /// its picture and sound's fingerprint.
+  init(
+    video file: VideoFile,
+    at url: URL,
+    fingerprint: [UInt8]
+  ) {
+    source = .video(file, url)
+    parts = file.parts
+    exif = nil
+    turn = file.turn
+    picture = .video(fingerprint)
+    profiles = []
+    trailer = 0
+    let all = Kind.allCases
+    findings = all.compactMap { kind in
+      file.detail(kind).map {
+        Finding(kind: kind, detail: $0)
+      }
+    }
+  }
+
   private init(
     _ source: Source,
     _ read: Reading
@@ -208,7 +239,16 @@ struct Inspection: Equatable {
       .jpeg
     case .heif:
       .heic
+    case .video:
+      .video
     }
+  }
+
+  /// The video, if it's one.
+  var video: VideoFile? {
+    guard case .video(let file, _) = source
+    else { return nil }
+    return file
   }
 
   /// Whether the photo carries `kind`.

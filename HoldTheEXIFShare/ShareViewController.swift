@@ -15,6 +15,7 @@ final class ShareViewController:
     super.viewDidLoad()
     // Copies left from the last share.
     Exports().clear()
+    Videos.clear()
     let items = extensionContext?
       .inputItems
       .compactMap { $0 as? NSExtensionItem }

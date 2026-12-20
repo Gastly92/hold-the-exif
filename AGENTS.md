@@ -52,6 +52,14 @@ uploading) runs in CI.
   synthetic photos tests and screens use
   (`SampleHEIC` the HEIC ones, from a
   48 × 32 libheif file).
+  Videos (MOV/MP4) are read in parts
+  (`ByteSource`, `FileBytes`), never
+  whole: `VideoFile` boxes,
+  `VideoTags`, `VideoMedia` (tracks,
+  samples, fingerprint) and
+  `VideoCleaner` (same-size patches on
+  a copy of the file; nothing moves).
+  `SampleVideo` builds the made-up MOV.
   The Share extension
   (`HoldTheEXIFShare/`, "Hold the EXIF"
   in other apps' Share menus) compiles
@@ -508,8 +516,13 @@ uploading) runs in CI.
   temporary folder (`Exports`, behind
   `CopyStore` so tests can fake it),
   cleared on the next copy, Start Over
-  and launch. Each `ScreenID` builds its
-  `Session` from `SamplePhoto`
+  and launch. Each video picked or
+  shared is kept apart in another
+  (`Videos`); the session deletes all
+  but the one it shows (and any that
+  comes too late), and all on Start
+  Over and launch. Each `ScreenID`
+  builds its `Session` from `SamplePhoto`
   (`ScreenState.swift`). What a photo
   holds is shown with `value.` test IDs,
   which `LocalizationTests` lets through.

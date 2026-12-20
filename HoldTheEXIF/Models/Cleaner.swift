@@ -6,7 +6,9 @@ import Foundation
 /// copied byte for byte, never decoded or
 /// re-encoded.
 enum Cleaner {
-  /// A clean copy of `photo`, as bytes.
+  /// A clean copy of `photo`, as bytes;
+  /// none for a video, which is cleaned
+  /// in place (`VideoCleaner`).
   static func bytes(
     of photo: Inspection
   ) -> [UInt8] {
@@ -15,6 +17,8 @@ enum Cleaner {
       clean(file).bytes
     case .heif(let file):
       clean(file).bytes
+    case .video:
+      []
     }
   }
 

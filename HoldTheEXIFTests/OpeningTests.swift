@@ -145,6 +145,8 @@ final class OpeningTests: XCTestCase {
       .livePhoto,
       .withVideo,
       .tooMany,
+      .damagedVideo,
+      .videoTooLarge,
       .unreadable,
       .notSaved,
       .unchecked,
@@ -161,8 +163,12 @@ final class OpeningTests: XCTestCase {
         Opening.limitText
       )
     )
+    XCTAssertTrue(
+      Problem.videoTooLarge.message
+        .contains(Opening.videoLimitText)
+    )
     XCTAssertEqual(
-      Set(all.map(\.title)).count, 9
+      Set(all.map(\.title)).count, 11
     )
   }
 }
