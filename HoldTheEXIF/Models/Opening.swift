@@ -98,7 +98,8 @@ enum Problem: Error, Equatable {
   /// A Live Photo shared from another app
   /// without its still picture.
   case livePhoto
-  /// More than one photo shared at once.
+  /// More than one photo or video shared
+  /// at once.
   case severalPhotos
   /// The file couldn't be read.
   case unreadable
@@ -178,9 +179,10 @@ enum Problem: Error, Equatable {
         """)
     case .severalPhotos:
       String(localized: """
-        More than one photo was shared, so \
-        none was opened. Share one photo at \
-        a time. Nothing was changed.
+        More than one photo or video was \
+        shared, so nothing was opened. \
+        Share one photo at a time. Nothing \
+        was changed.
         """)
     case .unreadable:
       String(localized: """

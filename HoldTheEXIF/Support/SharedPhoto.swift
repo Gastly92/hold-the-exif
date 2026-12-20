@@ -40,32 +40,42 @@ struct SharedPhoto: PhotoSource {
     providers.filter { $0.gives(.image) }
   }
 
-  /// Whether it's a Live Photo, named so
-  /// or a picture shared with a movie: a
-  /// copy of the picture alone leaves out
-  /// the motion.
+  /// The items shared that hold an image
+  /// or a movie.
+  private var media: [NSItemProvider] {
+    providers.filter {
+      $0.gives(.image)
+        || $0.gives(.audiovisualContent)
+    }
+  }
+
+  /// Whether it's a Live Photo: named so,
+  /// or one item holding both its picture
+  /// and its movie (a separate video isn't
+  /// its motion). A copy of the picture
+  /// alone leaves out the motion.
   var isLivePhoto: Bool {
     let named = providers.contains {
       $0.registeredTypeIdentifiers
         .contains { $0.contains(Self.live) }
     }
-    let movie = providers.contains {
+    let paired = images.contains {
       $0.gives(.audiovisualContent)
     }
-    return named || movie && !images.isEmpty
+    return named || paired
   }
 
   /// The photo in its item's best type (a
-  /// Live Photo's still alone), unless it's
-  /// more than one photo, a Live Photo with
-  /// no still, or too big (none: nothing
-  /// shared is an image).
+  /// Live Photo's still alone), unless more
+  /// than one photo or video is shared, a
+  /// Live Photo has no still, or it's too
+  /// big (none: nothing shared is an
+  /// image).
   func photo() async throws -> Picked? {
-    let found = images
-    guard found.count < 2 else {
+    guard media.count < 2 else {
       throw Problem.severalPhotos
     }
-    guard let image = found.first,
+    guard let image = images.first,
       let type = Self.types.first(
         where: image.gives
       )

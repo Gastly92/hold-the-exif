@@ -193,9 +193,9 @@ final class SharingTests: XCTestCase {
     )
   }
 
-  /// A picture shared with a movie is a
-  /// Live Photo's still, even unnamed.
-  func testOpensAPictureWithAMovie()
+  /// A photo and a separate video aren't a
+  /// Live Photo: neither is opened.
+  func testRefusesAPhotoAndAVideo()
     async throws {
     let still = try file(SamplePhoto.plain)
     let movie = try file([0, 0, 0, 8])
@@ -203,6 +203,24 @@ final class SharingTests: XCTestCase {
       give(still, as: .jpeg),
       give(movie, as: .quickTimeMovie),
     ])
+    XCTAssertEqual(
+      session.problem, .severalPhotos
+    )
+  }
+
+  /// One item holding a picture and its
+  /// movie is a Live Photo, even unnamed:
+  /// its still opens.
+  func testOpensAPairedLivePhoto()
+    async throws {
+    let still = try file(SamplePhoto.plain)
+    let movie = try file([0, 0, 0, 8])
+    let paired = give(
+      movie,
+      as: .quickTimeMovie,
+      in: give(still, as: .jpeg)
+    )
+    let session = await open([paired])
     let photo = try XCTUnwrap(session.photo)
     XCTAssertTrue(photo.isLive)
   }
