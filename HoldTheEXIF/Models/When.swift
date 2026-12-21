@@ -67,7 +67,9 @@ enum When {
   /// Whether all of `text` is shaped as
   /// EXIF or ISO 8601 writes a date and
   /// time (ISO 8601 with or without a
-  /// fraction of a second and a zone).
+  /// fraction of a second and a zone, of
+  /// hours under 24 and minutes under
+  /// 60).
   private static func isDate(
     _ text: String
   ) -> Bool {
@@ -85,6 +87,12 @@ enum When {
       rest = rest.dropFirst()
         .drop { $0 == "0" }
     }
+    let offset = text.suffix(rest.count)
+      .filter(\.isNumber)
+    let hours = Int(offset.prefix(2)) ?? 0
+    let minutes = Int(offset.dropFirst(2))
+      ?? 0
     return zones.contains(String(rest))
+      && hours < 24 && minutes < 60
   }
 }
