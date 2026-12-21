@@ -62,6 +62,8 @@ struct ScreenHost: View {
       (.pngDetails, .photo(let photo)),
       (.videoDetails, .photo(let photo)):
       DetailsView(photo: photo)
+    case (.formats, _):
+      FormatsView()
     default:
       stage
     }

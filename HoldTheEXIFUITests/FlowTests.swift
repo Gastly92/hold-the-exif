@@ -55,10 +55,21 @@ final class FlowTests: XCTestCase {
     )
   }
 
+  /// The start screen opens the list of
+  /// what the app works with.
+  @MainActor
+  func testOpensSupportedFiles() {
+    let app = App.start(screen: .start)
+    app.button("Supported Files").tap()
+    XCTAssertTrue(
+      app.bar("Supported Files").appears()
+    )
+  }
+
   @MainActor
   func testStartsOver() {
     let app = App.start(screen: .copy)
-    app.button("Choose Another").tap()
+    app.button("Start Over").tap()
     XCTAssertTrue(
       app.bar("Hold the EXIF").appears()
     )

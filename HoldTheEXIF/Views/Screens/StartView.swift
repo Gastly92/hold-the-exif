@@ -23,6 +23,16 @@ struct StartView: View {
       }
       choose
       Section {
+        NavigationLink {
+          FormatsView()
+        } label: {
+          Label(
+            "Supported Files",
+            systemImage: "doc.on.doc"
+          )
+        }
+      }
+      Section {
         Label(
           """
           Everything happens on your \
@@ -73,17 +83,8 @@ struct StartView: View {
       }
     } footer: {
       Text("""
-        JPEG, HEIC, PNG and WebP photos up \
-        to \
-        \(Opening.limitText), and MOV and \
-        MP4 videos up to \
-        \(Opening.videoLimitText). \
-        Choose up to \
-        \(Opening.batchLimit) photos and \
-        videos to clean them together. \
-        You can also share them to Hold the \
-        EXIF from Photos or Files. A Live \
-        Photo's copy is a still photo.
+        Choose up to \(limit) photos and \
+        videos at once.
         """)
     }
   }

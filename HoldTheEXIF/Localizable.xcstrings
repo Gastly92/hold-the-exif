@@ -24,13 +24,63 @@
         }
       }
     },
+    "%lld kinds of hidden data": {
+      "comment": "How many kinds of data a clean copy removes from a photo or video.",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld kind of hidden data"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld kinds of hidden data"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld kinds of hidden data, including where it was taken": {
+      "comment": "How many kinds of data a clean copy removes, one of them the location.",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld kind of hidden data: where it was taken"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld kinds of hidden data, including where it was taken"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "A Live Photo's clean copy is a still photo, without the motion.": {},
     "A Live Photo: the clean copy is a still photo, without the motion.": {},
     "A still photo: the Live Photo's motion isn't included.": {},
     "A still photo: the motion isn't included.": {},
     "Adobe color data": {},
     "After End of Image": {},
+    "Also in this photo": {},
+    "Also in this video": {},
     "Boxes": {},
     "Camera": {},
+    "Can show who or where you are": {},
     "Can't check this photo": {},
     "Can't open this Live Photo": {},
     "Can't read this video": {},
@@ -39,9 +89,10 @@
     "Changed or missing in the copy": {},
     "Checked: metadata removed": {},
     "Checked: metadata removed from every copy": {},
-    "Choose Another": {},
     "Choose from Files": {},
     "Choose from Photos": {},
+    "Choose up to %lld photos and videos at once.": {},
+    "Choose up to %lld photos and videos to clean them together.": {},
     "Chunks": {},
     "Clean Copies": {},
     "Clean Copy": {},
@@ -64,6 +115,7 @@
     "Everything happens on your iPhone. Nothing is uploaded.": {},
     "File name": {},
     "File structure": {},
+    "From Other Apps": {},
     "Hold the EXIF": {},
     "Hold the EXIF cleans up to %lld photos and videos at a time. Choose fewer and try again. Nothing was changed.": {},
     "Hold the EXIF opens photos up to %@ and %lld megapixels. Nothing was changed.": {},
@@ -76,13 +128,14 @@
     "Its structure couldn't be read, so it can't be checked. Hold the EXIF works with MOV and MP4 videos as cameras and phones save them. Nothing was changed.": {},
     "JFIF header": {},
     "JFIF thumbnail": {},
-    "JPEG, HEIC, PNG and WebP photos up to %@, and MOV and MP4 videos up to %@. Choose up to %lld photos and videos to clean them together. You can also share them to Hold the EXIF from Photos or Files. A Live Photo's copy is a still photo.": {},
+    "JPEG, HEIC, PNG and WebP, up to %@ and %lld megapixels.": {},
     "Kept": {},
     "Kept so colors look the same. A color profile can hold text, such as who made it.": {},
     "Kept so the picture stays the right way up. Nothing else is kept with it.": {},
     "Length": {},
     "Lens": {},
     "Location": {},
+    "MOV and MP4, up to %@.": {},
     "Make Clean Copy": {},
     "Mirrored": {},
     "Mirrored and turned 90° clockwise": {},
@@ -136,11 +189,15 @@
     "Saved as %@, without the video's file name. The check covers the data listed here, not what can be seen or heard in it. Your original stays as it was.": {},
     "See what a photo carries, then share a copy without its hidden data. Your original is never changed.": {},
     "Segments": {},
+    "Several at Once": {},
     "Share or Save Copies": {},
     "Share or Save Copy": {},
+    "Share photos and videos to Hold the EXIF from Photos or Files.": {},
     "Size": {},
     "Some have no copy that passed the check, so only the others are offered.": {},
+    "Start Over": {},
     "Still in the copy": {},
+    "Supported Files": {},
     "Technical Details": {},
     "The copy couldn't be read back to check it, so it isn't offered. Your photo wasn't changed.": {},
     "The copy couldn't be saved on your iPhone. Free up some storage and try again. Your photo wasn't changed.": {},
@@ -168,6 +225,7 @@
     "Video": {},
     "Video %lld": {},
     "Video and sound": {},
+    "Videos": {},
     "XMP metadata": {}
   },
   "version": "1.0"
