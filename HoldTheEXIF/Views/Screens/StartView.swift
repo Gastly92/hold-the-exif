@@ -2,7 +2,7 @@ import PhotosUI
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// Where the app starts: pick a photo in
+/// Where the app starts: pick media in
 /// Photos or Files.
 struct StartView: View {
   @Bindable private var session: Session
@@ -12,35 +12,35 @@ struct StartView: View {
   }
 
   var body: some View {
-    List {
-      Section {
-        Text("""
-          See a photo's hidden data, and \
-          share a copy without it.
-          """)
-      }
-      choose
-      Section {
+    ScrollView {
+      VStack(spacing: 24) {
+        introduction
+        choose
         NavigationLink {
           FormatsView()
         } label: {
           Label(
             "Supported Files",
-            systemImage: "doc.on.doc"
+            systemImage: "info.circle"
           )
+          .frame(minHeight: 44)
         }
-      }
-      Section {
         Label(
           """
-          Cleaned on your iPhone. Nothing \
-          is uploaded.
+          No uploads. Originals stay \
+          untouched.
           """,
-          systemImage: "lock"
+          systemImage: "lock.fill"
         )
+        .font(.footnote)
+        .foregroundStyle(.secondary)
       }
+      .multilineTextAlignment(.center)
+      .padding(24)
+      .fullWidth()
     }
     .navigationTitle("Hold the EXIF")
+    .navigationBarTitleDisplayMode(.inline)
     .fileImporter(
       isPresented: $session.isChoosingFile,
       allowedContentTypes: [
@@ -52,13 +52,68 @@ struct StartView: View {
     )
   }
 
-  /// The most photos picked at once.
+  private var mark: some View {
+    Image(systemName: "photo.fill")
+      .resizable()
+      .scaledToFit()
+      .frame(width: 112)
+      .foregroundStyle(
+        LinearGradient(
+          colors: [.cyan, .indigo],
+          startPoint: .topTrailing,
+          endPoint: .bottomLeading
+        )
+      )
+      .padding(4)
+      .background(
+        .background,
+        in: RoundedRectangle(
+          cornerRadius: 14
+        )
+      )
+      .background {
+        RoundedRectangle(cornerRadius: 12)
+          .fill(.indigo)
+          .frame(width: 108, height: 78)
+          .offset(x: -10, y: 12)
+      }
+      .rotationEffect(.degrees(-8))
+      .overlay(
+        alignment: .bottomTrailing
+      ) {
+        Image(systemName: "sparkles")
+          .font(.title.bold())
+          .foregroundStyle(.indigo)
+          .padding(8)
+          .background(
+            .background, in: Circle()
+          )
+      }
+      .accessibilityHidden(true)
+      .padding(.vertical, 26)
+  }
+
+  private var introduction: some View {
+    VStack(spacing: 12) {
+      mark
+      Text("Remove metadata")
+        .font(.largeTitle.bold())
+        .accessibilityAddTraits(.isHeader)
+      Text("""
+        Inspect one photo or video, or \
+        clean several at once.
+        """)
+        .foregroundStyle(.secondary)
+    }
+  }
+
+  /// The most items picked at once.
   private var limit: Int {
     Opening.batchLimit
   }
 
   private var choose: some View {
-    Section {
+    VStack(spacing: 12) {
       PhotosPicker(
         selection: $session.photoItems,
         maxSelectionCount: limit,
@@ -72,17 +127,27 @@ struct StartView: View {
           "Choose from Photos",
           systemImage: "photo.on.rectangle"
         )
+        .fullWidth()
       }
-      Button(
-        "Choose from Files",
-        systemImage: "folder"
-      ) {
+      .buttonStyle(.borderedProminent)
+      Button {
         session.isChoosingFile = true
+      } label: {
+        Label(
+          "Choose from Files",
+          systemImage: "folder"
+        )
+        .fullWidth()
       }
-    } footer: {
+      .buttonStyle(.bordered)
       Text("""
         Up to \(limit) at once.
         """)
+        .font(.subheadline)
+        .foregroundStyle(.secondary)
     }
+    .font(.headline)
+    .controlSize(.large)
+    .tint(.indigo)
   }
 }

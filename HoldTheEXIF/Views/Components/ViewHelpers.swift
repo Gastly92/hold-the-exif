@@ -33,6 +33,8 @@ extension View {
   /// reach.
   func pinned() -> some View {
     buttonStyle(.borderedProminent)
+      .tint(.indigo)
+      .font(.headline)
       .controlSize(.large)
       .padding()
       .background(.bar)

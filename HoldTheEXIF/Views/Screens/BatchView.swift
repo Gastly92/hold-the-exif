@@ -61,7 +61,10 @@ struct BatchView: View {
         """,
         systemImage: "checkmark.seal.fill"
       )
-      .foregroundStyle(.green)
+      .font(.headline)
+      .listRowBackground(
+        Color.green.opacity(0.12)
+      )
     } else {
       Label(
         """
@@ -70,7 +73,10 @@ struct BatchView: View {
         """,
         systemImage: ProblemView.icon
       )
-      .foregroundStyle(.orange)
+      .font(.headline)
+      .listRowBackground(
+        Color.orange.opacity(0.12)
+      )
     }
   }
 
@@ -93,15 +99,14 @@ struct BatchView: View {
   private var saved: some View {
     if results.contains(where: \.isVideo) {
       Text("""
-        Saved as Photo 1, Video 1 and so \
-        on. Only hidden data is removed, \
-        not what's seen or heard.
+        Copies use names like Photo 1 and \
+        Video 1. Picture and sound stay \
+        unchanged.
         """)
     } else {
       Text("""
-        Saved as Photo 1, Photo 2 and so \
-        on. Only hidden data is removed, \
-        not what's visible.
+        Copies use names like Photo 1 and \
+        Photo 2. Pictures stay unchanged.
         """)
     }
   }

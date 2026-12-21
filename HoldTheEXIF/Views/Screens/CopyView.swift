@@ -44,15 +44,16 @@ struct CopyView: View {
           saved
         }
       }
-      kept
+      wrong
       rows(
         "Removed",
         kinds: report.kinds(.removed)
       )
-      wrong
+      kept
       media
     }
     .navigationTitle("Clean Copy")
+    .navigationBarTitleDisplayMode(.inline)
     .toolbar {
       StartOverButton(session: session)
     }
@@ -70,7 +71,10 @@ struct CopyView: View {
         "Checked: metadata removed",
         systemImage: "checkmark.seal.fill"
       )
-      .foregroundStyle(.green)
+      .font(.headline)
+      .listRowBackground(
+        Color.green.opacity(0.12)
+      )
     } else {
       Label(
         """
@@ -79,7 +83,10 @@ struct CopyView: View {
         """,
         systemImage: ProblemView.icon
       )
-      .foregroundStyle(.orange)
+      .font(.headline)
+      .listRowBackground(
+        Color.orange.opacity(0.12)
+      )
     }
   }
 
@@ -109,15 +116,12 @@ struct CopyView: View {
   private var saved: some View {
     if video {
       Text("""
-        Saved as \(name). Only hidden data \
-        is removed, not what's seen or \
-        heard in the video.
+        Copy: \(name). Picture and sound \
+        unchanged.
         """)
     } else {
       Text("""
-        Saved as \(name). Only hidden data \
-        is removed, not what's visible in \
-        the picture.
+        Copy: \(name). Picture unchanged.
         """)
     }
   }
