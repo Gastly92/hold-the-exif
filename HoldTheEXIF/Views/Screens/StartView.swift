@@ -33,7 +33,8 @@ struct StartView: View {
       Section {
         Label(
           """
-          Nothing leaves your iPhone.
+          Cleaned on your iPhone. Nothing \
+          is uploaded.
           """,
           systemImage: "lock"
         )
