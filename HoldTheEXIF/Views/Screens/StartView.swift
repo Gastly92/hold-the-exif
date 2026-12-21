@@ -78,19 +78,24 @@ struct StartView: View {
           .offset(x: -10, y: 12)
       }
       .rotationEffect(.degrees(-8))
+      .accessibilityHidden(true)
       .overlay(
         alignment: .bottomTrailing
       ) {
-        Image(systemName: "sparkles")
-          .font(.title.bold())
-          .foregroundStyle(.indigo)
-          .padding(8)
-          .background(
-            .background, in: Circle()
-          )
+        sparkle
       }
-      .accessibilityHidden(true)
       .padding(.vertical, 26)
+  }
+
+  private var sparkle: some View {
+    Image(systemName: "sparkles")
+      .accessibilityHidden(true)
+      .font(.title.bold())
+      .foregroundStyle(.indigo)
+      .padding(8)
+      .background(
+        .background, in: Circle()
+      )
   }
 
   private var introduction: some View {
@@ -112,24 +117,28 @@ struct StartView: View {
     Opening.batchLimit
   }
 
+  private var photos: some View {
+    PhotosPicker(
+      selection: $session.photoItems,
+      maxSelectionCount: limit,
+      selectionBehavior: .ordered,
+      matching: .any(
+        of: [.images, .videos]
+      ),
+      preferredItemEncoding: .current
+    ) {
+      Label(
+        "Choose from Photos",
+        systemImage: "photo.on.rectangle"
+      )
+      .fullWidth()
+    }
+    .buttonStyle(.borderedProminent)
+  }
+
   private var choose: some View {
     VStack(spacing: 12) {
-      PhotosPicker(
-        selection: $session.photoItems,
-        maxSelectionCount: limit,
-        selectionBehavior: .ordered,
-        matching: .any(
-          of: [.images, .videos]
-        ),
-        preferredItemEncoding: .current
-      ) {
-        Label(
-          "Choose from Photos",
-          systemImage: "photo.on.rectangle"
-        )
-        .fullWidth()
-      }
-      .buttonStyle(.borderedProminent)
+      photos
       Button {
         session.isChoosingFile = true
       } label: {
