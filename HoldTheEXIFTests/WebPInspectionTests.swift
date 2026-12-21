@@ -128,6 +128,105 @@ final class WebPInspectionTests: XCTestCase {
     )
   }
 
+  /// An animation's frame with another
+  /// app's chunk inside, after its head.
+  private func frame(
+    _ extra: [Chunk]
+  ) -> Chunk {
+    let head = [UInt8](
+      repeating: 0, count: 16
+    )
+    let inside = [WebPMaker.pixels] + extra
+    return Chunk(
+      type: "ANMF",
+      data: head + inside.flatMap(\.bytes)
+    )
+  }
+
+  /// What other apps put inside an
+  /// animation's frames is found, and
+  /// isn't in the copy.
+  func testCleansInsideFrames() throws {
+    let secret = Array("Private".utf8)
+    let note = Chunk(
+      type: "note", data: secret
+    )
+    let start = [
+      // Animated.
+      WebPMaker.header(0x02),
+      Chunk(
+        type: "ANIM",
+        data: [0, 0, 0, 0, 0, 0]
+      ),
+    ]
+    let file = WebPFile(
+      chunks: start + [
+        frame([note]), frame([note]),
+      ]
+    )
+    let before = try Opening.inspect(
+      file.bytes
+    )
+    .get()
+    XCTAssertEqual(
+      before.findings,
+      [
+        Finding(
+          kind: .otherData, detail: .count(2)
+        ),
+      ]
+    )
+    let copy = Cleaner.bytes(of: before)
+    XCTAssertEqual(
+      try WebPFile(bytes: copy),
+      WebPFile(
+        chunks: start + [
+          frame([]), frame([]),
+        ]
+      )
+    )
+    XCTAssertNil(
+      copy.firstRange(of: secret)
+    )
+    let after = try Opening.inspect(copy)
+      .get()
+    XCTAssertTrue(after.findings.isEmpty)
+    XCTAssertTrue(
+      Report(before: before, after: after)
+        .isClean
+    )
+  }
+
+  /// A frame that's cut short, has no
+  /// pixels, or whose chunks can't be
+  /// read: nothing the app can clean.
+  func testNeedsFramesItCanRead() {
+    let pixels = WebPMaker.pixels
+    let head = [UInt8](
+      repeating: 0, count: 16
+    )
+    let frames = [
+      Chunk(type: "ANMF", data: [0, 0]),
+      Chunk(type: "ANMF", data: head),
+      Chunk(
+        type: "ANMF",
+        data: head + pixels.bytes + [1, 2, 3]
+      ),
+    ]
+    for bad in frames {
+      let file = WebPFile(chunks: [
+        WebPMaker.header(0x02),
+        frame([]),
+        bad,
+      ])
+      XCTAssertFalse(file.hasPicture)
+      XCTAssertEqual(
+        Opening.inspect(file.bytes),
+        .failure(.damaged)
+      )
+    }
+  }
+
   /// Too many pixels to check quickly.
   func testRefusesAHugePicture() {
     let header = Chunk(

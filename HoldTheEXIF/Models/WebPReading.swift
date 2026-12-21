@@ -56,17 +56,22 @@ extension Inspection.Reading {
     }
     exif = found
     turn = found?.orientation ?? 1
+    // Other apps' chunks, in the file or
+    // inside an animation's frames.
+    let extras = chunks.flatMap(\.extras)
     counts = [
       .xmp: count(.xmp),
       .colorProfile: count(.colorProfile),
-      .otherData: count(.otherApp),
+      .otherData: count(.otherApp)
+        + extras.count,
     ]
     notes = [:]
     // The header's EXIF and XMP flags
-    // aren't part of the picture.
+    // aren't part of the picture, nor
+    // what else a frame holds.
     picture = .webp(
       chunks.filter { Role($0) == .image }
-        .map { $0.marked(exif: false) }
+        .map { $0.marked(exif: false).bare }
         .flatMap(\.bytes)
     )
     profiles = chunks
@@ -79,8 +84,10 @@ extension Inspection.Reading {
 extension Cleaner {
   /// `file` with only the chunks needed to
   /// show it as it was (`Role.isNeeded`),
-  /// nothing after its end, and a header
-  /// that says so. A turned picture gets
+  /// nothing after its end, a header that
+  /// says so, and only pixels and
+  /// transparency in an animation's
+  /// frames. A turned picture gets
   /// an EXIF chunk holding only its
   /// orientation, so it stays upright.
   static func clean(
@@ -89,7 +96,9 @@ extension Cleaner {
     let turn = Inspection(webp: file).turn
     let kept = file.chunks
       .filter { Role($0).isNeeded }
-      .map { $0.marked(exif: turn != 1) }
+      .map {
+        $0.marked(exif: turn != 1).bare
+      }
     guard turn != 1 else {
       return WebPFile(chunks: kept)
     }

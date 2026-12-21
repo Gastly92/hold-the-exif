@@ -7,24 +7,37 @@ enum When {
   /// a file's date names no place.
   private static let zone = TimeZone.gmt
 
+  /// How EXIF writes a date and time,
+  /// each digit as 0.
+  private static let exif =
+    "0000:00:00 00:00:00"
+  /// How ISO 8601 does, up to its seconds.
+  private static let iso =
+    "0000-00-00T00:00:00"
+  /// What ISO 8601 says of the time zone
+  /// after that, if anything.
+  private static let zones: Set = [
+    "", "Z", "+00", "-00", "+0000",
+    "-0000", "+00:00", "-00:00",
+  ]
+
   /// `text` as a date and time in the
   /// phone's language (e.g. "Jan 15, 2026
-  /// at 9:41 AM"), if it's written as
-  /// EXIF ("2026:01:15 09:41:00") or ISO
-  /// 8601 ("2026-01-15T09:41:00+0100")
-  /// does; otherwise as it is.
+  /// at 9:41 AM"), if all of it is
+  /// written as EXIF ("2026:01:15
+  /// 09:41:00") or ISO 8601
+  /// ("2026-01-15T09:41:00.5+01:00")
+  /// does and names a real date and
+  /// time; otherwise as it is.
   static func shown(
     _ text: String
   ) -> String {
-    let parts = text.split {
-      !$0.isASCII || !$0.isNumber
+    let numbers = text.split {
+      !$0.isNumber
     }
-    let sizes = parts.prefix(5).map(\.count)
-    let numbers = parts.prefix(5)
-      .compactMap { Int($0) }
-    guard sizes == [4, 2, 2, 2, 2],
-      text.first?.isNumber == true,
-      numbers.count == 5
+    .prefix(6)
+    .compactMap { Int($0) }
+    guard isDate(text), numbers.count == 6
     else { return text }
     var calendar = Calendar(
       identifier: .gregorian
@@ -36,7 +49,8 @@ enum When {
       month: numbers[1],
       day: numbers[2],
       hour: numbers[3],
-      minute: numbers[4]
+      minute: numbers[4],
+      second: numbers[5]
     )
     guard written.isValidDate,
       let date = written.date
@@ -48,5 +62,29 @@ enum When {
         timeZone: zone
       )
     )
+  }
+
+  /// Whether all of `text` is shaped as
+  /// EXIF or ISO 8601 writes a date and
+  /// time (ISO 8601 with or without a
+  /// fraction of a second and a zone).
+  private static func isDate(
+    _ text: String
+  ) -> Bool {
+    let shape = String(text.map {
+      $0.isASCII && $0.isNumber ? "0" : $0
+    })
+    guard shape != exif else {
+      return true
+    }
+    guard shape.hasPrefix(iso) else {
+      return false
+    }
+    var rest = shape.dropFirst(iso.count)
+    if rest.hasPrefix(".0") {
+      rest = rest.dropFirst()
+        .drop { $0 == "0" }
+    }
+    return zones.contains(String(rest))
   }
 }

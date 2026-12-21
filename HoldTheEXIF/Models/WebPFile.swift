@@ -21,10 +21,10 @@ struct WebPFile: Equatable {
     let data: [UInt8]
   }
 
-  /// Chunks holding pixels: lossy,
-  /// lossless, or an animation's frame.
-  private static let pixelTypes: Set = [
-    "VP8 ", "VP8L", "ANMF",
+  /// Chunks holding pixels: lossy or
+  /// lossless.
+  static let pixelTypes: Set = [
+    "VP8 ", "VP8L",
   ]
 
   /// Every chunk, in order.
@@ -49,30 +49,48 @@ struct WebPFile: Equatable {
     let end = 8 + Little(bytes).number(4)
     guard end >= 12, end <= bytes.count
     else { throw Failure.damaged }
-    var spot = 12
+    chunks = try Self.chunks(
+      in: bytes, from: 12, upTo: end
+    )
+    trailer = Array(bytes[end...])
+  }
+
+  /// The chunks in `bytes` from `start`
+  /// up to `end`, in order.
+  static func chunks(
+    in bytes: [UInt8],
+    from start: Int,
+    upTo end: Int
+  ) throws -> [Chunk] {
+    var spot = start
     var found: [Chunk] = []
     while spot < end {
-      let (chunk, next) = try Self.chunk(
+      let (chunk, next) = try chunk(
         at: spot, in: bytes, upTo: end
       )
       spot = next
       found.append(chunk)
     }
-    chunks = found
-    trailer = Array(bytes[end...])
+    return found
   }
 
   /// Whether there's a picture the app can
   /// show: a size it can read, and pixel
-  /// data. Only an extended file (VP8X
-  /// first) holds more than its pixels.
+  /// data, in the file or in every frame
+  /// of an animation. Only an extended
+  /// file (VP8X first) holds more than its
+  /// pixels.
   var hasPicture: Bool {
     let extended = chunks.first?.type
       == "VP8X"
-    let drawn = chunks.contains {
-      Self.pixelTypes.contains($0.type)
+    let frames = chunks.filter {
+      $0.type == "ANMF"
     }
-    return sides != nil && drawn
+    let moving = !frames.isEmpty
+      && frames.allSatisfy(\.isFrame)
+    let still = frames.isEmpty
+      && chunks.contains(where: \.hasPixels)
+    return sides != nil && (still || moving)
       && (extended || chunks.count == 1)
   }
 
@@ -171,6 +189,56 @@ struct WebPFile: Equatable {
 }
 
 extension WebPFile.Chunk {
+  /// Whether it holds pixels itself.
+  var hasPixels: Bool {
+    WebPFile.pixelTypes.contains(type)
+  }
+
+  /// The chunks inside an animation's
+  /// frame (ANMF), after its place, size
+  /// and timing in 16 bytes: its pixels,
+  /// transparency, and whatever else was
+  /// put there. Nil if it isn't a frame,
+  /// or they can't be read.
+  var inside: [Self]? {
+    guard type == "ANMF", data.count >= 16
+    else { return nil }
+    return try? WebPFile.chunks(
+      in: data, from: 16, upTo: data.count
+    )
+  }
+
+  /// Whether it's a frame with pixels.
+  var isFrame: Bool {
+    inside?.contains(where: \.hasPixels)
+      == true
+  }
+
+  /// What a frame holds besides its
+  /// pixels and transparency: nothing
+  /// WebP defines.
+  var extras: [Self] {
+    (inside ?? []).filter {
+      !$0.hasPixels && $0.type != "ALPH"
+    }
+  }
+
+  /// A frame without its `extras`; any
+  /// other chunk as it is.
+  var bare: Self {
+    guard let inside else {
+      return self
+    }
+    let kept = inside.filter {
+      $0.hasPixels || $0.type == "ALPH"
+    }
+    let head = Array(data.prefix(16))
+    return Self(
+      type: type,
+      data: head + kept.flatMap(\.bytes)
+    )
+  }
+
   /// The chunk as stored: its type, size
   /// and data, padded to an even size.
   var bytes: [UInt8] {
