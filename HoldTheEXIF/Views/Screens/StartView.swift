@@ -131,7 +131,7 @@ struct StartView: View {
         "Choose from Photos",
         systemImage: "photo.on.rectangle"
       )
-      .fullWidth()
+      .frame(maxWidth: .infinity)
     }
     .buttonStyle(.borderedProminent)
   }
