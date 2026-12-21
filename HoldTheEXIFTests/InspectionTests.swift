@@ -28,7 +28,9 @@ final class InspectionTests: XCTestCase {
     }
     XCTAssertEqual(
       detail(.date),
-      .text("2026:01:15 09:41:00")
+      .text(
+        When.shown("2026:01:15 09:41:00")
+      )
     )
     XCTAssertEqual(
       detail(.camera),

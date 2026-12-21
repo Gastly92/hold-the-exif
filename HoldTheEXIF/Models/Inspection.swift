@@ -106,24 +106,26 @@ struct Inspection: Equatable {
     case jpeg(JPEGFile)
     case heif(HEIFFile)
     case png(PNGFile)
+    case webp(WebPFile)
     /// A video, and where it's saved.
     case video(VideoFile, URL)
   }
 
   /// A picture as stored: a JPEG's tables,
   /// frame and scans, a HEIF picture, or a
-  /// PNG's picture chunks.
+  /// PNG's or WebP's picture chunks.
   enum Stored: Equatable {
     case jpeg([UInt8])
     case heif(HEIFFile.Picture)
     case png([UInt8])
+    case webp([UInt8])
     /// A video's fingerprint
     /// (`VideoFile.fingerprint`).
     case video([UInt8])
   }
 
   /// One segment (JPEG), item or box
-  /// (HEIF) or chunk (PNG), for the
+  /// (HEIF) or chunk (PNG, WebP), for the
   /// technical view.
   struct Part: Equatable {
     /// Its standard short name, e.g. "APP1"
@@ -203,6 +205,10 @@ struct Inspection: Equatable {
     self.init(.png(png), Reading(png))
   }
 
+  init(webp: WebPFile) {
+    self.init(.webp(webp), Reading(webp))
+  }
+
   /// A video at `url`, read as `file`, with
   /// its picture and sound's fingerprint.
   init(
@@ -253,6 +259,8 @@ struct Inspection: Equatable {
       .heic
     case .png:
       .png
+    case .webp:
+      .webp
     case .video:
       .video
     }

@@ -44,7 +44,7 @@ uploading) runs in CI.
   sample. Parsing and cleaning are in
   `Models/` (`JPEGFile` segments,
   `HEIFFile` items and boxes, `PNGFile`
-  chunks, `TIFF`/
+  and `WebPFile` chunks, `TIFF`/
   `Exif` fields, `Inspection` kinds,
   `Cleaner`, `Report`), the flow
   in `Support/Session.swift` (pick,
@@ -53,7 +53,9 @@ uploading) runs in CI.
   synthetic photos tests and screens use
   (`SampleHEIC` the HEIC ones, from a
   48 × 32 libheif file; `SamplePNG`
-  the PNGs, drawn in code).
+  the PNGs, drawn in code; the tests'
+  `WebPMaker` the WebPs, from a 48 × 32
+  libwebp file).
   Videos (MOV/MP4) are read in parts
   (`ByteSource`, `FileBytes`), never
   whole: `VideoFile` boxes,

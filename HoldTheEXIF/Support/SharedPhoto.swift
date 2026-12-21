@@ -13,7 +13,7 @@ struct SharedPhoto: PhotoSource {
   /// image, opened to say it isn't
   /// supported.
   private static let types: [UTType] = [
-    .heic, .jpeg, .png, .image,
+    .heic, .jpeg, .png, .webP, .image,
   ]
 
   /// Part of a Live Photo's type names
