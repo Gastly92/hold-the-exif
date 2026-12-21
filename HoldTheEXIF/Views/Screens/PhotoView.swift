@@ -227,10 +227,7 @@ struct PhotoView: View {
       )
       .fullWidth()
     }
-    .buttonStyle(.borderedProminent)
-    .controlSize(.large)
     .disabled(session.isCopying)
-    .padding()
-    .background(.bar)
+    .pinned()
   }
 }

@@ -23,9 +23,10 @@ struct BatchView: View {
     List {
       Section {
         verdict
-      }
-      if !passed.isEmpty {
-        share
+      } footer: {
+        if !passed.isEmpty {
+          saved
+        }
       }
       Section(heading) {
         ForEach(results, id: \.number) {
@@ -36,6 +37,11 @@ struct BatchView: View {
     .navigationTitle("Clean Copies")
     .toolbar {
       StartOverButton(session: session)
+    }
+    .safeAreaInset(edge: .bottom) {
+      if !passed.isEmpty {
+        share
+      }
     }
   }
 
@@ -70,24 +76,30 @@ struct BatchView: View {
     }
   }
 
+  /// The main action, always in reach at
+  /// the bottom of the screen.
   private var share: some View {
-    Section {
-      ShareLink(items: passed) {
-        Label(
-          "Share or Save Copies",
-          systemImage: "square.and.arrow.up"
-        )
-      }
-    } footer: {
-      Text("""
-        Each is saved by its number, such \
-        as Photo 1 or Video 2, without its \
-        file name. Each check covers the \
-        data in the file, not what's \
-        visible in the picture. Your \
-        originals stay as they were.
-        """)
+    ShareLink(items: passed) {
+      Label(
+        "Share or Save Copies",
+        systemImage: "square.and.arrow.up"
+      )
+      .fullWidth()
     }
+    .pinned()
+  }
+
+  /// What the copies are saved as, and
+  /// what each check covers.
+  private var saved: some View {
+    Text("""
+      Each is saved by its number, such \
+      as Photo 1 or Video 2, without its \
+      file name. Each check covers the \
+      data in the file, not what's \
+      visible in the picture. Your \
+      originals stay as they were.
+      """)
   }
 
   @ViewBuilder

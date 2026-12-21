@@ -39,9 +39,10 @@ struct CopyView: View {
         if let drawing = copy.drawing {
           Preview(drawing)
         }
-      }
-      if report.isClean {
-        share
+      } footer: {
+        if report.isClean {
+          saved
+        }
       }
       kept
       rows(
@@ -55,6 +56,11 @@ struct CopyView: View {
     .navigationTitle("Clean Copy")
     .toolbar {
       StartOverButton(session: session)
+    }
+    .safeAreaInset(edge: .bottom) {
+      if report.isClean {
+        share
+      }
     }
   }
 
@@ -88,32 +94,39 @@ struct CopyView: View {
     )
   }
 
+  /// The main action, always in reach at
+  /// the bottom of the screen.
   private var share: some View {
-    Section {
-      ShareLink(item: copy.url) {
-        Label(
-          "Share or Save Copy",
-          systemImage: "square.and.arrow.up"
-        )
-      }
-    } footer: {
-      if video {
-        Text("""
-          Saved as \(name), without the \
-          video's file name. The check \
-          covers the data listed here, not \
-          what can be seen or heard in it. \
-          Your original stays as it was.
-          """)
-      } else {
-        Text("""
-          Saved as \(name), without the \
-          photo's file name. The check \
-          covers the data listed here, not \
-          what's visible in the picture. \
-          Your original stays as it was.
-          """)
-      }
+    ShareLink(item: copy.url) {
+      Label(
+        "Share or Save Copy",
+        systemImage: "square.and.arrow.up"
+      )
+      .fullWidth()
+    }
+    .pinned()
+  }
+
+  /// What the copy is saved as, and what
+  /// the check covers.
+  @ViewBuilder
+  private var saved: some View {
+    if video {
+      Text("""
+        Saved as \(name), without the \
+        video's file name. The check \
+        covers the data listed here, not \
+        what can be seen or heard in it. \
+        Your original stays as it was.
+        """)
+    } else {
+      Text("""
+        Saved as \(name), without the \
+        photo's file name. The check \
+        covers the data listed here, not \
+        what's visible in the picture. \
+        Your original stays as it was.
+        """)
     }
   }
 
