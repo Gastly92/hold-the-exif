@@ -88,50 +88,41 @@ enum Problem: Error, Equatable {
     case .damaged:
       String(localized: """
         Part of the file is missing or \
-        malformed, so it can't be checked. \
-        Nothing was changed.
+        malformed.
         """)
     case .tooLarge:
       String(localized: """
-        Hold the EXIF opens photos up to \
+        Photos can be up to \
         \(Opening.limitText) and \
-        \(Opening.megapixels) megapixels. \
-        Nothing was changed.
+        \(Opening.megapixels) megapixels.
         """)
     case .unknownPart:
       String(localized: """
-        This HEIC needs a part Hold the \
-        EXIF doesn't know to show its \
-        picture, so a clean copy couldn't \
-        be checked. Nothing was changed.
+        This HEIC has a part Hold the EXIF \
+        doesn't know, so a copy couldn't be \
+        checked.
         """)
     case .livePhoto:
       String(localized: """
-        It was shared without a still \
-        picture to clean. Choose it in Hold \
-        the EXIF from Photos instead. \
-        Nothing was changed.
+        It was shared without its still \
+        picture. Open Hold the EXIF and \
+        choose it from Photos.
         """)
     case .damagedVideo:
       String(localized: """
-        Its structure couldn't be read, so \
-        it can't be checked. Hold the EXIF \
-        works with MOV and MP4 videos as \
-        cameras and phones save them. \
-        Nothing was changed.
+        Its structure couldn't be read. \
+        Hold the EXIF opens MOV and MP4 \
+        videos from cameras and phones.
         """)
     case .videoTooLarge:
       String(localized: """
-        Hold the EXIF opens videos up to \
-        \(Opening.videoLimitText). Nothing \
-        was changed.
+        Videos can be up to \
+        \(Opening.videoLimitText).
         """)
     case .tooMany:
       String(localized: """
-        Hold the EXIF cleans up to \
-        \(Opening.batchLimit) photos and \
-        videos at a time. Choose fewer and \
-        try again. Nothing was changed.
+        Choose up to \(Opening.batchLimit) \
+        photos and videos at a time.
         """)
     case .unreadable:
       String(localized: """
@@ -140,16 +131,13 @@ enum Problem: Error, Equatable {
         """)
     case .notSaved:
       String(localized: """
-        The copy couldn't be saved on your \
-        iPhone. Free up some storage and \
-        try again. Your photo wasn't \
-        changed.
+        The copy couldn't be saved. Free up \
+        some storage and try again.
         """)
     case .unchecked:
       String(localized: """
         The copy couldn't be read back to \
-        check it, so it isn't offered. \
-        Your photo wasn't changed.
+        check it.
         """)
     }
   }
@@ -166,15 +154,13 @@ enum Problem: Error, Equatable {
     }
     guard let name = kind.name else {
       return String(localized: """
-        This file type isn't supported. \
-        Hold the EXIF works with JPEG, \
-        HEIC, PNG and WebP photos for now.
+        Hold the EXIF doesn't open this \
+        file type yet.
         """)
     }
     return String(localized: """
-      This is a \(name) file. Hold the EXIF \
-      works with JPEG, HEIC, PNG and WebP \
-      photos for now.
+      Hold the EXIF doesn't open \(name) \
+      files yet.
       """)
   }
 }

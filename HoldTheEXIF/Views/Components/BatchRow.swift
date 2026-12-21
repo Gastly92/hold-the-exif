@@ -23,8 +23,8 @@ struct BatchRow: View {
         note
         if cleaned.isLive {
           Text("""
-            A still photo: the motion isn't \
-            included.
+            A still photo, without the \
+            motion.
             """)
         }
       }
@@ -63,8 +63,7 @@ struct BatchRow: View {
       Text(cleaned.summary)
     } else {
       Text("""
-        Didn't pass the check, so it isn't \
-        offered.
+        Didn't pass the check
         """)
     }
   }

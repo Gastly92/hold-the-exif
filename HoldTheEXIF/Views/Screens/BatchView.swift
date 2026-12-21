@@ -57,8 +57,7 @@ struct BatchView: View {
     if passed.count == results.count {
       Label(
         """
-        Checked: metadata removed from \
-        every copy
+        Checked: metadata removed
         """,
         systemImage: "checkmark.seal.fill"
       )
@@ -66,9 +65,8 @@ struct BatchView: View {
     } else {
       Label(
         """
-        Some have no copy that passed \
-        the check, so only the others are \
-        offered.
+        Some didn't pass the check. Only \
+        the rest can be shared.
         """,
         systemImage: ProblemView.icon
       )
@@ -93,12 +91,9 @@ struct BatchView: View {
   /// what each check covers.
   private var saved: some View {
     Text("""
-      Each is saved by its number, such \
-      as Photo 1 or Video 2, without its \
-      file name. Each check covers the \
-      data in the file, not what's \
-      visible in the picture. Your \
-      originals stay as they were.
+      Saved as Photo 1, Video 1 and so on. \
+      Only hidden data is removed, not \
+      what's visible.
       """)
   }
 

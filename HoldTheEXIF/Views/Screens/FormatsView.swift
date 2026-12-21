@@ -24,8 +24,8 @@ struct FormatsView: View {
         )
         Label(
           """
-          A Live Photo's clean copy is a \
-          still photo, without the motion.
+          A Live Photo's copy is a still \
+          photo.
           """,
           systemImage: "livephoto"
         )
@@ -48,9 +48,8 @@ struct FormatsView: View {
       Section("Several at Once") {
         Label(
           """
-          Choose up to \
-          \(Opening.batchLimit) photos and \
-          videos to clean them together.
+          Up to \(Opening.batchLimit) \
+          photos and videos at once.
           """,
           systemImage: "square.stack"
         )
@@ -58,8 +57,8 @@ struct FormatsView: View {
       Section("From Other Apps") {
         Label(
           """
-          Share photos and videos to Hold \
-          the EXIF from Photos or Files.
+          Share to Hold the EXIF from \
+          Photos or Files.
           """,
           systemImage: "square.and.arrow.up"
         )
