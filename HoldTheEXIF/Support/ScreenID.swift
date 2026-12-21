@@ -13,7 +13,8 @@
 /// fails if a view in `Views/Screens/` isn't
 /// shown there.
 enum ScreenID: String, CaseIterable {
-  case start, opening, openingVideo
+  case start, formats, opening
+  case openingVideo
   case photo, plainPhoto, turned, details
   case copy, unchecked
   case heicPhoto, heicCopy, heicDetails

@@ -21,6 +21,16 @@ struct PhotoView: View {
     photo.inspection.findings
   }
 
+  /// What can show who or where.
+  private var sensitive: [Finding] {
+    found.filter(\.kind.isSensitive)
+  }
+
+  /// Everything else found.
+  private var others: [Finding] {
+    found.filter { !$0.kind.isSensitive }
+  }
+
   /// The video, if it's one.
   private var video: VideoFile? {
     photo.inspection.video
@@ -33,34 +43,80 @@ struct PhotoView: View {
       ? "In this photo" : "In this video"
   }
 
+  /// The rest's heading, after what's
+  /// sensitive.
+  private var also: LocalizedStringKey {
+    video == nil
+      ? "Also in this photo"
+      : "Also in this video"
+  }
+
   private var title: LocalizedStringKey {
     video == nil ? "Photo" : "Video"
   }
 
   var body: some View {
     List {
+      summary
       about
-      Section(heading) {
-        if found.isEmpty {
-          Text("""
-            Nothing found: no location, \
-            dates, camera details or other \
-            metadata.
-            """)
+      if !sensitive.isEmpty {
+        Section(
+          "Can show who or where you are"
+        ) {
+          rows(sensitive)
         }
-        ForEach(found, id: \.kind) {
-          KindRow(
-            kind: $0.kind,
-            detail: $0.detail
-          )
+      }
+      if !others.isEmpty || found.isEmpty {
+        Section(
+          sensitive.isEmpty ? heading : also
+        ) {
+          if found.isEmpty {
+            Text("""
+              Nothing found: no location, \
+              dates, camera details or \
+              other metadata.
+              """)
+          }
+          rows(others)
         }
       }
       details
-      clean
     }
     .navigationTitle(title)
     .toolbar {
       StartOverButton(session: session)
+    }
+    .safeAreaInset(edge: .bottom) {
+      clean
+    }
+  }
+
+  /// What a clean copy removes, in one
+  /// line, if anything.
+  @ViewBuilder
+  private var summary: some View {
+    if let text = photo.inspection.summary {
+      Section {
+        Label {
+          Text(verbatim: text)
+        } icon: {
+          Image(systemName: "eye")
+        }
+        .font(.headline)
+      }
+    }
+  }
+
+  /// A row for each of `findings`.
+  private func rows(
+    _ findings: [Finding]
+  ) -> some View {
+    ForEach(findings, id: \.kind) {
+      KindRow(
+        kind: $0.kind,
+        detail: $0.detail,
+        flagged: $0.kind.isSensitive
+      )
     }
   }
 
@@ -138,18 +194,6 @@ struct PhotoView: View {
           systemImage: "info.circle"
         )
       }
-    }
-  }
-
-  private var clean: some View {
-    Section {
-      Button(
-        "Make Clean Copy",
-        systemImage: "sparkles"
-      ) {
-        session.clean()
-      }
-      .disabled(session.isCopying)
     } footer: {
       if video == nil {
         Text("""
@@ -169,5 +213,24 @@ struct PhotoView: View {
           """)
       }
     }
+  }
+
+  /// The main action, always in reach at
+  /// the bottom of the screen.
+  private var clean: some View {
+    Button {
+      session.clean()
+    } label: {
+      Label(
+        "Make Clean Copy",
+        systemImage: "sparkles"
+      )
+      .fullWidth()
+    }
+    .buttonStyle(.borderedProminent)
+    .controlSize(.large)
+    .disabled(session.isCopying)
+    .padding()
+    .background(.bar)
   }
 }

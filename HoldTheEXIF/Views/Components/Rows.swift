@@ -7,23 +7,35 @@ struct KindRow: View {
   let kind: Kind
   let detail: Detail?
   let note: String?
+  /// Whether its icon stands out, as
+  /// something sensitive.
+  let flagged: Bool
 
   init(
     kind: Kind,
     detail: Detail? = nil,
-    note: String? = nil
+    note: String? = nil,
+    flagged: Bool = false
   ) {
     self.kind = kind
     self.detail = detail
     self.note = note
+    self.flagged = flagged
+  }
+
+  /// The icon's color.
+  private var tint: Color {
+    flagged ? .orange : .accentColor
   }
 
   var body: some View {
     VStack(alignment: .leading, spacing: 4) {
-      Label(
-        kind.title,
-        systemImage: kind.icon
-      )
+      Label {
+        Text(kind.title)
+      } icon: {
+        Image(systemName: kind.icon)
+          .foregroundStyle(tint)
+      }
       Group {
         if let detail {
           shown(detail)
@@ -110,10 +122,7 @@ struct StartOverButton: View {
   }
 
   var body: some View {
-    Button(
-      "Choose Another",
-      systemImage: "arrow.uturn.backward"
-    ) {
+    Button("Start Over") {
       session.startOver()
     }
   }

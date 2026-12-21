@@ -184,7 +184,7 @@ final class PickingTests: XCTestCase {
   }
 
   /// A slow Photos pick that finishes after
-  /// a newer pick, or after Choose Another,
+  /// a newer pick, or after Start Over,
   /// changes nothing.
   func testIgnoresLatePicks() async throws {
     let session = Session(store: exports)
