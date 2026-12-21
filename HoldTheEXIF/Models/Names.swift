@@ -76,15 +76,12 @@ extension Kind {
     switch self {
     case .orientation:
       String(localized: """
-        Kept so the picture stays the \
-        right way up. Nothing else is kept \
-        with it.
+        Kept so the picture stays upright.
         """)
     case .colorProfile:
       String(localized: """
-        Kept so colors look the same. A \
-        color profile can hold text, such \
-        as who made it.
+        Kept so colors look the same. It \
+        can name who made it.
         """)
     default:
       nil

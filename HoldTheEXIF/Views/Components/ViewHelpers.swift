@@ -26,4 +26,15 @@ extension View {
       alignment: alignment
     )
   }
+
+  /// Styles a button as the screen's main
+  /// action, on a bar at the bottom
+  /// (inside `safeAreaInset`), always in
+  /// reach.
+  func pinned() -> some View {
+    buttonStyle(.borderedProminent)
+      .controlSize(.large)
+      .padding()
+      .background(.bar)
+  }
 }

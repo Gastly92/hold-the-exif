@@ -15,10 +15,8 @@ struct StartView: View {
     List {
       Section {
         Text("""
-          See what a photo carries, then \
-          share a copy without its hidden \
-          data. Your original is never \
-          changed.
+          See a photo's hidden data, and \
+          share a copy without it.
           """)
       }
       choose
@@ -35,8 +33,8 @@ struct StartView: View {
       Section {
         Label(
           """
-          Everything happens on your \
-          iPhone. Nothing is uploaded.
+          Cleaned on your iPhone. Nothing \
+          is uploaded.
           """,
           systemImage: "lock"
         )
@@ -83,8 +81,7 @@ struct StartView: View {
       }
     } footer: {
       Text("""
-        Choose up to \(limit) photos and \
-        videos at once.
+        Up to \(limit) at once.
         """)
     }
   }

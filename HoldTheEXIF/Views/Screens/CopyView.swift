@@ -39,9 +39,10 @@ struct CopyView: View {
         if let drawing = copy.drawing {
           Preview(drawing)
         }
-      }
-      if report.isClean {
-        share
+      } footer: {
+        if report.isClean {
+          saved
+        }
       }
       kept
       rows(
@@ -50,11 +51,15 @@ struct CopyView: View {
       )
       wrong
       media
-      absent
     }
     .navigationTitle("Clean Copy")
     .toolbar {
       StartOverButton(session: session)
+    }
+    .safeAreaInset(edge: .bottom) {
+      if report.isClean {
+        share
+      }
     }
   }
 
@@ -70,7 +75,7 @@ struct CopyView: View {
       Label(
         """
         This copy didn't pass the check, so \
-        it isn't offered.
+        it can't be shared.
         """,
         systemImage: ProblemView.icon
       )
@@ -80,68 +85,53 @@ struct CopyView: View {
 
   private var still: some View {
     Label(
-      """
-      A still photo: the Live Photo's \
-      motion isn't included.
-      """,
+      "A still photo, without the motion.",
       systemImage: "livephoto"
     )
   }
 
+  /// The main action, always in reach at
+  /// the bottom of the screen.
   private var share: some View {
-    Section {
-      ShareLink(item: copy.url) {
-        Label(
-          "Share or Save Copy",
-          systemImage: "square.and.arrow.up"
-        )
-      }
-    } footer: {
-      if video {
-        Text("""
-          Saved as \(name), without the \
-          video's file name. The check \
-          covers the data listed here, not \
-          what can be seen or heard in it. \
-          Your original stays as it was.
-          """)
-      } else {
-        Text("""
-          Saved as \(name), without the \
-          photo's file name. The check \
-          covers the data listed here, not \
-          what's visible in the picture. \
-          Your original stays as it was.
-          """)
-      }
+    ShareLink(item: copy.url) {
+      Label(
+        "Share or Save Copy",
+        systemImage: "square.and.arrow.up"
+      )
+      .fullWidth()
+    }
+    .pinned()
+  }
+
+  /// What the copy is saved as, and what
+  /// the check covers.
+  @ViewBuilder
+  private var saved: some View {
+    if video {
+      Text("""
+        Saved as \(name). Only hidden data \
+        is removed, not what's seen or \
+        heard in the video.
+        """)
+    } else {
+      Text("""
+        Saved as \(name). Only hidden data \
+        is removed, not what's visible in \
+        the picture.
+        """)
     }
   }
 
   /// Whether the picture (and a video's
   /// sound) is unchanged.
-  @ViewBuilder
   private var media: some View {
-    if video {
-      Section {
+    Section {
+      if video {
         LabeledContent("Video and sound") {
           picture
         }
-      } footer: {
-        Text("""
-          The video's picture and sound \
-          data are compared byte for byte \
-          with the original's.
-          """)
-      }
-    } else {
-      Section {
+      } else {
         LabeledContent("Picture") { picture }
-      } footer: {
-        Text("""
-          The picture's compressed data is \
-          compared byte for byte with the \
-          photo's.
-          """)
       }
     }
   }
@@ -187,22 +177,9 @@ struct CopyView: View {
   @ViewBuilder
   private var picture: some View {
     if report.sameImage {
-      Text("Unchanged, not re-encoded")
+      Text("Unchanged")
     } else {
       Text("Changed")
-    }
-  }
-
-  @ViewBuilder
-  private var absent: some View {
-    let kinds = report.kinds(.absent)
-    if !kinds.isEmpty {
-      Section("Not in the Photo") {
-        Text(
-          kinds.map(\.title)
-            .formatted(.list(type: .and))
-        )
-      }
     }
   }
 

@@ -23,9 +23,10 @@ struct BatchView: View {
     List {
       Section {
         verdict
-      }
-      if !passed.isEmpty {
-        share
+      } footer: {
+        if !passed.isEmpty {
+          saved
+        }
       }
       Section(heading) {
         ForEach(results, id: \.number) {
@@ -36,6 +37,11 @@ struct BatchView: View {
     .navigationTitle("Clean Copies")
     .toolbar {
       StartOverButton(session: session)
+    }
+    .safeAreaInset(edge: .bottom) {
+      if !passed.isEmpty {
+        share
+      }
     }
   }
 
@@ -51,8 +57,7 @@ struct BatchView: View {
     if passed.count == results.count {
       Label(
         """
-        Checked: metadata removed from \
-        every copy
+        Checked: metadata removed
         """,
         systemImage: "checkmark.seal.fill"
       )
@@ -60,9 +65,8 @@ struct BatchView: View {
     } else {
       Label(
         """
-        Some have no copy that passed \
-        the check, so only the others are \
-        offered.
+        Some didn't pass the check. Only \
+        the rest can be shared.
         """,
         systemImage: ProblemView.icon
       )
@@ -70,22 +74,34 @@ struct BatchView: View {
     }
   }
 
+  /// The main action, always in reach at
+  /// the bottom of the screen.
   private var share: some View {
-    Section {
-      ShareLink(items: passed) {
-        Label(
-          "Share or Save Copies",
-          systemImage: "square.and.arrow.up"
-        )
-      }
-    } footer: {
+    ShareLink(items: passed) {
+      Label(
+        "Share or Save Copies",
+        systemImage: "square.and.arrow.up"
+      )
+      .fullWidth()
+    }
+    .pinned()
+  }
+
+  /// What the copies are saved as, and
+  /// what each check covers.
+  @ViewBuilder
+  private var saved: some View {
+    if results.contains(where: \.isVideo) {
       Text("""
-        Each is saved by its number, such \
-        as Photo 1 or Video 2, without its \
-        file name. Each check covers the \
-        data in the file, not what's \
-        visible in the picture. Your \
-        originals stay as they were.
+        Saved as Photo 1, Video 1 and so \
+        on. Only hidden data is removed, \
+        not what's seen or heard.
+        """)
+    } else {
+      Text("""
+        Saved as Photo 1, Photo 2 and so \
+        on. Only hidden data is removed, \
+        not what's visible.
         """)
     }
   }

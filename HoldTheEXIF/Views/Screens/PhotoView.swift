@@ -43,14 +43,6 @@ struct PhotoView: View {
       ? "In this photo" : "In this video"
   }
 
-  /// The rest's heading, after what's
-  /// sensitive.
-  private var also: LocalizedStringKey {
-    video == nil
-      ? "Also in this photo"
-      : "Also in this video"
-  }
-
   private var title: LocalizedStringKey {
     video == nil ? "Photo" : "Video"
   }
@@ -60,22 +52,17 @@ struct PhotoView: View {
       summary
       about
       if !sensitive.isEmpty {
-        Section(
-          "Can show who or where you are"
-        ) {
+        Section("Sensitive") {
           rows(sensitive)
         }
       }
       if !others.isEmpty || found.isEmpty {
         Section(
-          sensitive.isEmpty ? heading : also
+          sensitive.isEmpty
+            ? heading : "Other data"
         ) {
           if found.isEmpty {
-            Text("""
-              Nothing found: no location, \
-              dates, camera details or \
-              other metadata.
-              """)
+            Text("No hidden data found.")
           }
           rows(others)
         }
@@ -130,8 +117,8 @@ struct PhotoView: View {
       if photo.isLive {
         Label(
           """
-          A Live Photo: the clean copy is a \
-          still photo, without the motion.
+          Live Photo: the copy is a still \
+          photo.
           """,
           systemImage: "livephoto"
         )
@@ -197,18 +184,13 @@ struct PhotoView: View {
     } footer: {
       if video == nil {
         Text("""
-          The copy keeps the picture \
-          exactly as it is: nothing is \
-          re-encoded or resized. Your \
-          original isn't \
-          changed.
+          The copy's picture is identical. \
+          Your original isn't changed.
           """)
       } else {
         Text("""
-          The copy keeps the picture and \
-          sound exactly as they are: \
-          nothing is re-encoded. Your \
-          original isn't \
+          The copy's picture and sound are \
+          identical. Your original isn't \
           changed.
           """)
       }
@@ -227,10 +209,7 @@ struct PhotoView: View {
       )
       .fullWidth()
     }
-    .buttonStyle(.borderedProminent)
-    .controlSize(.large)
     .disabled(session.isCopying)
-    .padding()
-    .background(.bar)
+    .pinned()
   }
 }

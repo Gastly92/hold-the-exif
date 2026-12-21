@@ -21,7 +21,7 @@ final class SummaryTests: XCTestCase {
       tagged.summary,
       """
       \(count) kinds of hidden data, \
-      including where it was taken
+      including location
       """
     )
     let one = try PNGMaker.png([

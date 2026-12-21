@@ -28,7 +28,7 @@ extension Inspection {
     }
     return String(localized: """
       \(count) kinds of hidden data, \
-      including where it was taken
+      including location
       """)
   }
 }
