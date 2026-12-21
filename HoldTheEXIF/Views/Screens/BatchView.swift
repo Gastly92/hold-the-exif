@@ -94,14 +94,14 @@ struct BatchView: View {
     if results.contains(where: \.isVideo) {
       Text("""
         Saved as Photo 1, Video 1 and so \
-        on. Only hidden data is removed, not \
-        what's seen or heard.
+        on. Only hidden data is removed, \
+        not what's seen or heard.
         """)
     } else {
       Text("""
         Saved as Photo 1, Photo 2 and so \
-        on. Only hidden data is removed, not \
-        what's visible.
+        on. Only hidden data is removed, \
+        not what's visible.
         """)
     }
   }
