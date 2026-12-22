@@ -50,12 +50,13 @@ struct PhotoView: View {
   var body: some View {
     List {
       summary
-      about
+      preview
       if !sensitive.isEmpty {
         Section("Sensitive") {
           rows(sensitive)
         }
       }
+      about
       if !others.isEmpty || found.isEmpty {
         Section(
           sensitive.isEmpty
@@ -70,6 +71,7 @@ struct PhotoView: View {
       details
     }
     .navigationTitle(title)
+    .navigationBarTitleDisplayMode(.inline)
     .toolbar {
       StartOverButton(session: session)
     }
@@ -87,7 +89,9 @@ struct PhotoView: View {
         Label {
           Text(verbatim: text)
         } icon: {
-          Image(systemName: "eye")
+          Image(systemName: "eye.fill")
+            .foregroundStyle(.indigo)
+            .font(.title2)
         }
         .font(.headline)
       }
@@ -107,13 +111,9 @@ struct PhotoView: View {
     }
   }
 
-  private var about: some View {
+  private var preview: some View {
     Section {
       picture
-      LabeledContent("Type") {
-        Text(verbatim: type)
-          .testID("value.type")
-      }
       if photo.isLive {
         Label(
           """
@@ -122,6 +122,15 @@ struct PhotoView: View {
           """,
           systemImage: "livephoto"
         )
+      }
+    }
+  }
+
+  private var about: some View {
+    Section {
+      LabeledContent("Type") {
+        Text(verbatim: type)
+          .testID("value.type")
       }
       LabeledContent("Size") {
         Text(
@@ -183,16 +192,9 @@ struct PhotoView: View {
       }
     } footer: {
       if video == nil {
-        Text("""
-          The copy's picture is identical. \
-          Your original isn't changed.
-          """)
+        Text("Original photo unchanged.")
       } else {
-        Text("""
-          The copy's picture and sound are \
-          identical. Your original isn't \
-          changed.
-          """)
+        Text("Original video unchanged.")
       }
     }
   }
