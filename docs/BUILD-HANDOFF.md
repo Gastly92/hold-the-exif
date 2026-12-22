@@ -14,10 +14,10 @@ when you start and record the tag
 and commit used. Import with
 `git archive` from a separate clone.
 Check collisions with README.md,
-AGENTS.md, CLAUDE.md, and REVIEWING.md
-before extracting. Keep the project
-docs and fold app-specific guidance
-back into the generated files.
+AGENTS.md, CLAUDE.md, REVIEWING.md, and
+WORKFLOW.md before extracting. Keep the
+project docs and fold app-specific
+guidance back into the generated files.
 
 Keep the upstream import and the app
 rename in separate commits. Use:
