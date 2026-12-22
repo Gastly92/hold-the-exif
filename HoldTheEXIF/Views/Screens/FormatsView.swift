@@ -1,12 +1,14 @@
 import SwiftUI
 
 /// What the app opens: file types, size
-/// limits, and the ways to bring files in.
+/// limits, the ways to bring files in,
+/// and where to read more.
 struct FormatsView: View {
   var body: some View {
     List {
       photos
       more
+      about
     }
     .navigationTitle("Supported Files")
   }
@@ -54,14 +56,44 @@ struct FormatsView: View {
           systemImage: "square.stack"
         )
       }
-      Section("From Other Apps") {
+      Section("Without Opening the App") {
         Label(
           """
-          Share to Hold the EXIF from \
-          Photos or Files.
+          In Photos or Files, tap Share, \
+          then Hold the EXIF, to clean a \
+          photo or video right there.
           """,
           systemImage: "square.and.arrow.up"
         )
+      }
+    }
+  }
+
+  /// The privacy policy and support page.
+  private var about: some View {
+    Section("About") {
+      link(
+        "Privacy Policy",
+        icon: "hand.raised",
+        to: Pages.privacy
+      )
+      link(
+        "Help and Support",
+        icon: "questionmark.circle",
+        to: Pages.support
+      )
+    }
+  }
+
+  /// A row that opens `address` in Safari.
+  private func link(
+    _ title: LocalizedStringKey,
+    icon: String,
+    to address: String
+  ) -> some View {
+    URL(string: address).map {
+      Link(destination: $0) {
+        Label(title, systemImage: icon)
       }
     }
   }

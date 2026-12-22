@@ -103,13 +103,14 @@ struct BatchView: View {
     if results.contains(where: \.isVideo) {
       Text("""
         Copies use names like Photo 1 and \
-        Video 1. Picture and sound stay \
-        unchanged.
+        Video 1. Picture and sound are \
+        identical to the originals.
         """)
     } else {
       Text("""
         Copies use names like Photo 1 and \
-        Photo 2. Pictures stay unchanged.
+        Photo 2. Pictures are identical to \
+        the originals.
         """)
     }
   }

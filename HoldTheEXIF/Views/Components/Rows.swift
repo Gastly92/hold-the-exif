@@ -113,9 +113,12 @@ struct Preview: View {
 }
 
 /// Back to the start, to pick another
-/// photo.
+/// photo: at once if nothing is lost, else
+/// after asking, as clean copies are
+/// deleted.
 struct StartOverButton: View {
   let session: Session
+  @State private var asking = false
 
   init(session: Session) {
     self.session = session
@@ -123,7 +126,25 @@ struct StartOverButton: View {
 
   var body: some View {
     Button("Start Over") {
-      session.startOver()
+      asking = session.leave()
+    }
+    .confirmationDialog(
+      "Start over?",
+      isPresented: $asking,
+      titleVisibility: .visible
+    ) {
+      Button(
+        "Delete and Start Over",
+        role: .destructive
+      ) {
+        session.startOver()
+      }
+    } message: {
+      Text("""
+        Clean copies are deleted from Hold \
+        the EXIF. Copies you saved or \
+        shared stay.
+        """)
     }
   }
 }

@@ -35,6 +35,22 @@ final class SummaryTests: XCTestCase {
     )
   }
 
+  /// Without a location, it still says
+  /// when something sensitive is there.
+  func testSaysWhenSomeIsSensitive() throws {
+    let dated = try PNGMaker.png([
+      PNGMaker.text(
+        "tEXt",
+        "Creation Time",
+        Array("2026-01-15".utf8)
+      ),
+    ])
+    XCTAssertEqual(
+      Inspection(png: dated).summary,
+      "1 kind of sensitive hidden data"
+    )
+  }
+
   /// Nothing found, or only what's kept:
   /// no summary.
   func testSaysNothingOfWhatIsKept() throws {
@@ -62,7 +78,10 @@ final class SummaryTests: XCTestCase {
   func testKnowsWhatIsSensitive() {
     XCTAssertEqual(
       Kind.allCases.filter(\.isSensitive),
-      [.location, .identity]
+      [
+        .location, .date, .identity,
+        .thumbnail,
+      ]
     )
   }
 }

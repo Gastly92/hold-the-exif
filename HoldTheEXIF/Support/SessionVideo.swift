@@ -74,4 +74,29 @@ extension Stage {
       return nil
     }
   }
+
+  /// Whether it holds clean copies, which
+  /// Start Over deletes.
+  var holdsCopies: Bool {
+    switch self {
+    case .copy, .batch:
+      true
+    default:
+      false
+    }
+  }
+}
+
+extension Session {
+  /// Start Over, tapped: goes back at once
+  /// when nothing would be lost. Returns
+  /// whether to ask first instead, as
+  /// clean copies would be deleted.
+  func leave() -> Bool {
+    guard stage.holdsCopies else {
+      startOver()
+      return false
+    }
+    return true
+  }
 }

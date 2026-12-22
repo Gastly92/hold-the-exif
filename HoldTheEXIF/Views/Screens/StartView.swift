@@ -27,8 +27,9 @@ struct StartView: View {
         }
         Label(
           """
-          No uploads. Originals stay \
-          untouched.
+          Everything happens on this \
+          iPhone. Nothing is uploaded, and \
+          your originals are never changed.
           """,
           systemImage: "lock.fill"
         )
@@ -105,8 +106,8 @@ struct StartView: View {
         .font(.largeTitle.bold())
         .accessibilityAddTraits(.isHeader)
       Text("""
-        Inspect one photo or video, or \
-        clean several at once.
+        See what a photo or video \
+        carries, then share a clean copy.
         """)
         .foregroundStyle(.secondary)
     }
@@ -149,11 +150,6 @@ struct StartView: View {
         .fullWidth()
       }
       .buttonStyle(.bordered)
-      Text("""
-        Up to \(limit) at once.
-        """)
-        .font(.subheadline)
-        .foregroundStyle(.secondary)
     }
     .font(.headline)
     .controlSize(.large)

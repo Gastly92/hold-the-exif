@@ -2,8 +2,9 @@ import SwiftUI
 
 /// A clean copy, reopened and checked:
 /// what was removed and kept, and whether
-/// the picture is unchanged. Only a copy
-/// that passes is offered to share.
+/// the picture is still the original's.
+/// Only a copy that passes is offered to
+/// share.
 struct CopyView: View {
   let copy: Copy
   /// Whether it's a Live Photo's still.
@@ -50,7 +51,6 @@ struct CopyView: View {
         kinds: report.kinds(.removed)
       )
       kept
-      media
     }
     .navigationTitle("Clean Copy")
     .navigationBarTitleDisplayMode(.inline)
@@ -120,26 +120,14 @@ struct CopyView: View {
     if video {
       Text("""
         Copy: \(name). Picture and sound \
-        unchanged.
+        identical to the original, not \
+        re-encoded.
         """)
     } else {
       Text("""
-        Copy: \(name). Picture unchanged.
+        Copy: \(name). Picture identical \
+        to the original, not recompressed.
         """)
-    }
-  }
-
-  /// Whether the picture (and a video's
-  /// sound) is unchanged.
-  private var media: some View {
-    Section {
-      if video {
-        LabeledContent("Video and sound") {
-          picture
-        }
-      } else {
-        LabeledContent("Picture") { picture }
-      }
     }
   }
 
@@ -173,20 +161,22 @@ struct CopyView: View {
   private var wrong: some View {
     let left = report.kinds(.remaining)
     let lost = report.kinds(.lost)
-    if !left.isEmpty || !lost.isEmpty {
+    let same = report.sameImage
+    if !left.isEmpty || !lost.isEmpty
+      || !same {
       Section("Not as Expected") {
         rows(left, .remaining)
         rows(lost, .lost)
+        if !same {
+          Label(
+            """
+            Picture or sound not identical \
+            to the original
+            """,
+            systemImage: "photo"
+          )
+        }
       }
-    }
-  }
-
-  @ViewBuilder
-  private var picture: some View {
-    if report.sameImage {
-      Text("Unchanged")
-    } else {
-      Text("Changed")
     }
   }
 
