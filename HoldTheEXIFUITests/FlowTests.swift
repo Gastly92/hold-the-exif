@@ -20,7 +20,7 @@ final class FlowTests: XCTestCase {
       app.text(verdict).appears()
     )
     XCTAssertTrue(
-      app.button("Share or Save Copy").exists
+      app.button("Share").exists
     )
   }
 
@@ -29,6 +29,9 @@ final class FlowTests: XCTestCase {
   @MainActor
   func testOpensACopyFromABatch() {
     let app = App.start(screen: .batch)
+    XCTAssertTrue(
+      app.button("Share").appears()
+    )
     app.button("batch.1").tap()
     XCTAssertTrue(
       app.bar("Clean Copy").appears()

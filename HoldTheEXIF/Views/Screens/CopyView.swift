@@ -102,11 +102,14 @@ struct CopyView: View {
   private var share: some View {
     ShareLink(item: copy.url) {
       Label(
-        "Share or Save Copy",
+        "Share",
         systemImage: "square.and.arrow.up"
       )
       .fullWidth()
     }
+    .accessibilityHint(
+      "Save or send the clean copy."
+    )
     .pinned()
   }
 

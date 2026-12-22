@@ -85,11 +85,14 @@ struct BatchView: View {
   private var share: some View {
     ShareLink(items: passed) {
       Label(
-        "Share or Save Copies",
+        "Share",
         systemImage: "square.and.arrow.up"
       )
       .fullWidth()
     }
+    .accessibilityHint(
+      "Save or send the verified copies."
+    )
     .pinned()
   }
 
