@@ -1,3 +1,4 @@
+import ScreenJumps
 import SwiftUI
 import UIKit
 
@@ -11,8 +12,7 @@ struct HoldTheEXIFApp: App {
       arguments: info.arguments
     )
     // Copies left from the last run.
-    Exports().clear()
-    Videos.clear()
+    AppLaunch.reset()
     if launch.isUITesting {
       // No UIKit animations (screen pushes,
       // sheets): a tap that lands while a
@@ -23,7 +23,37 @@ struct HoldTheEXIFApp: App {
 
   var body: some Scene {
     WindowGroup {
-      ScreenHost(screen: launch.screen)
+      JumpHost(launch: launch)
     }
+  }
+}
+
+/// The app's screens from `launch`'s on.
+/// For UI tests it adds hidden buttons,
+/// one a screen, that show it afresh
+/// without relaunching the app
+/// (`screenJumps`, from the template's
+/// package): each builds a new
+/// `ScreenHost`, so a new session, after
+/// the last screen's copies are removed.
+private struct JumpHost: View {
+  @State private var screen: ScreenID
+  private let jumpable: Bool
+
+  init(launch: AppLaunch) {
+    _screen = State(
+      initialValue: launch.screen
+    )
+    jumpable = launch.jumpable
+  }
+
+  var body: some View {
+    ScreenHost(screen: screen)
+      .screenJumps(
+        jumpable,
+        screen: $screen
+      ) { _ in
+        AppLaunch.reset()
+      }
   }
 }

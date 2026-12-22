@@ -21,4 +21,38 @@ final class AppLaunchTests: XCTestCase {
     ])
     XCTAssertEqual(unknown.screen, .start)
   }
+
+  /// The hidden screen buttons only in UI
+  /// tests that ask for them.
+  func testJumps() {
+    let plain = AppLaunch(arguments: [
+      "-uiTesting",
+    ])
+    XCTAssertFalse(plain.jumpable)
+    let jumping = AppLaunch(arguments: [
+      "-uiTesting", "-screenJumps",
+    ])
+    XCTAssertTrue(jumping.jumpable)
+    let normal = AppLaunch(arguments: [
+      "-screenJumps",
+    ])
+    XCTAssertFalse(normal.jumpable)
+  }
+
+  /// A jump, like a launch, removes the
+  /// copies the last screen left.
+  func testResetClearsCopies() throws {
+    let store = Exports()
+    let saved = try store.save(
+      [1], number: nil
+    )
+    let files = FileManager.default
+    XCTAssertTrue(
+      files.fileExists(atPath: saved.path())
+    )
+    AppLaunch.reset()
+    XCTAssertFalse(
+      files.fileExists(atPath: saved.path())
+    )
+  }
 }
