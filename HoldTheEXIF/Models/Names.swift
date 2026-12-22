@@ -80,8 +80,7 @@ extension Kind {
         """)
     case .colorProfile:
       String(localized: """
-        Kept so colors look the same. It \
-        can name who made it.
+        Keeps colors looking the same.
         """)
     default:
       nil
