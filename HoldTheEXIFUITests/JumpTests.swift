@@ -8,14 +8,15 @@ import XCTest
 /// that failed, with the app launched
 /// again instead, fails here (`App.jump`).
 final class JumpTests: XCTestCase {
-  /// Started over on the copy's screen,
-  /// a jump to the same screen shows the
-  /// copy again, and counts as one more
-  /// jump.
+  /// Started over on the copy's screen
+  /// (its copy deleted), a jump to the
+  /// same screen shows the copy again,
+  /// and counts as one more jump.
   @MainActor
   func testJumpStartsAfresh() {
     let app = App.show(.copy)
     app.button("Start Over").tap()
+    app.button("Delete and Start Over").tap()
     XCTAssertTrue(
       app.bar("Hold the EXIF").appears()
     )
