@@ -4,11 +4,22 @@ import SwiftUI
 /// limits, the ways to bring files in,
 /// and where to read more.
 struct FormatsView: View {
+  /// Whether to link to the app's web
+  /// pages: not in the Share extension,
+  /// which can't open them.
+  private let links: Bool
+
+  init(links: Bool) {
+    self.links = links
+  }
+
   var body: some View {
     List {
       photos
       more
-      about
+      if links {
+        about
+      }
     }
     .navigationTitle("Supported Files")
   }

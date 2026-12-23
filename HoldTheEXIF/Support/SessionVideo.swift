@@ -75,12 +75,16 @@ extension Stage {
     }
   }
 
-  /// Whether it holds clean copies, which
-  /// Start Over deletes.
+  /// Whether it holds a clean copy that
+  /// passed its check, which Start Over
+  /// deletes: a copy that failed, or a
+  /// batch with none, has nothing to lose.
   var holdsCopies: Bool {
     switch self {
-    case .copy, .batch:
-      true
+    case .copy(_, let copy):
+      copy.report.isClean
+    case .batch(let results):
+      results.contains(where: \.passed)
     default:
       false
     }

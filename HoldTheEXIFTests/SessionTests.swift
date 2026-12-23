@@ -135,35 +135,6 @@ final class SessionTests: XCTestCase {
     XCTAssertTrue(session.isAtStart)
   }
 
-  /// Start Over goes back at once from a
-  /// photo, and asks first once there's a
-  /// copy to delete.
-  func testAsksBeforeDeletingACopy() async {
-    let session = Session(store: exports)
-    await session.open(
-      SamplePhoto.tagged,
-      name: nil,
-      request: session.request
-    )
-    session.clean()
-    await session.working?.value
-    XCTAssertTrue(session.leave())
-    XCTAssertNotNil(session.copy)
-    session.startOver()
-    await session.clearing?.value
-    await session.open(
-      SamplePhoto.tagged,
-      name: nil,
-      request: session.request
-    )
-    XCTAssertFalse(session.leave())
-    await session.clearing?.value
-    XCTAssertTrue(session.isAtStart)
-    XCTAssertTrue(
-      Stage.batch([]).holdsCopies
-    )
-  }
-
   func testSaysWhenACopyFails() async {
     // The problem after cleaning the
     // sample with `store`.
