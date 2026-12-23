@@ -1,4 +1,5 @@
 @testable import HoldTheEXIF
+import Posters
 import SwiftUI
 import XCTest
 
@@ -26,8 +27,12 @@ final class AppStoreTests: XCTestCase {
     }
     let photo = TestScreens.page(.photo)
     let copy = TestScreens.page(.copy)
-    let see = "See what a photo gives away"
-    let share = "Share a checked, clean copy"
+    // Broken by hand: `Poster` fills the
+    // first line, which left one word on
+    // the second.
+    let see = "See what a photo\ngives away"
+    let share =
+      "Share a checked,\nclean copy"
     try AppStoreShots.check(
       [
         Shot(
@@ -43,6 +48,33 @@ final class AppStoreTests: XCTestCase {
         ),
       ],
       colors: Self.colors
+    )
+  }
+
+  /// A poster that couldn't be drawn fails
+  /// the test, and what stands in for it
+  /// is never kept as the image.
+  func testUndrawnPosterFails() throws {
+    let png = FileManager.default
+      .temporaryDirectory
+      .appending(path: "undrawn.png")
+    let size = try XCTUnwrap(
+      PosterSize.all.first
+    )
+    try XCTExpectFailure("No poster") {
+      let image = AppStoreShots.drawn(nil)
+      try XCTUnwrap(image.pngData())
+        .write(to: png)
+      try AppStoreShots.verify(
+        "undrawn",
+        at: png,
+        size: size
+      )
+    }
+    XCTAssertFalse(
+      FileManager.default.fileExists(
+        atPath: png.path
+      )
     )
   }
 }
