@@ -27,8 +27,12 @@ final class AppStoreTests: XCTestCase {
     }
     let photo = TestScreens.page(.photo)
     let copy = TestScreens.page(.copy)
-    let see = "See what a photo gives away"
-    let share = "Share a checked, clean copy"
+    // Broken by hand: `Poster` fills the
+    // first line, which left one word on
+    // the second.
+    let see = "See what a photo\ngives away"
+    let share =
+      "Share a checked,\nclean copy"
     try AppStoreShots.check(
       [
         Shot(
