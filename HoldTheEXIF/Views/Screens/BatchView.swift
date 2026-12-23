@@ -96,20 +96,22 @@ struct BatchView: View {
     .pinned()
   }
 
-  /// What the copies are saved as, and
-  /// what each check covers.
+  /// What the copies that passed are saved
+  /// as, and what each check covers.
   @ViewBuilder
   private var saved: some View {
-    if results.contains(where: \.isVideo) {
+    if Cleaned.passedVideo(results) {
       Text("""
-        Copies use names like Photo 1 and \
-        Video 1. Picture and sound stay \
-        unchanged.
+        Copies that passed use names like \
+        Photo 1 and Video 1. Their picture \
+        and sound are identical to the \
+        originals.
         """)
     } else {
       Text("""
-        Copies use names like Photo 1 and \
-        Photo 2. Pictures stay unchanged.
+        Copies that passed use names like \
+        Photo 1 and Photo 2. Their pictures \
+        are identical to the originals.
         """)
     }
   }

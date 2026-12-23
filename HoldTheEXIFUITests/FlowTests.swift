@@ -69,10 +69,17 @@ final class FlowTests: XCTestCase {
     )
   }
 
+  /// Start Over asks first when a clean
+  /// copy would be deleted.
   @MainActor
   func testStartsOver() {
     let app = App.start(screen: .copy)
     app.button("Start Over").tap()
+    let sure = app.button(
+      "Delete and Start Over"
+    )
+    XCTAssertTrue(sure.appears())
+    sure.tap()
     XCTAssertTrue(
       app.bar("Hold the EXIF").appears()
     )

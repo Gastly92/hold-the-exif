@@ -70,8 +70,32 @@
         }
       }
     },
+    "%lld kinds of hidden data, some sensitive": {
+      "comment": "How many kinds of data a clean copy removes, some of them sensitive (but no location).",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld kind of sensitive hidden data"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld kinds of hidden data, some sensitive"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "A Live Photo's copy is a still photo.": {},
     "A still photo, without the motion.": {},
+    "About": {},
     "Adobe color data": {},
     "After End of Image": {},
     "Boxes": {},
@@ -80,7 +104,6 @@
     "Can't open this Live Photo": {},
     "Can't read this video": {},
     "Cancel": {},
-    "Changed": {},
     "Changed or missing in the copy": {},
     "Checked: metadata removed": {},
     "Choose from Files": {},
@@ -89,18 +112,20 @@
     "Chunks": {},
     "Clean Copies": {},
     "Clean Copy": {},
+    "Clean copies are deleted from Hold the EXIF. Copies you saved or shared stay.": {},
     "Cleaning %lld of %lld…": {},
     "Color profile": {},
     "Comment": {},
     "Comments": {},
-    "Copies use names like Photo 1 and Photo 2. Pictures stay unchanged.": {},
-    "Copies use names like Photo 1 and Video 1. Picture and sound stay unchanged.": {},
-    "Copy: %@. Picture and sound unchanged.": {},
-    "Copy: %@. Picture unchanged.": {},
+    "Copies that passed use names like Photo 1 and Photo 2. Their pictures are identical to the originals.": {},
+    "Copies that passed use names like Photo 1 and Video 1. Their picture and sound are identical to the originals.": {},
+    "Copy: %@. Picture and sound identical to the original, not re-encoded.": {},
+    "Copy: %@. Picture identical to the original, not recompressed.": {},
     "Couldn't make a copy": {},
     "Couldn't open the file": {},
     "Data after the image": {},
     "Date and time taken": {},
+    "Delete and Start Over": {},
     "Didn't pass the check": {},
     "Dimensions": {},
     "Done": {},
@@ -110,14 +135,14 @@
     "Embedded thumbnail": {},
     "File name": {},
     "File structure": {},
-    "From Other Apps": {},
+    "Help and Support": {},
     "Hold the EXIF": {},
     "Hold the EXIF doesn't open %@ files yet.": {},
     "Hold the EXIF doesn't open this file type yet.": {},
     "IPTC metadata": {},
+    "In Photos or Files, tap Share, then Hold the EXIF, to clean a photo or video right there.": {},
     "In this photo": {},
     "In this video": {},
-    "Inspect one photo or video, or clean several at once.": {},
     "It was shared without its still picture. Open Hold the EXIF and choose it from Photos.": {},
     "Items": {},
     "Its structure couldn't be read. Hold the EXIF opens MOV and MP4 videos from cameras and phones.": {},
@@ -133,13 +158,13 @@
     "Location": {},
     "MOV and MP4, up to %@.": {},
     "Make Clean Copy": {},
+    "Metadata is removed on this iPhone. Hold the EXIF never uploads your files. Originals stay untouched.": {},
     "Mirrored": {},
     "Mirrored and turned 90° clockwise": {},
     "Mirrored and turned 90° counterclockwise": {},
     "Mirrored upside down": {},
     "Names and serial numbers": {},
     "No hidden data found.": {},
-    "No uploads. Originals stay untouched.": {},
     "Not a supported photo": {},
     "Not as Expected": {},
     "Not offered": {},
@@ -161,6 +186,8 @@
     "Photos and Videos": {},
     "Photos can be up to %@ and %lld megapixels.": {},
     "Picture": {},
+    "Picture or sound not identical to the original": {},
+    "Privacy Policy": {},
     "Remove metadata": {},
     "Removed": {},
     "Removed %lld kinds of data": {
@@ -188,14 +215,15 @@
     },
     "Save or send the clean copy.": {},
     "Save or send the verified copies.": {},
+    "See what your photos and videos carry, then share clean copies.": {},
     "Segments": {},
     "Sensitive": {},
     "Several at Once": {},
     "Share": {},
-    "Share to Hold the EXIF from Photos or Files.": {},
     "Size": {},
     "Some didn't pass the check. Only the rest can be shared.": {},
     "Start Over": {},
+    "Start over?": {},
     "Still in the copy": {},
     "Supported Files": {},
     "Technical Details": {},
@@ -215,14 +243,13 @@
     "Turned 90° counterclockwise": {},
     "Turned upside down": {},
     "Type": {},
-    "Unchanged": {},
-    "Up to %lld at once.": {},
     "Up to %lld photos and videos at once.": {},
     "Video": {},
     "Video %lld": {},
     "Video and sound": {},
     "Videos": {},
     "Videos can be up to %@.": {},
+    "Without Opening the App": {},
     "XMP metadata": {}
   },
   "version": "1.0"

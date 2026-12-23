@@ -62,8 +62,9 @@ struct ScreenHost: View {
       (.pngDetails, .photo(let photo)),
       (.videoDetails, .photo(let photo)):
       DetailsView(photo: photo)
-    case (.formats, _):
-      FormatsView()
+    case (.formats, _),
+      (.sharedFormats, _):
+      FormatsView(links: done == nil)
     default:
       stage
     }
@@ -73,7 +74,10 @@ struct ScreenHost: View {
   private var stage: some View {
     switch session.stage {
     case .start:
-      StartView(session: session)
+      StartView(
+        session: session,
+        links: done == nil
+      )
     case .opening(let video):
       OpeningView(video: video)
     case .photo(let photo):
