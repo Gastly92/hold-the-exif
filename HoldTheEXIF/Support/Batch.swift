@@ -48,6 +48,13 @@ struct Cleaned {
     return problem
   }
 
+  /// Whether a video of `all` passed.
+  static func passedVideo(
+    _ all: [Self]
+  ) -> Bool {
+    all.contains { $0.passed && $0.isVideo }
+  }
+
   /// The copies of `all` that passed, to
   /// share.
   static func passed(

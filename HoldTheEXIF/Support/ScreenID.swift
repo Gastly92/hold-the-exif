@@ -35,6 +35,7 @@ enum ScreenID: String, CaseIterable,
   /// A video, its copy and its boxes.
   case video, videoCopy, videoDetails
   /// The Share extension: a shared photo,
-  /// with Done to close the sheet.
-  case shared
+  /// with Done to close the sheet, and
+  /// Supported Files without its links.
+  case shared, sharedFormats
 }

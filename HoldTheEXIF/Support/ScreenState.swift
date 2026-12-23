@@ -131,11 +131,14 @@ extension ScreenID {
 
   /// What Done does: in the Share
   /// extension it closes the sheet; on the
-  /// `shared` screen it goes back to the
+  /// `shared` screens it goes back to the
   /// start, so a UI test can see the tap.
   @MainActor
   var done: ScreenHost.Done? {
-    guard self == .shared else {
+    let shared: [Self] = [
+      .shared, .sharedFormats,
+    ]
+    guard shared.contains(self) else {
       return nil
     }
     return { @MainActor session in

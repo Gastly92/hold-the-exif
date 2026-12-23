@@ -6,9 +6,14 @@ import UniformTypeIdentifiers
 /// Photos or Files.
 struct StartView: View {
   @Bindable private var session: Session
+  /// Whether Supported Files links to the
+  /// app's web pages (not in the Share
+  /// extension, which can't open them).
+  private let links: Bool
 
-  init(session: Session) {
+  init(session: Session, links: Bool) {
     self.session = session
+    self.links = links
   }
 
   var body: some View {
@@ -17,7 +22,7 @@ struct StartView: View {
         introduction
         choose
         NavigationLink {
-          FormatsView()
+          FormatsView(links: links)
         } label: {
           Label(
             "Supported Files",
@@ -27,8 +32,10 @@ struct StartView: View {
         }
         Label(
           """
-          No uploads. Originals stay \
-          untouched.
+          Metadata is removed on this \
+          iPhone. Hold the EXIF never \
+          uploads your files. Originals \
+          stay untouched.
           """,
           systemImage: "lock.fill"
         )
@@ -105,8 +112,8 @@ struct StartView: View {
         .font(.largeTitle.bold())
         .accessibilityAddTraits(.isHeader)
       Text("""
-        Inspect one photo or video, or \
-        clean several at once.
+        See what your photos and videos \
+        carry, then share clean copies.
         """)
         .foregroundStyle(.secondary)
     }
@@ -149,11 +156,6 @@ struct StartView: View {
         .fullWidth()
       }
       .buttonStyle(.bordered)
-      Text("""
-        Up to \(limit) at once.
-        """)
-        .font(.subheadline)
-        .foregroundStyle(.secondary)
     }
     .font(.headline)
     .controlSize(.large)

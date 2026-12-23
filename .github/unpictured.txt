@@ -15,6 +15,7 @@ StartView.swift
 PhotoView.swift
   session.clean()
 Rows.swift
+  asking = session.leave()
   session.startOver()
 CleaningView.swift
   session.startOver()
