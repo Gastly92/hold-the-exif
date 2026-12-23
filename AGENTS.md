@@ -372,7 +372,10 @@ uploading) runs in CI.
   removes the last screen's copies
   (`AppLaunch.reset`, as a launch does)
   and builds the screen afresh, with a
-  new session. A test opens a screen
+  new session saving its copies in a
+  folder of its own (`AppLaunch.store`:
+  the session left may still be clearing
+  its copies). A test opens a screen
   with `App.show(screen)`: the first
   launches, the rest jump within that
   app, launching again (logged) only if

@@ -35,10 +35,12 @@ struct HoldTheEXIFApp: App {
 /// (`screenJumps`, from the template's
 /// package): each builds a new
 /// `ScreenHost`, so a new session, after
-/// the last screen's copies are removed.
+/// the last screen's copies are removed,
+/// saving its own in a folder apart
+/// (`AppLaunch.store`).
 private struct JumpHost: View {
   @State private var screen: ScreenID
-  private let jumpable: Bool
+  private let launch: AppLaunch
   /// The jumps so far. The body reads it,
   /// so each jump runs it again and the
   /// screen gets a new session: a jump to
@@ -51,18 +53,21 @@ private struct JumpHost: View {
     _screen = State(
       initialValue: launch.screen
     )
-    jumpable = launch.jumpable
+    self.launch = launch
   }
 
   var body: some View {
-    ScreenHost(screen: screen)
-      .id(jumps)
-      .screenJumps(
-        jumpable,
-        screen: $screen
-      ) { _ in
-        AppLaunch.reset()
-        jumps += 1
-      }
+    ScreenHost(
+      screen: screen,
+      store: launch.store(jump: jumps)
+    )
+    .id(jumps)
+    .screenJumps(
+      launch.jumpable,
+      screen: $screen
+    ) { _ in
+      AppLaunch.reset()
+      jumps += 1
+    }
   }
 }
