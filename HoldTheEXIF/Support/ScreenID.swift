@@ -11,8 +11,13 @@
 /// add a case here and show it in
 /// `ScreenHost`; CI (`check-screens.sh`)
 /// fails if a view in `Views/Screens/` isn't
-/// shown there.
-enum ScreenID: String, CaseIterable {
+/// shown there. `Sendable` is declared
+/// here, in its own file, as Swift needs
+/// for screen jumps (`Jumpable`, in
+/// `AppLaunch.swift`, which only the app
+/// compiles).
+enum ScreenID: String, CaseIterable,
+  Sendable {
   case start, formats, opening
   case openingVideo
   case photo, plainPhoto, turned, details

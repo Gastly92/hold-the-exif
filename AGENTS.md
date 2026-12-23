@@ -264,7 +264,7 @@ uploading) runs in CI.
   - Use the helpers: `.testID(_:)`,
     `.fullWidth(_:)`, `.wrapsText()`
     (`Views/Components/ViewHelpers.swift`);
-    in UI tests `App.start`,
+    in UI tests `App.show`, `App.start`,
     `app.text/button/bar(_:)`,
     `element.appears()`.
   - Long text uses a `"""` literal with
@@ -364,12 +364,46 @@ uploading) runs in CI.
   (building in each shard, booting during
   the build), pausing iOS services, or
   caching a booted simulator didn't help.
-  Launching less did: once an app has
-  many screens or UI tests, show screens
-  within one launch (Novarena's
-  `App.show` and `-screenJumps`), as
-  long as each jump resets everything the
-  screen depends on.
+  Launching less did, so UI tests show
+  screens within one launch: with
+  `-screenJumps`, the app's `JumpHost`
+  (`screenJumps`) shows a hidden toggle
+  opening a button for each screen, which
+  removes the last screen's copies
+  (`AppLaunch.reset`, as a launch does)
+  and builds the screen afresh, with a
+  new session saving its copies in a
+  folder of its own (`AppLaunch.store`:
+  the session left may still be clearing
+  its copies). A test opens a screen
+  with `App.show(screen)`: the first
+  launches, the rest jump within that
+  app, launching again (logged) only if
+  a jump fails. `LocalizationCheck`
+  checks every screen in one launch the
+  same way and fails a screen whose jump
+  fails. A test of the jump itself uses
+  `App.jump`, which fails if the app was
+  launched instead (`JumpTests`). A test
+  that leaves something over the app
+  (the Files picker) launches with
+  `App.start`. When a screen depends on
+  something new (a setting, a file),
+  reset it in `AppLaunch.reset` too.
+- The jumps (`screenJumps`, for the app)
+  and `ScreenJumping` and
+  `LocalizationCheck` (for UI tests) are
+  the template's `Screens` package,
+  which `project.yml` lists from `.ci`
+  (the template's `.github` at the
+  release this repo pins), so a release
+  bump brings its fixes; never edit it
+  in `.ci`. The app keeps what's its
+  own: `ScreenID` (`Sendable`, and
+  `Jumpable` in `AppLaunch.swift`, which
+  the Share extension doesn't compile),
+  what a jump resets and the check's
+  allow-list.
 - In `@MainActor` tests, wait with
   `await fulfillment(of:)`, never
   `wait(for:)`: it blocks the main actor,
@@ -435,11 +469,20 @@ uploading) runs in CI.
   while the label is on, success once
   it's off. `snapshot-status.yml` sets it
   on every push and on the label's
-  events (on `pull_request`: GitHub
-  blocks `pull_request_target` on public
-  repos by default. A fork's PR gets no
-  status, its token being read-only:
-  merge one by bypassing the ruleset),
+  events, by calling the template's
+  `app-status.yml` pinned to a release
+  (as job `Status`), so a fix to it
+  comes with the bump PR (on
+  `pull_request`: GitHub blocks
+  `pull_request_target` on public repos
+  by default. A fork's PR gets a
+  read-only token, which can't set the
+  status: there the caller's `pass` job
+  passes a check named `Snapshots`
+  instead, which the ruleset takes as it
+  takes the status, so a fork's PR
+  merges without a bypass; recording
+  from a fork isn't supported),
   and the `Release the
   merge` job when a recording ends.
   Pending, not failed, so no run fails

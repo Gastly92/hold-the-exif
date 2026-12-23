@@ -8,7 +8,7 @@ final class FlowTests: XCTestCase {
   /// screen; List leaves out rows below.)
   @MainActor
   func testMakesACleanCopy() {
-    let app = App.start(screen: .plainPhoto)
+    let app = App.show(.plainPhoto)
     let make = app.button("Make Clean Copy")
     XCTAssertTrue(make.appears())
     make.tap()
@@ -28,7 +28,7 @@ final class FlowTests: XCTestCase {
   /// copy's check.
   @MainActor
   func testOpensACopyFromABatch() {
-    let app = App.start(screen: .batch)
+    let app = App.show(.batch)
     XCTAssertTrue(
       app.button("Share").appears()
     )
@@ -42,7 +42,7 @@ final class FlowTests: XCTestCase {
   /// the start.
   @MainActor
   func testCancelsABatch() {
-    let app = App.start(screen: .cleaning)
+    let app = App.show(.cleaning)
     app.button("Cancel").tap()
     XCTAssertTrue(
       app.bar("Hold the EXIF").appears()
@@ -51,7 +51,7 @@ final class FlowTests: XCTestCase {
 
   @MainActor
   func testOpensTechnicalDetails() {
-    let app = App.start(screen: .plainPhoto)
+    let app = App.show(.plainPhoto)
     app.button("Technical Details").tap()
     XCTAssertTrue(
       app.bar("Technical Details").appears()
@@ -62,7 +62,7 @@ final class FlowTests: XCTestCase {
   /// what the app works with.
   @MainActor
   func testOpensSupportedFiles() {
-    let app = App.start(screen: .start)
+    let app = App.show(.start)
     app.button("Supported Files").tap()
     XCTAssertTrue(
       app.bar("Supported Files").appears()
@@ -73,7 +73,7 @@ final class FlowTests: XCTestCase {
   /// copy would be deleted.
   @MainActor
   func testStartsOver() {
-    let app = App.start(screen: .copy)
+    let app = App.show(.copy)
     app.button("Start Over").tap()
     let sure = app.button(
       "Delete and Start Over"
@@ -90,7 +90,7 @@ final class FlowTests: XCTestCase {
   /// goes back to the start instead.
   @MainActor
   func testSharedPhotoHasDone() {
-    let app = App.start(screen: .shared)
+    let app = App.show(.shared)
     app.button("Done").tap()
     XCTAssertTrue(
       app.bar("Hold the EXIF").appears()
@@ -101,6 +101,8 @@ final class FlowTests: XCTestCase {
   /// is drawn by another process, which
   /// the test can't see into, so it checks
   /// that the picker covers the button.
+  /// A launch of its own: the picker
+  /// stays open, over the jump buttons.
   @MainActor
   func testOpensFiles() {
     let app = App.start(screen: .start)
