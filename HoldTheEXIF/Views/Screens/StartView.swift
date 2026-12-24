@@ -60,49 +60,14 @@ struct StartView: View {
   }
 
   private var mark: some View {
-    Image(systemName: "photo.fill")
+    Image("ServingTray")
       .resizable()
       .scaledToFit()
       .frame(width: 112)
-      .foregroundStyle(
-        LinearGradient(
-          colors: [.cyan, .indigo],
-          startPoint: .topTrailing,
-          endPoint: .bottomLeading
-        )
+      .clipShape(
+        RoundedRectangle(cornerRadius: 25)
       )
-      .padding(4)
-      .background(
-        .background,
-        in: RoundedRectangle(
-          cornerRadius: 14
-        )
-      )
-      .background {
-        RoundedRectangle(cornerRadius: 12)
-          .fill(.indigo)
-          .frame(width: 108, height: 78)
-          .offset(x: -10, y: 12)
-      }
-      .rotationEffect(.degrees(-8))
       .accessibilityHidden(true)
-      .overlay(
-        alignment: .bottomTrailing
-      ) {
-        sparkle
-      }
-      .padding(.vertical, 26)
-  }
-
-  private var sparkle: some View {
-    Image(systemName: "sparkles")
-      .accessibilityHidden(true)
-      .font(.title.bold())
-      .foregroundStyle(.indigo)
-      .padding(8)
-      .background(
-        .background, in: Circle()
-      )
   }
 
   private var introduction: some View {
@@ -112,8 +77,9 @@ struct StartView: View {
         .font(.largeTitle.bold())
         .accessibilityAddTraits(.isHeader)
       Text("""
-        See what your photos and videos \
-        carry, then share clean copies.
+        Remove location, camera details \
+        and other hidden data from photos \
+        and videos.
         """)
         .foregroundStyle(.secondary)
     }

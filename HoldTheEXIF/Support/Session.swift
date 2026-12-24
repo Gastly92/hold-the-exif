@@ -40,8 +40,9 @@ enum Stage {
   case photo(Photo)
   /// A copy made and checked.
   case copy(Photo, Copy)
-  /// Several photos being cleaned: how
-  /// many are done, of how many.
+  /// A batch counts completed items.
+  /// One item counts completed steps
+  /// (writing, then verification).
   case cleaning(done: Int, count: Int)
   /// Several photos cleaned.
   case batch([Cleaned])
@@ -307,16 +308,29 @@ final class Session {
     else { return }
     forget()
     isCopying = true
+    stage = .cleaning(done: 0, count: 1)
     let mine = request
     working = Task {
       let made = await exporter.copy(
         of: photo.inspection,
         generation: mine
-      )
+      ) {
+        Task { @MainActor in
+          self.checking(request: mine)
+        }
+      }
       if let made {
         let next = Self.copied(photo, made)
         show(next, request: mine)
       }
+    }
+  }
+
+  /// Ignore a delayed update after
+  /// cancellation or completion.
+  func checking(request mine: Int) {
+    if mine == request && isCopying {
+      stage = .cleaning(done: 1, count: 1)
     }
   }
 

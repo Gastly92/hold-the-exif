@@ -42,6 +42,9 @@ struct CopyView: View {
         }
       } footer: {
         if report.isClean {
+          Text(
+            verbatim: report.removalSummary
+          )
           saved
         }
       }
@@ -68,7 +71,7 @@ struct CopyView: View {
   private var verdict: some View {
     if report.isClean {
       Label(
-        "Checked: metadata removed",
+        "Clean copy verified",
         systemImage: "checkmark.seal.fill"
       )
       .font(.headline)
@@ -102,7 +105,7 @@ struct CopyView: View {
   private var share: some View {
     ShareLink(item: copy.url) {
       Label(
-        "Share",
+        "Share or Save",
         systemImage: "square.and.arrow.up"
       )
       .fullWidth()
@@ -119,14 +122,14 @@ struct CopyView: View {
   private var saved: some View {
     if video {
       Text("""
-        Copy: \(name). Picture and sound \
-        identical to the original, not \
+        Temporary copy: \(name). Picture \
+        and sound unchanged, not \
         re-encoded.
         """)
     } else {
       Text("""
-        Copy: \(name). Picture identical \
-        to the original, not recompressed.
+        Temporary copy: \(name). Picture \
+        unchanged, not recompressed.
         """)
     }
   }

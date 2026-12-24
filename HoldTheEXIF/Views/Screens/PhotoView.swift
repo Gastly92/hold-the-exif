@@ -57,14 +57,11 @@ struct PhotoView: View {
         }
       }
       about
-      if !others.isEmpty || found.isEmpty {
+      if !others.isEmpty {
         Section(
           sensitive.isEmpty
             ? heading : "Other data"
         ) {
-          if found.isEmpty {
-            Text("No hidden data found.")
-          }
           rows(others)
         }
       }
@@ -80,11 +77,20 @@ struct PhotoView: View {
     }
   }
 
+  private var finding: String? {
+    photo.inspection.summary
+  }
+
+  private var action: LocalizedStringKey {
+    finding == nil
+      ? "Make a Copy" : "Make Clean Copy"
+  }
+
   /// What a clean copy removes, in one
   /// line, if anything.
   @ViewBuilder
   private var summary: some View {
-    if let text = photo.inspection.summary {
+    if let text = finding {
       Section {
         Label {
           Text(verbatim: text)
@@ -93,6 +99,14 @@ struct PhotoView: View {
             .foregroundStyle(.indigo)
             .font(.title2)
         }
+        .font(.headline)
+      }
+    } else {
+      Section {
+        Label(
+          "No removable metadata found",
+          systemImage: "checkmark.circle"
+        )
         .font(.headline)
       }
     }
@@ -206,12 +220,11 @@ struct PhotoView: View {
       session.clean()
     } label: {
       Label(
-        "Make Clean Copy",
+        action,
         systemImage: "sparkles"
       )
       .fullWidth()
     }
-    .disabled(session.isCopying)
     .pinned()
   }
 }

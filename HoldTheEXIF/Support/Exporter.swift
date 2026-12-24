@@ -31,13 +31,17 @@ actor Exporter {
   func copy(
     of photo: Inspection,
     generation: Int,
-    number: Int? = nil
+    number: Int? = nil,
+    checking: @Sendable () -> Void = {}
   ) -> sending Result<Copy, Problem>? {
     guard take(generation) else {
       return nil
     }
     return Self.copy(
-      of: photo, in: store, number: number
+      of: photo,
+      in: store,
+      number: number,
+      checking: checking
     )
   }
 
@@ -63,7 +67,8 @@ actor Exporter {
   nonisolated static func copy(
     of photo: Inspection,
     in store: any CopyStore,
-    number: Int? = nil
+    number: Int? = nil,
+    checking: @Sendable () -> Void = {}
   ) -> Result<Copy, Problem> {
     if number == nil {
       store.clear()
@@ -75,7 +80,8 @@ actor Exporter {
         file: file,
         at: url,
         in: store,
-        number: number
+        number: number,
+        checking: checking
       )
     }
     let bytes = Cleaner.bytes(of: photo)
@@ -85,6 +91,7 @@ actor Exporter {
     guard let url else {
       return .failure(.notSaved)
     }
+    checking()
     let back = try? Data(contentsOf: url)
     let saved = back.map { [UInt8]($0) }
       ?? []
@@ -112,7 +119,8 @@ actor Exporter {
     file: VideoFile,
     at url: URL,
     in store: any CopyStore,
-    number: Int?
+    number: Int?,
+    checking: @Sendable () -> Void
   ) -> Result<Copy, Problem> {
     let saved = try? store.copy(
       url,
@@ -126,6 +134,7 @@ actor Exporter {
       (try? Videos.apply(patches, to: saved))
         != nil
     else { return .failure(.notSaved) }
+    checking()
     let back = (try? FileBytes(saved)).map {
       Opening.video($0, at: saved)
     }

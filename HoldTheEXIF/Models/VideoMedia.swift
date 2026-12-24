@@ -350,6 +350,7 @@ extension VideoFile {
   ) throws {
     var spot = range.lowerBound
     while spot < range.upperBound {
+      try Task.checkCancellation()
       let end = min(
         spot + Self.chunk,
         range.upperBound

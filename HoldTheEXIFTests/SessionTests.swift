@@ -196,10 +196,20 @@ final class SessionTests: XCTestCase {
     )
     session.clean()
     XCTAssertTrue(session.isCopying)
+    session.checking(
+      request: session.request
+    )
+    guard case .cleaning(1, 1) =
+      session.stage
+    else {
+      XCTFail("Expected verification")
+      return
+    }
     let first = session.request
     session.clean()
     XCTAssertEqual(session.request, first)
     await session.working?.value
+    session.checking(request: first)
     XCTAssertFalse(session.isCopying)
     XCTAssertNotNil(session.copy)
   }

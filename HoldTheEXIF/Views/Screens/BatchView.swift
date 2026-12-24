@@ -54,28 +54,29 @@ struct BatchView: View {
 
   @ViewBuilder
   private var verdict: some View {
-    if passed.count == results.count {
+    if passed.isEmpty {
       Label(
-        """
-        Checked: metadata removed
-        """,
-        systemImage: "checkmark.seal.fill"
-      )
-      .font(.headline)
-      .listRowBackground(
-        Color.green.opacity(0.12)
-      )
-    } else {
-      Label(
-        """
-        Some didn't pass the check. Only \
-        the rest can be shared.
-        """,
+        "No copies passed verification",
         systemImage: ProblemView.icon
       )
       .font(.headline)
       .listRowBackground(
         Color.orange.opacity(0.12)
+      )
+    } else {
+      let total = results.count
+      let ready = passed.count
+      let all = ready == total
+      Label(
+        "\(ready) of \(total) copies ready",
+        systemImage: all
+          ? "checkmark.seal.fill"
+          : ProblemView.icon
+      )
+      .font(.headline)
+      .listRowBackground(
+        (all ? Color.green : Color.orange)
+          .opacity(0.12)
       )
     }
   }
@@ -85,7 +86,7 @@ struct BatchView: View {
   private var share: some View {
     ShareLink(items: passed) {
       Label(
-        "Share",
+        "Share \(passed.count) Copies",
         systemImage: "square.and.arrow.up"
       )
       .fullWidth()

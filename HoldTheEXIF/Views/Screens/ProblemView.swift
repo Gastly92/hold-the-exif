@@ -29,8 +29,14 @@ struct ProblemView: View {
         .padding(.top, 40)
         .fullWidth()
     }
-    .toolbar {
-      StartOverButton(session: session)
+    .safeAreaInset(edge: .bottom) {
+      Button {
+        session.startOver()
+      } label: {
+        Text("Choose Another File")
+          .fullWidth()
+      }
+      .pinned()
     }
   }
 

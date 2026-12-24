@@ -9,18 +9,18 @@ final class FlowTests: XCTestCase {
   @MainActor
   func testMakesACleanCopy() {
     let app = App.show(.plainPhoto)
-    let make = app.button("Make Clean Copy")
+    let make = app.button("Make a Copy")
     XCTAssertTrue(make.appears())
     make.tap()
     XCTAssertTrue(
       app.bar("Clean Copy").appears()
     )
-    let verdict = "Checked: metadata removed"
+    let verdict = "Clean copy verified"
     XCTAssertTrue(
       app.text(verdict).appears()
     )
     XCTAssertTrue(
-      app.button("Share").exists
+      app.button("Share or Save").exists
     )
   }
 
@@ -30,11 +30,41 @@ final class FlowTests: XCTestCase {
   func testOpensACopyFromABatch() {
     let app = App.show(.batch)
     XCTAssertTrue(
-      app.button("Share").appears()
+      app.button("Share 2 Copies").appears()
     )
     app.button("batch.1").tap()
     XCTAssertTrue(
       app.bar("Clean Copy").appears()
+    )
+  }
+
+  @MainActor
+  func testRecoversFromDamage() {
+    let app = App.show(.damaged)
+    app.button("Choose Another File").tap()
+    XCTAssertTrue(
+      app.bar("Hold the EXIF").appears()
+    )
+  }
+
+  @MainActor
+  func testCancelsOneCopy() {
+    let app = App.show(.checking)
+    app.button("Cancel").tap()
+    XCTAssertTrue(
+      app.bar("Hold the EXIF").appears()
+    )
+  }
+
+  @MainActor
+  func testNoVerifiedCopies() {
+    let app = App.show(.batchFailed)
+    let none = app.text(
+      "No copies passed verification"
+    )
+    XCTAssertTrue(none.appears())
+    XCTAssertFalse(
+      app.button("Share 0 Copies").exists
     )
   }
 

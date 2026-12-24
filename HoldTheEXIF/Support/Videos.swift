@@ -109,6 +109,7 @@ enum Videos {
     )
     defer { try? handle.close() }
     for patch in patches {
+      try Task.checkCancellation()
       try handle.seek(
         toOffset: UInt64(patch.start)
       )
@@ -118,6 +119,7 @@ enum Videos {
       }
       var left = patch.count
       while left > 0 {
+        try Task.checkCancellation()
         let count = min(left, block)
         try handle.write(
           contentsOf: Data(count: count)
