@@ -696,11 +696,10 @@ uploading) runs in CI.
   Update the shots and captions when a
   pictured screen or a listed feature
   changes.
-- The app icon comes from
-  `.github/scripts/app-icon.sh <mark>
-  <color> <color>` (a letter or two on a
-  gradient, in light, dark and tinted),
-  and the product page header from
-  `.github/scripts/app-header.sh`. Both
-  run in the cloud session (ImageMagick).
-  Use the same colors in `AppStoreTests`.
+- Keep the neon serving tray artwork in
+  AppIcon.appiconset. Default and dark
+  use the same PNG. Tinted uses its
+  grayscale equivalent. The template's
+  app-icon.sh would overwrite them.
+  Use `.github/scripts/app-header.sh`
+  for the product page header.
