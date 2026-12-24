@@ -33,7 +33,7 @@ struct StartView: View {
         Label(
           """
           Metadata is removed on this \
-          iPhone. Hold the EXIF never \
+          device. Hold the EXIF never \
           uploads your files. Originals \
           stay untouched.
           """,
