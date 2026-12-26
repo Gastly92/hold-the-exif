@@ -49,6 +49,7 @@ struct DetailsView: View {
       trailer
     }
     .navigationTitle("Technical Details")
+    .navigationBarTitleDisplayMode(.inline)
   }
 
   private func segment(

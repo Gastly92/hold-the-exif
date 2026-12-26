@@ -25,7 +25,7 @@ struct KindRow: View {
 
   /// The icon's color.
   private var tint: Color {
-    flagged ? .orange : .accentColor
+    flagged ? .orange : .indigo
   }
 
   var body: some View {

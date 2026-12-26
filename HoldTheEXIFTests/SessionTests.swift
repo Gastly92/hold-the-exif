@@ -252,9 +252,13 @@ extension Session {
 
   /// The stage's problem, if any.
   var problem: Problem? {
-    guard case .problem(let problem) = stage
-    else { return nil }
-    return problem
+    switch stage {
+    case .problem(let problem),
+      .failed(_, let problem):
+      problem
+    default:
+      nil
+    }
   }
 
   /// The stage's photo, if any.

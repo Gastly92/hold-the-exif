@@ -30,9 +30,11 @@ extension ScreenID {
   private static let videos: Set<Self> = [
     .video, .videoCopy, .videoDetails,
   ]
-  /// Screens showing a clean copy.
+  /// Screens showing a clean copy, or
+  /// that one couldn't be saved.
   private static let copies: Set<Self> = [
     .copy, .heicCopy, .liveCopy, .plainCopy,
+    .notSaved,
   ]
 
   /// The sample photo this screen opens,
@@ -43,7 +45,7 @@ extension ScreenID {
       SamplePhoto.tagged
     case .turned, .details:
       SamplePhoto.turned
-    case .plainPhoto, .plainCopy:
+    case .plainPhoto, .plainCopy, .notSaved:
       SamplePhoto.plain
     case .heicPhoto, .heicCopy, .livePhoto,
       .liveCopy:
@@ -101,9 +103,12 @@ extension ScreenID {
     } ?? .start
     if Self.copies.contains(self),
       case .photo(let photo) = stage {
-      let made = Exporter.copy(
-        of: photo.inspection, in: store
-      )
+      let made: Result<Copy, Problem> =
+        self == .notSaved
+        ? .failure(.notSaved)
+        : Exporter.copy(
+          of: photo.inspection, in: store
+        )
       stage = Session.copied(photo, made)
     }
     return Session(

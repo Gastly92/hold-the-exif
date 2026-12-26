@@ -65,7 +65,8 @@ extension Stage {
   var video: URL? {
     switch self {
     case .photo(let photo),
-      .copy(let photo, _):
+      .copy(let photo, _),
+      .failed(let photo, _):
       guard case .video(_, let url) =
         photo.inspection.source
       else { return nil }

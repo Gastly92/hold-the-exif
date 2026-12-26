@@ -40,7 +40,7 @@ enum Problem: Error, Equatable {
     switch self {
     case .unsupported:
       String(
-        localized: "Not a supported photo"
+        localized: "File type not supported"
       )
     case .damaged:
       String(
@@ -126,7 +126,7 @@ enum Problem: Error, Equatable {
         """)
     case .unreadable:
       String(localized: """
-        The photo couldn't be read. Try \
+        The file couldn't be read. Try \
         choosing it again.
         """)
     case .notSaved:

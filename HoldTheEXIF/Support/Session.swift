@@ -48,6 +48,9 @@ enum Stage {
   case batch([Cleaned])
   /// Something went wrong.
   case problem(Problem)
+  /// A copy of the photo couldn't be made
+  /// or checked: it's kept to try again.
+  case failed(Photo, Problem)
 }
 
 /// The app's one flow: pick a photo, see
@@ -326,6 +329,16 @@ final class Session {
     }
   }
 
+  /// Try Again, tapped: makes the copy
+  /// that failed once more, from the photo
+  /// kept.
+  func retry() {
+    guard case .failed(let photo, _) = stage
+    else { return }
+    stage = .photo(photo)
+    clean()
+  }
+
   /// Ignore a delayed update after
   /// cancellation or completion.
   func checking(request mine: Int) {
@@ -343,7 +356,7 @@ final class Session {
     case .success(let copy):
       .copy(photo, copy)
     case .failure(let problem):
-      .problem(problem)
+      .failed(photo, problem)
     }
   }
 

@@ -47,6 +47,17 @@ final class FlowTests: XCTestCase {
     )
   }
 
+  /// A copy that couldn't be saved is
+  /// made again from the photo kept.
+  @MainActor
+  func testTriesACopyAgain() {
+    let app = App.show(.notSaved)
+    app.button("Try Again").tap()
+    XCTAssertTrue(
+      app.bar("Clean Copy").appears()
+    )
+  }
+
   @MainActor
   func testCancelsOneCopy() {
     let app = App.show(.checking)

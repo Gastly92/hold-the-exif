@@ -16,6 +16,7 @@ PhotoView.swift
   session.clean()
 ProblemView.swift
   session.startOver()
+  session.retry()
 Rows.swift
   asking = session.leave()
   session.startOver()

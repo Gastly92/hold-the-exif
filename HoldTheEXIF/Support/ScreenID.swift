@@ -27,6 +27,9 @@ enum ScreenID: String, CaseIterable,
   /// A Live Photo's still, and its copy.
   case livePhoto, liveCopy
   case unsupported, damaged
+  /// A copy that couldn't be saved, with
+  /// Try Again.
+  case notSaved
   /// Several photos: being cleaned, all
   /// passed, and some failed; and a photo
   /// with a video.

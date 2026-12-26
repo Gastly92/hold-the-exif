@@ -62,6 +62,22 @@ extension Cleaned {
     all.contains { $0.passed && $0.isVideo }
   }
 
+  /// What a list of `all` is headed:
+  /// photos, videos or both.
+  static func heading(
+    _ all: [Self]
+  ) -> String {
+    guard all.contains(where: \.isVideo)
+    else {
+      return String(localized: "Photos")
+    }
+    return all.allSatisfy(\.isVideo)
+      ? String(localized: "Videos")
+      : String(
+        localized: "Photos and Videos"
+      )
+  }
+
   /// The copies of `all` that passed, to
   /// share.
   static func passed(

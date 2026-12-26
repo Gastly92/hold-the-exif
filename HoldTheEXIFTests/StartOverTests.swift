@@ -87,5 +87,34 @@ final class StartOverTests: XCTestCase {
     XCTAssertFalse(
       Cleaned.passedVideo([video])
     )
+    // A list is headed by what it holds.
+    XCTAssertEqual(
+      Cleaned.heading([failed]), "Photos"
+    )
+    XCTAssertEqual(
+      Cleaned.heading([video]), "Videos"
+    )
+    XCTAssertEqual(
+      Cleaned.heading([failed, video]),
+      "Photos and Videos"
+    )
+  }
+
+  /// A copy that couldn't be saved keeps
+  /// its photo, so Try Again makes it.
+  func testTriesAFailedCopyAgain() async {
+    let session = ScreenID.notSaved
+      .session(store: exports)
+    XCTAssertEqual(
+      session.problem, .notSaved
+    )
+    XCTAssertFalse(session.stage.holdsCopies)
+    session.retry()
+    await session.working?.value
+    XCTAssertNotNil(session.copy)
+    // Only a failed copy is tried again.
+    let done = session.request
+    session.retry()
+    XCTAssertEqual(session.request, done)
   }
 }
