@@ -29,6 +29,15 @@ enum SamplePhoto {
   /// XMP, IPTC, a comment and a second
   /// picture after its end.
   static var tagged: [UInt8] {
+    tagged(plain)
+  }
+
+  /// `picture`, a JPEG, with the same
+  /// metadata as `tagged`: App Store
+  /// screenshots show a bigger picture.
+  static func tagged(
+    _ picture: [UInt8]
+  ) -> [UInt8] {
     adding(
       [
         .init(marker: 0xE1, payload: exif),
@@ -39,6 +48,7 @@ enum SamplePhoto {
           payload: Array("Sample photo".utf8)
         ),
       ],
+      to: picture,
       trailer: plain
     )
   }
@@ -61,19 +71,22 @@ enum SamplePhoto {
       marker: 0xE1, payload: payload
     )
     return adding(
-      [segment], trailer: [1, 2, 3, 4]
+      [segment],
+      to: plain,
+      trailer: [1, 2, 3, 4]
     )
   }
 
-  /// `plain` with `extra` segments after
+  /// `picture` with `extra` segments after
   /// its JFIF header and `trailer` after
   /// its end.
   private static func adding(
     _ extra: [JPEGFile.Segment],
+    to picture: [UInt8],
     trailer: [UInt8]
   ) -> [UInt8] {
     let empty = JPEGFile(segments: [])
-    let read = try? JPEGFile(bytes: plain)
+    let read = try? JPEGFile(bytes: picture)
     let parts = (read ?? empty).segments
     let all = Array(parts.prefix(1)) + extra
       + Array(parts.dropFirst())

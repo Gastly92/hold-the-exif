@@ -695,7 +695,12 @@ uploading) runs in CI.
   `HoldTheEXIFTests/__Snapshots__/AppStoreTests/`.
   Update the shots and captions when a
   pictured screen or a listed feature
-  changes.
+  changes. The photo they show is
+  `HoldTheEXIFTests/Scene.jpg`, a made-up
+  scene drawn by
+  `.github/app-scene.py` (run it
+  to redraw), given the sample's metadata
+  (`SamplePhoto.tagged(_:)`).
 - Keep the neon serving tray artwork in
   AppIcon.appiconset. Default and dark
   use the same PNG. Tinted uses its
