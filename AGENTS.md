@@ -65,8 +65,10 @@ uploading) runs in CI.
   the Share menu; the Share extension's
   activation rule allows 20 of each, so a
   bigger share opens and is refused with "Too
-  many at once". Not yet checked on a real
-  iPhone: see "Still to verify" there.
+  many at once". All of this is implemented
+  and merged, none of it checked on a real
+  iPhone: the open checklist is "Still to
+  verify" there.
 - The JPEG flow replaced the template's
   sample. Parsing and cleaning are in
   `Models/` (`JPEGFile` segments,

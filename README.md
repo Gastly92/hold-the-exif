@@ -19,10 +19,14 @@ The app reads JPEG, HEIC, PNG and WebP photos
 and MOV and MP4 videos, one at a time or up
 to 20 together, from Photos, Files or another
 app's Share menu. It shows what each file
-holds, makes a separate copy without it, then
-reopens that copy and reports what is gone.
-It is in TestFlight builds on the way to 1.0;
-the version is in `project.yml`.
+holds and makes a separate copy with the
+metadata it supports removed, keeping what
+the picture needs to look the same
+(orientation, color profile). It then reopens
+that copy, reports what was removed and what
+was kept, and offers only a copy that passed
+the check. It is in TestFlight builds on the
+way to 1.0; the version is in `project.yml`.
 
 Everything is done on the device, and the app
 uploads nothing. A copy you save or share

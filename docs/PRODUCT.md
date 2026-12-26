@@ -22,6 +22,14 @@ leave its hidden data behind.
 
 ## First usable version
 
+The plan the app was built from, kept as
+written. All of it is implemented and merged
+as of 0.9.7, with the steps it calls next or
+later: HEIC, PNG and WebP, the Share Sheet
+entry, batches and video. Implemented is not
+verified on a phone: see "Still to verify" at
+the end.
+
 1. Pick one photo from Photos or Files.
    Show the supplied file type and any
    import limits. Start with JPEG. Add
@@ -121,3 +129,30 @@ them in old pull requests. Shipped in 0.9.7
   at once". Say "up to 20 photos and videos
   at once", never 20 of each.
 
+## Still to verify
+
+Nothing below has been checked on a real
+iPhone. 0.9.7 is implemented, merged and
+tested in CI's simulator and snapshots only.
+Tick a box when someone has done it on a
+phone, with the build, the date and what was
+seen.
+
+- [ ] Import from Photos and from Files,
+  clean, save and share; then reopen that
+  cleaned copy in the app and elsewhere and
+  confirm what is gone and kept. Note which
+  formats and fields were actually checked.
+- [ ] Share Sheet with mixed input: several
+  photos and videos shared together from
+  Photos or Files, 20 or fewer in all, and
+  more than 20 ("Too many at once").
+- [ ] Try Again after a failed copy (e.g.
+  storage full): the photo or video is kept
+  and the copy is made once space is free.
+- [ ] A large video: cancel while it is being
+  read or copied (Start Over), and confirm
+  its temporary files are gone and the app is
+  usable.
+- [ ] The indigo tint and the verdict colors,
+  in light and dark.
