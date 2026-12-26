@@ -131,12 +131,14 @@ them in old pull requests. Shipped in 0.9.7
 
 ## Still to verify
 
-Nothing below has been checked on a real
-iPhone. 0.9.7 is implemented, merged and
-tested in CI's simulator and snapshots only;
-it was never uploaded to TestFlight. 1.0.0 is
-the same code with the version raised, so its
-first TestFlight build is the one to check.
+No item below has been reported checked on
+a real iPhone. 0.9.7 was tested in CI's
+simulator and snapshots only and never
+uploaded to TestFlight. 1.0.0 is the same
+code with the version raised; its build 18
+is on TestFlight, and the maintainer found
+it fine for release on 2026-12-26 (see
+"Releasing 1.0.0"), with no item named.
 Tick a box when someone has done it on a
 phone, with the build, the date and what was
 seen.
@@ -167,11 +169,18 @@ a later build of 1.0.0, or as 1.0.1: App
 Store Connect takes no version below 1.0.0
 once it is uploaded.
 
-- [ ] Merge the version bump to `main`.
-- [ ] Run the TestFlight workflow on `main`
-  and read "Upload succeeded" in its log.
+- [x] Merge the version bump to `main`
+  (#35, 2026-12-26).
+- [x] Run the TestFlight workflow on `main`
+  and read "Upload succeeded" in its log:
+  1.0.0 build 18, tagged `v1.0.0-build18`
+  (2026-12-26).
 - [ ] Go through "Still to verify" on that
-  build.
+  build. On 2026-12-26 the maintainer tried
+  build 18 on a phone and said the app looks
+  fine for the 1.0.0 release, without saying
+  which items below were tried, so their
+  boxes stay open.
 - [ ] Upload the screenshots by hand in App
   Store Connect (no workflow does it): the
   five `testScreenshots.<n>-<name>.png`
