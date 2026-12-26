@@ -169,6 +169,10 @@ a later build of 1.0.0, or as 1.0.1: App
 Store Connect takes no version below 1.0.0
 once it is uploaded.
 
+The version page in App Store Connect (the
+maintainer's sign-in):
+https://appstoreconnect.apple.com/apps/6849408248/distribution/ios/version/inflight
+
 - [x] Merge the version bump to `main`
   (#35, 2026-12-26).
 - [x] Run the TestFlight workflow on `main`
