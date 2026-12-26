@@ -185,25 +185,11 @@ https://appstoreconnect.apple.com/apps/6849408248/distribution/ios/version/infli
   fine for the 1.0.0 release, without saying
   which items below were tried, so their
   boxes stay open.
-- [ ] Upload the screenshots by hand in App
-  Store Connect (no workflow does it). An
-  agent runs `.github/appstore-zip.sh` and
-  sends its zip. On the version page, "View
-  All Sizes in Media Manager": the "1 Medium
-  (required)" folder (1206 x 2622) goes in
-  "iPhone with Dynamic Island (medium
-  display)", the "2 Large" folder
-  (1320 x 2868) in the large display's, one
-  picture at a time, 1 to 5. There are no
-  iPhone Duo shots (2007 x 2853) yet: One
-  Hundo's notes say Apple requires them
-  from April 2027.
-- [ ] Optional: the product page header,
-  `docs/appstore/header.png`, drawn by
-  `.github/app-header.sh`, on the version
-  page's "Header and Search Results" Header
-  tab. Its subtitle is the working one,
-  "View & Remove Metadata": redraw it if the
-  listing's differs.
+- [x] Upload the screenshots and the header
+  by hand in App Store Connect: both sizes
+  and the header went in on 2026-12-26. How:
+  `docs/APPSTORE.md`.
+- [ ] Fill in the listing text and the other
+  fields from `docs/APPSTORE.md`.
 - [ ] Pick the build on the 1.0.0 version
   page and submit it for review.
