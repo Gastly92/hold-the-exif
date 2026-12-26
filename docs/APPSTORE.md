@@ -35,7 +35,9 @@ https://appstoreconnect.apple.com/apps/6849408248/distribution/ios/version/infli
   requires them from April 2027.
 
 Uploaded for 1.0.0 on 2026-12-26: both
-screenshot sizes and the header.
+screenshot sizes and the header. 1.0.0
+(build 18) was submitted for review that
+day with the text below.
 
 ## Text
 
@@ -99,7 +101,8 @@ gps,location,photo,privacy,strip,geotag,scrub,clean,iptc,xmp,heic,video,camera,e
   every question (4+).
 - App Privacy: "Data Not Collected" (see
   `site/privacy.html`).
-- Price: the maintainer's choice.
+- Price: Free, in all 175 countries and
+  regions.
 - Leave Marketing URL, App Clip, iMessage
   App and Game Center empty.
 - Build: tap "Add Build" and pick 1.0.0's.

@@ -44,8 +44,8 @@ uploading) runs in CI.
   internal target and scheme
   `HoldTheEXIF`.
 - Bundle ID `com.gastly92.holdtheexif`
-  (proposed: verify before registering
-  with Apple).
+  (registered: App Store Connect shows it,
+  Apple ID 6849408248).
 - Template: imported from
   Gastly92/ios-template v2.4.2 (commit
   20a6f3d) into this existing repo. CI has

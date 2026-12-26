@@ -189,7 +189,15 @@ https://appstoreconnect.apple.com/apps/6849408248/distribution/ios/version/infli
   by hand in App Store Connect: both sizes
   and the header went in on 2026-12-26. How:
   `docs/APPSTORE.md`.
-- [ ] Fill in the listing text and the other
-  fields from `docs/APPSTORE.md`.
-- [ ] Pick the build on the 1.0.0 version
-  page and submit it for review.
+- [x] Fill in the listing text and the other
+  fields from `docs/APPSTORE.md`
+  (2026-12-26).
+- [x] Pick the build on the 1.0.0 version
+  page and submit it for review: build 18,
+  submitted by the maintainer on 2026-12-26
+  (2:47 PM PST), to be released
+  automatically once approved.
+- [ ] Apple's review: the maintainer gets an
+  email. A first review may ask for a screen
+  recording on a real iPhone
+  (`docs/APPSTORE.md`).
