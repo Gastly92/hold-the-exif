@@ -127,11 +127,11 @@ actor Exporter {
         file, number: number
       )
     )
-    let patches = try? VideoCleaner
-      .patches(file)
-    guard let saved, let patches,
+    guard let saved, !Task.isCancelled,
+      let patches = try? VideoCleaner
+        .patches(file),
       (try? Videos.apply(patches, to: saved))
-        != nil
+        != nil, !Task.isCancelled
     else { return .failure(.notSaved) }
     checking?()
     let back = (try? FileBytes(saved)).map {

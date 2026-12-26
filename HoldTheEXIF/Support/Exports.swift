@@ -27,13 +27,17 @@ protocol CopyStore: Sendable {
 /// save may still be reading one.
 struct Exports: CopyStore {
   let folder: URL
+  /// Called after each video block lands.
+  let wrote: (@Sendable (URL) -> Void)?
 
   init(
     folder: URL = FileManager.default
       .temporaryDirectory
-      .appending(path: "Copies")
+      .appending(path: "Copies"),
+    wrote: (@Sendable (URL) -> Void)? = nil
   ) {
     self.folder = folder
+    self.wrote = wrote
   }
 
   /// A copy's file name: neutral, as the
@@ -84,10 +88,42 @@ struct Exports: CopyStore {
     named name: String
   ) throws -> URL {
     let file = try place(name)
-    try FileManager.default.copyItem(
-      at: url, to: file
+    do {
+      try stream(url, to: file)
+      return file
+    } catch {
+      try? FileManager.default.removeItem(
+        at: file.deletingLastPathComponent()
+      )
+      throw error
+    }
+  }
+
+  /// Yield to cancellation between blocks
+  /// so a new export needn't wait for the
+  /// whole video. Only the finished file
+  /// goes to the metadata writer.
+  private func stream(
+    _ url: URL, to file: URL
+  ) throws {
+    try Task.checkCancellation()
+    let input = try FileHandle(
+      forReadingFrom: url
     )
-    return file
+    defer { try? input.close() }
+    try Data().write(to: file)
+    let output = try FileHandle(
+      forWritingTo: file
+    )
+    defer { try? output.close() }
+    while let data = try input.read(
+      upToCount: 1 << 20
+    ), !data.isEmpty {
+      try Task.checkCancellation()
+      try output.write(contentsOf: data)
+      wrote?(file)
+      try Task.checkCancellation()
+    }
   }
 
   /// Where a copy named `name` goes: in a

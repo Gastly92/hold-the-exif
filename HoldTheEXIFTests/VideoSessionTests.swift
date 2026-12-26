@@ -86,6 +86,72 @@ final class VideoSessionTests: XCTestCase {
     XCTAssertEqual(kept(), [])
   }
 
+  /// Stop after the first real write,
+  /// before the rest of the movie lands.
+  func testCancelDuringVideoWrite()
+    async throws {
+    let first = expectation(
+      description: "First block written"
+    )
+    let resume = DispatchSemaphore(value: 0)
+    let block = 1 << 20
+    let store = paused(first, resume)
+    let session = Session(store: store)
+    let bytes = VideoMaker.file(
+      media: Array(
+        repeating: 0, count: block
+      ),
+      movie: BoxWriter.full("mvhd", [])
+    )
+    let url = try file(bytes, named: "A.mp4")
+    session.receive(.files([url]))
+    await session.working?.value
+    session.clean()
+    let writing = session.working
+    await fulfillment(
+      of: [first], timeout: 5
+    )
+    session.startOver()
+    resume.signal()
+    await writing?.value
+    await session.clearing?.value
+    XCTAssertTrue(session.isAtStart)
+    XCTAssertNil(session.copy)
+    XCTAssertFalse(
+      FileManager.default.fileExists(
+        atPath: store.folder.path(
+          percentEncoded: false
+        )
+      )
+    )
+    await session.open(
+      SamplePhoto.tagged,
+      name: nil,
+      request: session.request
+    )
+    session.clean()
+    await session.working?.value
+    let copy = try XCTUnwrap(session.copy)
+    XCTAssertTrue(copy.report.isClean)
+  }
+
+  private func paused(
+    _ first: XCTestExpectation,
+    _ resume: DispatchSemaphore
+  ) -> Exports {
+    Exports(folder: exports.folder) { url in
+      let size = try? url.resourceValues(
+        forKeys: [.fileSizeKey]
+      ).fileSize
+      XCTAssertEqual(size, 1 << 20)
+      first.fulfill()
+      let result = resume.wait(
+        timeout: .now() + 5
+      )
+      XCTAssertEqual(result, .success)
+    }
+  }
+
   /// An MP4's copy is named so.
   func testNamesAnMP4() throws {
     let bytes = VideoMaker.file(
