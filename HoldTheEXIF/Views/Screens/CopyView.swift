@@ -42,10 +42,15 @@ struct CopyView: View {
         }
       } footer: {
         if report.isClean {
-          Text(
-            verbatim: report.removalSummary
-          )
-          saved
+          VStack(
+            alignment: .leading,
+            spacing: 4
+          ) {
+            Text(
+              verbatim: report.removalSummary
+            )
+            saved
+          }
         }
       }
       wrong
