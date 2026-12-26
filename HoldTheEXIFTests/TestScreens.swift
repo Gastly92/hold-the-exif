@@ -13,4 +13,19 @@ enum TestScreens {
     ScreenHost(screen: screen)
       .transaction { $0.animation = nil }
   }
+
+  /// The screen `stage` shows, in a session
+  /// saving its copies in `store`.
+  static func page(
+    _ stage: Stage,
+    store: any CopyStore
+  ) -> some View {
+    ScreenHost(
+      session: Session(
+        stage: stage, store: store
+      ),
+      done: nil
+    )
+    .transaction { $0.animation = nil }
+  }
 }
