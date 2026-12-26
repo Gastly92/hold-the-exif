@@ -22,6 +22,14 @@ leave its hidden data behind.
 
 ## First usable version
 
+The plan the app was built from, kept as
+written. All of it is implemented and merged
+as of 0.9.7, with the steps it calls next or
+later: HEIC, PNG and WebP, the Share Sheet
+entry, batches and video. Implemented is not
+verified on a phone: see "Still to verify" at
+the end.
+
 1. Pick one photo from Photos or Files.
    Show the supplied file type and any
    import limits. Start with JPEG. Add
@@ -86,3 +94,64 @@ Live Photo as a supported still.
   and share, then reopen that copy.
   Record which formats and fields
   were actually verified.
+
+## Decisions so far
+
+Kept here so the next session needn't find
+them in old pull requests. Shipped in 0.9.7
+(#31) unless noted.
+
+- **Try Again.** When a copy can't be saved
+  or read back ("Couldn't make a copy", e.g.
+  storage full), the problem screen offers
+  Try Again above Choose Another File. It
+  keeps the photo or video and makes the copy
+  once more. Problems opening a file
+  (damaged, unsupported, too big) keep the
+  single button, as trying again can't help,
+  and a failure inside a batch stays a row in
+  the list. No automatic retry: the user
+  decides.
+- **Indigo.** One tint for the whole app:
+  buttons, links, row icons, Start Over and
+  progress bars. The system blue beside
+  indigo buttons looked unintended. A verdict
+  keeps its own colors: green when a copy
+  passed, orange when not.
+- **20 at once, combined.** A batch is at
+  most 20 files, photos and videos counted
+  together, whether picked in Photos or Files
+  or shared from another app. The Share menu
+  offers the app for up to 20 photos and up
+  to 20 videos (iOS counts each kind on its
+  own), so a share of more than 20 in all
+  still opens, and the app answers "Too many
+  at once". Say "up to 20 photos and videos
+  at once", never 20 of each.
+
+## Still to verify
+
+Nothing below has been checked on a real
+iPhone. 0.9.7 is implemented, merged and
+tested in CI's simulator and snapshots only.
+Tick a box when someone has done it on a
+phone, with the build, the date and what was
+seen.
+
+- [ ] Import from Photos and from Files,
+  clean, save and share; then reopen that
+  cleaned copy in the app and elsewhere and
+  confirm what is gone and kept. Note which
+  formats and fields were actually checked.
+- [ ] Share Sheet with mixed input: several
+  photos and videos shared together from
+  Photos or Files, 20 or fewer in all, and
+  more than 20 ("Too many at once").
+- [ ] Try Again after a failed copy (e.g.
+  storage full): the photo or video is kept
+  and the copy is made once space is free.
+- [ ] A large video: tap Cancel while its
+  copy is being made, and confirm the app
+  starts over, usable, with no copy offered.
+- [ ] The indigo tint and the verdict colors,
+  in light and dark.

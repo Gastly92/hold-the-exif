@@ -15,15 +15,34 @@ photo, hold the EXIF. The app is not a
 retouching tool or a guarantee that the
 image itself reveals nothing.
 
-This repo is in setup: the app is built
-from Gastly92/ios-template (v2.4.2) and
-still runs the template's sample screens
-until the first product PR. Start with
-[the product plan][plan] and
-[the build handoff][setup]. How the app
-is built, tested and reviewed is in
-[AGENTS.md](AGENTS.md); support and
-privacy pages are in `site/`.
+The app reads JPEG, HEIC, PNG and WebP photos
+and MOV and MP4 videos, one at a time or up
+to 20 together, from Photos, Files or another
+app's Share menu. It shows what each file
+holds and makes a separate copy with the
+metadata it supports removed, keeping what
+the picture needs to look the same
+(orientation, color profile). It then reopens
+that copy, reports what was removed and what
+was kept, and offers only a copy that passed
+the check. It is in TestFlight builds on the
+way to 1.0; the version is in `project.yml`.
+
+Everything is done on the device, and the app
+uploads nothing. A copy you save or share
+goes wherever you send it; the original keeps
+its data.
+
+What the app is for and what has been decided
+is in [the product plan][plan]. How it is
+built, tested and reviewed is in
+[AGENTS.md](AGENTS.md): CI comes from
+[Gastly92/ios-template](https://github.com/Gastly92/ios-template),
+at the release
+`.github/workflows/ios-build.yml` pins. [The
+build handoff][setup] is the record of how
+the repo was set up. Support and privacy
+pages are in `site/`.
 
 [plan]: docs/PRODUCT.md
 [setup]: docs/BUILD-HANDOFF.md
