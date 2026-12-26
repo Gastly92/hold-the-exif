@@ -104,14 +104,4 @@ extension Session {
     }
     return true
   }
-
-  /// Try Again, tapped: makes the copy
-  /// that failed once more, from the photo
-  /// kept.
-  func retry() {
-    guard case .failed(let photo, _) = stage
-    else { return }
-    stage = .photo(photo)
-    clean()
-  }
 }
