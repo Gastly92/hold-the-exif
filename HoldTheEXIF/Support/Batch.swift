@@ -26,8 +26,13 @@ struct Cleaned {
 
   /// What was removed from its copy.
   var summary: String {
-    let kinds = copy?.report
-      .kinds(.removed) ?? []
+    copy?.report.removalSummary ?? ""
+  }
+}
+
+extension Report {
+  var removalSummary: String {
+    let kinds = self.kinds(.removed)
     guard !kinds.isEmpty else {
       return String(
         localized: "Nothing needed removing"
@@ -39,7 +44,9 @@ struct Cleaned {
         """
     )
   }
+}
 
+extension Cleaned {
   /// Why it has no copy, if it hasn't.
   var problem: Problem? {
     guard case .failure(let problem) =

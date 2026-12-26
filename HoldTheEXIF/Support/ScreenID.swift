@@ -21,7 +21,7 @@ enum ScreenID: String, CaseIterable,
   case start, formats, opening
   case openingVideo
   case photo, plainPhoto, turned, details
-  case copy, unchecked
+  case copy, plainCopy, unchecked
   case heicPhoto, heicCopy, heicDetails
   case pngPhoto, pngDetails
   /// A Live Photo's still, and its copy.
@@ -31,7 +31,8 @@ enum ScreenID: String, CaseIterable,
   /// passed, and some failed; and a photo
   /// with a video.
   case cleaning, batch, batchMixed
-  case batchVideo
+  case batchVideo, batchFailed
+  case making, checking
   /// A video, its copy and its boxes.
   case video, videoCopy, videoDetails
   /// The Share extension: a shared photo,

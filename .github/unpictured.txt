@@ -14,6 +14,8 @@ StartView.swift
   session.isChoosingFile = true
 PhotoView.swift
   session.clean()
+ProblemView.swift
+  session.startOver()
 Rows.swift
   asking = session.leave()
   session.startOver()

@@ -32,7 +32,7 @@ extension ScreenID {
   ]
   /// Screens showing a clean copy.
   private static let copies: Set<Self> = [
-    .copy, .heicCopy, .liveCopy,
+    .copy, .heicCopy, .liveCopy, .plainCopy,
   ]
 
   /// The sample photo this screen opens,
@@ -43,7 +43,7 @@ extension ScreenID {
       SamplePhoto.tagged
     case .turned, .details:
       SamplePhoto.turned
-    case .plainPhoto:
+    case .plainPhoto, .plainCopy:
       SamplePhoto.plain
     case .heicPhoto, .heicCopy, .livePhoto,
       .liveCopy:
@@ -122,6 +122,18 @@ extension ScreenID {
       .opening(video: false)
     case .openingVideo:
       .opening(video: true)
+    case .making:
+      .cleaning(done: 0, count: 1)
+    case .checking:
+      .cleaning(done: 1, count: 1)
+    case .batchFailed:
+      .batch([1, 2].map { number in
+        Cleaned(
+          number: number,
+          named: number,
+          outcome: .failure(.unreadable)
+        )
+      })
     case .cleaning:
       .cleaning(done: 2, count: 5)
     default:

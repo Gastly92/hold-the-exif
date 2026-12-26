@@ -93,6 +93,7 @@
         }
       }
     },
+    "%lld of %lld copies ready": {},
     "A Live Photo's copy is a still photo.": {},
     "A still photo, without the motion.": {},
     "About": {},
@@ -105,7 +106,8 @@
     "Can't read this video": {},
     "Cancel": {},
     "Changed or missing in the copy": {},
-    "Checked: metadata removed": {},
+    "Checking the copy…": {},
+    "Choose Another File": {},
     "Choose from Files": {},
     "Choose from Photos": {},
     "Choose up to %lld photos and videos at a time.": {},
@@ -113,14 +115,13 @@
     "Clean Copies": {},
     "Clean Copy": {},
     "Clean copies are deleted from Hold the EXIF. Copies you saved or shared stay.": {},
+    "Clean copy verified": {},
     "Cleaning %lld of %lld…": {},
     "Color profile": {},
     "Comment": {},
     "Comments": {},
     "Copies that passed use names like Photo 1 and Photo 2. Their pictures are identical to the originals.": {},
     "Copies that passed use names like Photo 1 and Video 1. Their picture and sound are identical to the originals.": {},
-    "Copy: %@. Picture and sound identical to the original, not re-encoded.": {},
-    "Copy: %@. Picture identical to the original, not recompressed.": {},
     "Couldn't make a copy": {},
     "Couldn't open the file": {},
     "Data after the image": {},
@@ -158,13 +159,16 @@
     "Location": {},
     "MOV and MP4, up to %@.": {},
     "Make Clean Copy": {},
+    "Make a Copy": {},
+    "Making a copy…": {},
     "Metadata is removed on this device. Hold the EXIF never uploads your files. Originals stay untouched.": {},
     "Mirrored": {},
     "Mirrored and turned 90° clockwise": {},
     "Mirrored and turned 90° counterclockwise": {},
     "Mirrored upside down": {},
     "Names and serial numbers": {},
-    "No hidden data found.": {},
+    "No copies passed verification": {},
+    "No removable metadata found": {},
     "Not a supported photo": {},
     "Not as Expected": {},
     "Not offered": {},
@@ -188,6 +192,7 @@
     "Picture": {},
     "Picture or sound not identical to the original": {},
     "Privacy Policy": {},
+    "Remove location, camera details and other hidden data from photos and videos.": {},
     "Remove metadata": {},
     "Removed": {},
     "Removed %lld kinds of data": {
@@ -215,18 +220,40 @@
     },
     "Save or send the clean copy.": {},
     "Save or send the verified copies.": {},
-    "See what your photos and videos carry, then share clean copies.": {},
     "Segments": {},
     "Sensitive": {},
     "Several at Once": {},
-    "Share": {},
+    "Share %lld Copies": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Share %lld Copy"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Share %lld Copies"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Share or Save": {},
     "Size": {},
-    "Some didn't pass the check. Only the rest can be shared.": {},
     "Start Over": {},
     "Start over?": {},
     "Still in the copy": {},
     "Supported Files": {},
     "Technical Details": {},
+    "Temporary copy: %@. Picture and sound unchanged, not re-encoded.": {},
+    "Temporary copy: %@. Picture unchanged, not recompressed.": {},
     "The copy couldn't be read back to check it.": {},
     "The copy couldn't be saved. Free up some storage and try again.": {},
     "The photo couldn't be read. Try choosing it again.": {},

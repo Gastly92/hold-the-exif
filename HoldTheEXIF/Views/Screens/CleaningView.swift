@@ -1,11 +1,8 @@
 import SwiftUI
 
-/// Several photos or videos being
-/// cleaned, one at a time: how many are
-/// done, and Cancel to stop and go back to
-/// the start. A still image, not a
-/// spinner, so its snapshot is the same
-/// every run.
+/// One copy in two steps, or a batch
+/// counted by item. Cancel returns to
+/// the picker screen.
 struct CleaningView: View {
   let done: Int
   let count: Int
@@ -26,6 +23,20 @@ struct CleaningView: View {
     )
   }
 
+  private var single: some View {
+    VStack(spacing: 16) {
+      if done == 0 {
+        Text("Making a copy…")
+      } else {
+        Text("Checking the copy…")
+      }
+      ProgressView(
+        value: Double(done), total: 2
+      )
+    }
+    .font(.title2.bold())
+  }
+
   var body: some View {
     ScrollView {
       VStack(spacing: 16) {
@@ -33,14 +44,19 @@ struct CleaningView: View {
           .font(.system(size: iconSize))
           .foregroundStyle(.secondary)
           .accessibilityHidden(true)
-        Text("""
-          Cleaning \(done + 1) of \(count)…
-          """)
-          .font(.title2.bold())
-        ProgressView(
-          value: Double(done),
-          total: Double(count)
-        )
+        if count == 1 {
+          single
+        } else {
+          Text("""
+            Cleaning \(done + 1) of \
+            \(count)…
+            """)
+            .font(.title2.bold())
+          ProgressView(
+            value: Double(done),
+            total: Double(count)
+          )
+        }
         Button("Cancel", role: .cancel) {
           session.startOver()
         }
