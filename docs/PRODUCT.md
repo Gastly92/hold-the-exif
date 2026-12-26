@@ -150,9 +150,9 @@ seen.
 - [ ] Try Again after a failed copy (e.g.
   storage full): the photo or video is kept
   and the copy is made once space is free.
-- [ ] A large video: cancel while it is being
-  read or copied (Start Over), and confirm
-  its temporary files are gone and the app is
-  usable.
+- [ ] A large video: tap Cancel while its
+  copy is being made, and confirm the app
+  returns to the video, usable, with no copy
+  offered.
 - [ ] The indigo tint and the verdict colors,
   in light and dark.
