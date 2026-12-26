@@ -157,10 +157,13 @@ simulator and snapshots.
   doesn't offer the app in the Share menu at
   all: the activation rule allows 20 of
   each, so that is expected.
-- [ ] Try Again after a failed copy (e.g.
-  storage full): the photo or video is kept
-  and the copy is made once space is free.
-  Not tried: it needs a nearly full phone.
+- Skipped: Try Again after a failed copy
+  (e.g. storage full), where the photo or
+  video is kept and the copy is made once
+  space is free. The maintainer decided on
+  2026-12-26 not to try it on a phone, as it
+  needs a nearly full one; CI's tests cover
+  it. Don't ask again.
 - [x] Cancel while a copy is being made: an
   8-minute video cleaned too fast to cancel,
   so it was done on a batch of 7 videos. The
@@ -191,8 +194,8 @@ https://appstoreconnect.apple.com/apps/6849408248/distribution/ios/version/infli
   1.0.0 build 18, tagged `v1.0.0-build18`
   (2026-12-26).
 - [x] Go through "Still to verify" on that
-  build: done on 2026-12-26, with three
-  items left open there.
+  build: done on 2026-12-26, with two
+  items left open there and one skipped.
 - [x] Upload the screenshots and the header
   by hand in App Store Connect: both sizes
   and the header went in on 2026-12-26. How:
