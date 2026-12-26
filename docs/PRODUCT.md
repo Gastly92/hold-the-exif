@@ -86,3 +86,38 @@ Live Photo as a supported still.
   and share, then reopen that copy.
   Record which formats and fields
   were actually verified.
+
+## Decisions so far
+
+Kept here so the next session needn't find
+them in old pull requests. Shipped in 0.9.7
+(#31) unless noted.
+
+- **Try Again.** When a copy can't be saved
+  or read back ("Couldn't make a copy", e.g.
+  storage full), the problem screen offers
+  Try Again above Choose Another File. It
+  keeps the photo or video and makes the copy
+  once more. Problems opening a file
+  (damaged, unsupported, too big) keep the
+  single button, as trying again can't help,
+  and a failure inside a batch stays a row in
+  the list. No automatic retry: the user
+  decides.
+- **Indigo.** One tint for the whole app:
+  buttons, links, row icons, Start Over and
+  progress bars. The system blue beside
+  indigo buttons looked unintended. A verdict
+  keeps its own colors: green when a copy
+  passed, orange when not.
+- **20 at once, combined.** A batch is at
+  most 20 files, photos and videos counted
+  together, whether picked in Photos or Files
+  or shared from another app. The Share menu
+  offers the app for up to 20 photos and up
+  to 20 videos (iOS counts each kind on its
+  own), so a share of more than 20 in all
+  still opens, and the app answers "Too many
+  at once". Say "up to 20 photos and videos
+  at once", never 20 of each.
+
