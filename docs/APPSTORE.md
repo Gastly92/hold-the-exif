@@ -26,9 +26,10 @@ https://appstoreconnect.apple.com/apps/6849408248/distribution/ios/version/infli
   order they finish. Pictures save as they
   upload; there's nothing to tap.
 - Header (optional):
-  `docs/appstore/header.png`, on the "Header and Search Results" Header
-  tab. No search results image: search then
-  shows the first three screenshots.
+  `docs/appstore/header.png`, on the "Header
+  and Search Results" Header tab. No search
+  results image: search then shows the first
+  three screenshots.
 - No iPhone Duo screenshots yet
   (2007 x 2853): One Hundo's notes say Apple
   requires them from April 2027.
