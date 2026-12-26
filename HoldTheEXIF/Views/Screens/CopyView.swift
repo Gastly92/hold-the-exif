@@ -75,25 +75,16 @@ struct CopyView: View {
   @ViewBuilder
   private var verdict: some View {
     if report.isClean {
-      Label(
-        "Clean copy verified",
-        systemImage: "checkmark.seal.fill"
-      )
-      .font(.headline)
-      .listRowBackground(
-        Color.green.opacity(0.12)
+      Verdict(
+        "Clean copy verified", passed: true
       )
     } else {
-      Label(
+      Verdict(
         """
         This copy didn't pass the check, so \
         it can't be shared.
         """,
-        systemImage: ProblemView.icon
-      )
-      .font(.headline)
-      .listRowBackground(
-        Color.orange.opacity(0.12)
+        passed: false
       )
     }
   }

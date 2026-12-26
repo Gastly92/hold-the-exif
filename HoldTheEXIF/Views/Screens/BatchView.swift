@@ -55,28 +55,16 @@ struct BatchView: View {
   @ViewBuilder
   private var verdict: some View {
     if passed.isEmpty {
-      Label(
+      Verdict(
         "No copies passed verification",
-        systemImage: ProblemView.icon
-      )
-      .font(.headline)
-      .listRowBackground(
-        Color.orange.opacity(0.12)
+        passed: false
       )
     } else {
       let total = results.count
       let ready = passed.count
-      let all = ready == total
-      Label(
+      Verdict(
         "\(ready) of \(total) copies ready",
-        systemImage: all
-          ? "checkmark.seal.fill"
-          : ProblemView.icon
-      )
-      .font(.headline)
-      .listRowBackground(
-        (all ? Color.green : Color.orange)
-          .opacity(0.12)
+        passed: ready == total
       )
     }
   }

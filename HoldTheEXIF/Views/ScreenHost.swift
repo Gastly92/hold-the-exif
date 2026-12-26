@@ -52,6 +52,9 @@ struct ScreenHost: View {
         }
       }
     }
+    // The app's color, for links, icons
+    // and bar buttons too.
+    .tint(.indigo)
   }
 
   @ViewBuilder

@@ -126,7 +126,7 @@ enum Problem: Error, Equatable {
         """)
     case .unreadable:
       String(localized: """
-        The photo couldn't be read. Try \
+        The file couldn't be read. Try \
         choosing it again.
         """)
     case .notSaved:

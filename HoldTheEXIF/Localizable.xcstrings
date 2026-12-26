@@ -256,7 +256,7 @@
     "Temporary copy: %@. Picture unchanged, not recompressed.": {},
     "The copy couldn't be read back to check it.": {},
     "The copy couldn't be saved. Free up some storage and try again.": {},
-    "The photo couldn't be read. Try choosing it again.": {},
+    "The file couldn't be read. Try choosing it again.": {},
     "This HEIC has a part Hold the EXIF doesn't know, so a copy couldn't be checked.": {},
     "This copy didn't pass the check, so it can't be shared.": {},
     "This file is too big": {},
