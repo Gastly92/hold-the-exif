@@ -22,6 +22,7 @@ struct FormatsView: View {
       }
     }
     .navigationTitle("Supported Files")
+    .navigationBarTitleDisplayMode(.inline)
   }
 
   private var photos: some View {

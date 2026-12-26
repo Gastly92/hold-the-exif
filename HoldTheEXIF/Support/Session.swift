@@ -48,6 +48,9 @@ enum Stage {
   case batch([Cleaned])
   /// Something went wrong.
   case problem(Problem)
+  /// A copy of the photo couldn't be made
+  /// or checked: it's kept to try again.
+  case failed(Photo, Problem)
 }
 
 /// The app's one flow: pick a photo, see
@@ -343,7 +346,7 @@ final class Session {
     case .success(let copy):
       .copy(photo, copy)
     case .failure(let problem):
-      .problem(problem)
+      .failed(photo, problem)
     }
   }
 

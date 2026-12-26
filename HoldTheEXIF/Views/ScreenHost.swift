@@ -109,7 +109,14 @@ struct ScreenHost: View {
     case .problem(let problem):
       ProblemView(
         problem: problem,
-        session: session
+        session: session,
+        retry: false
+      )
+    case .failed(_, let problem):
+      ProblemView(
+        problem: problem,
+        session: session,
+        retry: true
       )
     }
   }

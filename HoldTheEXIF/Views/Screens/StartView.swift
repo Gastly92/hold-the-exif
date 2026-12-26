@@ -32,10 +32,10 @@ struct StartView: View {
         }
         Label(
           """
-          Metadata is removed on this \
+          Everything happens on this \
           device. Hold the EXIF never \
-          uploads your files. Originals \
-          stay untouched.
+          uploads your files, and \
+          originals stay untouched.
           """,
           systemImage: "lock.fill"
         )
@@ -77,9 +77,10 @@ struct StartView: View {
         .font(.largeTitle.bold())
         .accessibilityAddTraits(.isHeader)
       Text("""
-        Remove location, camera details \
-        and other hidden data from photos \
-        and videos.
+        See the location, camera details \
+        and other hidden data in a photo \
+        or video, then share a copy \
+        without them.
         """)
         .foregroundStyle(.secondary)
     }

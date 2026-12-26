@@ -28,13 +28,14 @@ struct BatchView: View {
           saved
         }
       }
-      Section(heading) {
+      Section(Cleaned.heading(results)) {
         ForEach(results, id: \.number) {
           row($0)
         }
       }
     }
     .navigationTitle("Clean Copies")
+    .navigationBarTitleDisplayMode(.inline)
     .toolbar {
       StartOverButton(session: session)
     }
@@ -43,13 +44,6 @@ struct BatchView: View {
         share
       }
     }
-  }
-
-  /// What the list holds.
-  private var heading: LocalizedStringKey {
-    results.contains(where: \.isVideo)
-      ? "Photos and Videos"
-      : "Photos"
   }
 
   @ViewBuilder

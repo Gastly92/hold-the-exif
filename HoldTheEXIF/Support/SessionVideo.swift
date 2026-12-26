@@ -65,7 +65,8 @@ extension Stage {
   var video: URL? {
     switch self {
     case .photo(let photo),
-      .copy(let photo, _):
+      .copy(let photo, _),
+      .failed(let photo, _):
       guard case .video(_, let url) =
         photo.inspection.source
       else { return nil }
@@ -102,5 +103,15 @@ extension Session {
       return false
     }
     return true
+  }
+
+  /// Try Again, tapped: makes the copy
+  /// that failed once more, from the photo
+  /// kept.
+  func retry() {
+    guard case .failed(let photo, _) = stage
+    else { return }
+    stage = .photo(photo)
+    clean()
   }
 }
