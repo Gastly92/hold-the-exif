@@ -66,8 +66,9 @@ uploading) runs in CI.
   activation rule allows 20 of each, so a
   bigger share opens and is refused with "Too
   many at once". All of this is implemented
-  and merged, none of it checked on a real
-  iPhone: the open checklist is "Still to
+  and merged, and most of it was checked on
+  an iPhone with 1.0.0 build 18: what was
+  seen and what is still open is "Still to
   verify" there.
 - The JPEG flow replaced the template's
   sample. Parsing and cleaning are in
