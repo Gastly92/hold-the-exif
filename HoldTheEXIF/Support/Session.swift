@@ -329,7 +329,7 @@ final class Session {
   /// Ignore a delayed update after
   /// cancellation or completion.
   func checking(request mine: Int) {
-    if mine == request && isCopying {
+    if mine == request, isCopying {
       stage = .cleaning(done: 1, count: 1)
     }
   }

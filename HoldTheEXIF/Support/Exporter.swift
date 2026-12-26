@@ -32,7 +32,7 @@ actor Exporter {
     of photo: Inspection,
     generation: Int,
     number: Int? = nil,
-    checking: @Sendable () -> Void = {}
+    checking: (@Sendable () -> Void)? = nil
   ) -> sending Result<Copy, Problem>? {
     guard take(generation) else {
       return nil
@@ -68,7 +68,7 @@ actor Exporter {
     of photo: Inspection,
     in store: any CopyStore,
     number: Int? = nil,
-    checking: @Sendable () -> Void = {}
+    checking: (@Sendable () -> Void)? = nil
   ) -> Result<Copy, Problem> {
     if number == nil {
       store.clear()
@@ -77,8 +77,7 @@ actor Exporter {
       photo.source {
       return video(
         photo,
-        file: file,
-        at: url,
+        source: (file, url),
         in: store,
         number: number,
         checking: checking
@@ -91,7 +90,7 @@ actor Exporter {
     guard let url else {
       return .failure(.notSaved)
     }
-    checking()
+    checking?()
     let back = try? Data(contentsOf: url)
     let saved = back.map { [UInt8]($0) }
       ?? []
@@ -116,12 +115,12 @@ actor Exporter {
   /// read back and compared with `photo`.
   nonisolated private static func video(
     _ photo: Inspection,
-    file: VideoFile,
-    at url: URL,
+    source: (VideoFile, URL),
     in store: any CopyStore,
     number: Int?,
-    checking: @Sendable () -> Void
+    checking: (@Sendable () -> Void)?
   ) -> Result<Copy, Problem> {
+    let (file, url) = source
     let saved = try? store.copy(
       url,
       named: Exports.videoName(
@@ -134,7 +133,7 @@ actor Exporter {
       (try? Videos.apply(patches, to: saved))
         != nil
     else { return .failure(.notSaved) }
-    checking()
+    checking?()
     let back = (try? FileBytes(saved)).map {
       Opening.video($0, at: saved)
     }

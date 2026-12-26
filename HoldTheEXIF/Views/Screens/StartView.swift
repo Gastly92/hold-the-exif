@@ -60,7 +60,7 @@ struct StartView: View {
   }
 
   private var mark: some View {
-    Image("ServingTray")
+    Image(.servingTray)
       .resizable()
       .scaledToFit()
       .frame(width: 112)
