@@ -87,7 +87,7 @@ final class AppStoreTests: XCTestCase {
       Shot(
         name: "5-private",
         caption:
-          "Nothing leaves\nyour device",
+          "Cleaned entirely\non your device",
         view: TestScreens.page(.start)
       ),
     ]
