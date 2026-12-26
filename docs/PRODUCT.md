@@ -133,7 +133,10 @@ them in old pull requests. Shipped in 0.9.7
 
 Nothing below has been checked on a real
 iPhone. 0.9.7 is implemented, merged and
-tested in CI's simulator and snapshots only.
+tested in CI's simulator and snapshots only;
+it was never uploaded to TestFlight. 1.0.0 is
+the same code with the version raised, so its
+first TestFlight build is the one to check.
 Tick a box when someone has done it on a
 phone, with the build, the date and what was
 seen.
@@ -155,3 +158,26 @@ seen.
   starts over, usable, with no copy offered.
 - [ ] The indigo tint and the verdict colors,
   in light and dark.
+
+## Releasing 1.0.0
+
+The maintainer asked for the 1.0.0 release on
+2026-12-26. A fix found on the phone ships as
+a later build of 1.0.0, or as 1.0.1: App
+Store Connect takes no version below 1.0.0
+once it is uploaded.
+
+- [ ] Merge the version bump to `main`.
+- [ ] Run the TestFlight workflow on `main`
+  and read "Upload succeeded" in its log.
+- [ ] Go through "Still to verify" on that
+  build.
+- [ ] Upload the screenshots by hand in App
+  Store Connect (no workflow does it): the
+  five `testScreenshots.<n>-<name>.png`
+  (1320 x 2868) under iPhone 6.9", the five
+  `-medium.png` (1206 x 2622) under 6.3",
+  from
+  `HoldTheEXIFTests/__Snapshots__/AppStoreTests/`.
+- [ ] Pick the build on the 1.0.0 version
+  page and submit it for review.
