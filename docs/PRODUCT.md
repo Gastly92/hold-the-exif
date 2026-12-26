@@ -152,7 +152,6 @@ seen.
   and the copy is made once space is free.
 - [ ] A large video: tap Cancel while its
   copy is being made, and confirm the app
-  returns to the video, usable, with no copy
-  offered.
+  starts over, usable, with no copy offered.
 - [ ] The indigo tint and the verdict colors,
   in light and dark.
