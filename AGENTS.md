@@ -684,5 +684,9 @@ uploading) runs in CI.
   use the same PNG. Tinted uses its
   grayscale equivalent. The template's
   app-icon.sh would overwrite them.
-  Use `.github/scripts/app-header.sh`
-  for the product page header.
+  The product page header
+  (`docs/appstore/header.png`) is drawn from
+  that artwork by `.github/app-header.sh`,
+  not the template's `app-header.sh`.
+  `.github/appstore-zip.sh` zips the
+  screenshots for upload from the phone.
