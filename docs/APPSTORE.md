@@ -150,3 +150,15 @@ the app changes.
 6. The app doesn't operate in a highly regulated industry and doesn't include protected third-party material.
 7. The app has no In-App Purchases.
 ```
+
+The block above is what was sent, kept as
+it was. Answer 3's "any photo or video on
+the device works" says more than the app
+does: it reads JPEG, HEIC, PNG and WebP
+photos (up to 50 MB and 100 megapixels)
+and MOV and MP4 videos (up to 4 GB), and
+refuses anything else. When the notes are
+next edited, or for a later reply, say "a
+supported photo or video (for example a
+photo taken with the iPhone's Camera, or a
+MOV or MP4 video up to 4 GB)" there.
