@@ -126,6 +126,27 @@ Notes for App Review:
 No account or sign-in. Tap "Choose from Photos" or "Choose from Files" and pick a photo or video; the app lists the metadata it finds. Tap the button at the bottom to make a clean copy: the app writes a separate copy without that metadata, reads it back and shows what was removed and kept. "Share or Save" then opens the system share sheet. The same flow is in the Share menu of Photos and Files ("Hold the EXIF"). Everything runs on the device; the app has no server and collects no data.
 ```
 
-A new developer account's first review may
-ask for a screen recording on a real iPhone
-(One Hundo's 1.0 did, under Guideline 2.1).
+## First review (Guideline 2.1)
+
+App Review answered 1.0.0 (build 18) with
+"Information Needed", as it did One Hundo's
+1.0: a screen recording on a physical
+iPhone (starting from launch, showing the
+typical flow) and the answers below. They
+go in a reply in App Store Connect, with
+the recording attached, and are also added
+to the App Review Notes field under the
+notes above, so later reviewers see them.
+Drafted 2026-12-27; not yet sent or
+approved. Keep them true as the app
+changes.
+
+```
+1. A screen recording made on a physical iPhone is attached. It starts with launching the app and shows the typical flow: choosing a photo, viewing its metadata, making a clean copy, the check of that copy, and sharing or saving it. The app has no accounts, registration or sign-in. It has no user-generated content and users can't interact with each other. The app is free, with no paid content or features.
+2. Hold the EXIF shows the metadata stored inside a photo or video (location, capture date, camera and lens, names, serial numbers, editing software, embedded thumbnails and more) and makes a separate copy without it. Photos and videos carry this data without showing it, so people can give away where they live or when they were somewhere just by sending a picture. The app solves this by showing what a file contains, writing a clean copy, then reading that copy back and listing what was removed and what was kept before the user shares it. The original is never changed. The target audience is anyone who shares photos or videos and wants to control what goes with them: people selling items online, parents, journalists, and privacy-conscious users in general.
+3. No sign-in or credentials are needed, and no sample files: any photo or video on the device works (a photo taken with the iPhone's Camera with location on shows the most). Launch the app, tap "Choose from Photos" or "Choose from Files" and pick a photo or video. The app lists the metadata it finds. Tap "Make Clean Copy" at the bottom; the app writes the copy, checks it and shows what was removed and kept. Tap "Share or Save" to open the system share sheet. Picking several files (up to 20) cleans them together. The same flow is also available from the Share menu in Photos and Files, as "Hold the EXIF".
+4. The app doesn't use or depend on any external services, tools or platforms. Files are inspected and cleaned on the device with the app's own code; it has no server, analytics, authentication, payments or AI services, and never uploads files.
+5. The app functions the same in all regions.
+6. The app doesn't operate in a highly regulated industry and doesn't include protected third-party material.
+7. The app has no In-App Purchases.
+```
