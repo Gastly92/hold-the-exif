@@ -133,13 +133,13 @@ App Review answered 1.0.0 (build 18) with
 1.0: a screen recording on a physical
 iPhone (starting from launch, showing the
 typical flow) and the answers below. They
-go in a reply in App Store Connect, with
-the recording attached, and are also added
-to the App Review Notes field under the
-notes above, so later reviewers see them.
-Drafted 2026-12-27; not yet sent or
-approved. Keep them true as the app
-changes.
+went in a reply in App Store Connect, with
+the recording attached, and in the App
+Review Notes field under the notes above,
+so later reviewers see them. Sent on
+2026-12-27, and 1.0.0 resubmitted that
+day; not yet approved. Keep them true as
+the app changes.
 
 ```
 1. A screen recording made on a physical iPhone is attached. It starts with launching the app and shows the typical flow: choosing a photo, viewing its metadata, making a clean copy, the check of that copy, and sharing or saving it. The app has no accounts, registration or sign-in. It has no user-generated content and users can't interact with each other. The app is free, with no paid content or features.
