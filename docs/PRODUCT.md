@@ -27,8 +27,8 @@ written. All of it is implemented and merged
 as of 0.9.7, with the steps it calls next or
 later: HEIC, PNG and WebP, the Share Sheet
 entry, batches and video. Implemented is not
-verified on a phone: see "Still to verify" at
-the end.
+verified on a phone: see "Still to verify"
+below.
 
 1. Pick one photo from Photos or Files.
    Show the supplied file type and any
@@ -131,33 +131,49 @@ them in old pull requests. Shipped in 0.9.7
 
 ## Still to verify
 
-Nothing below has been checked on a real
-iPhone. 0.9.7 is implemented, merged and
-tested in CI's simulator and snapshots only;
-it was never uploaded to TestFlight. 1.0.0 is
-the same code with the version raised, so its
-first TestFlight build is the one to check.
-Tick a box when someone has done it on a
-phone, with the build, the date and what was
-seen.
+The maintainer went through this list on an
+iPhone with 1.0.0 build 18 (TestFlight) on
+2026-12-26, after submitting it for review.
+What was seen is under each item; an open box
+is something nobody has done on a phone.
+Before that day, 0.9.7 had only run in CI's
+simulator and snapshots.
 
-- [ ] Import from Photos and from Files,
+- [x] Import from Photos and from Files,
   clean, save and share; then reopen that
   cleaned copy in the app and elsewhere and
-  confirm what is gone and kept. Note which
-  formats and fields were actually checked.
-- [ ] Share Sheet with mixed input: several
+  confirm what is gone and kept. Done with
+  iPhone HEIC photos from both Photos and
+  Files: working correctly.
+- [ ] The same flow with JPEG, PNG and WebP
+  photos and a single video: not tried on a
+  phone (videos only in batches, below).
+- [x] Share Sheet with mixed input: several
   photos and videos shared together from
-  Photos or Files, 20 or fewer in all, and
-  more than 20 ("Too many at once").
-- [ ] Try Again after a failed copy (e.g.
-  storage full): the photo or video is kept
-  and the copy is made once space is free.
-- [ ] A large video: tap Cancel while its
-  copy is being made, and confirm the app
-  starts over, usable, with no copy offered.
-- [ ] The indigo tint and the verdict colors,
-  in light and dark.
+  Photos, 20 or fewer in all, worked. More
+  than 20 in all with 20 or fewer of each
+  kind opened and answered "Too many at
+  once". With 21 or more of one kind, iOS
+  doesn't offer the app in the Share menu at
+  all: the activation rule allows 20 of
+  each, so that is expected.
+- Skipped: Try Again after a failed copy
+  (e.g. storage full), where the photo or
+  video is kept and the copy is made once
+  space is free. The maintainer decided on
+  2026-12-26 not to try it on a phone, as it
+  needs a nearly full one; CI's tests cover
+  it. Don't ask again.
+- [x] Cancel while a copy is being made: an
+  8-minute video cleaned too fast to cancel,
+  so it was done on a batch of 7 videos. The
+  app went back to the start screen and
+  worked afterwards.
+- [x] The indigo tint and the green verdict
+  in dark mode: look correct.
+- [ ] The same in light mode, and the orange
+  verdict in either: not looked at (the
+  maintainer always uses dark mode).
 
 ## Releasing 1.0.0
 
@@ -167,17 +183,32 @@ a later build of 1.0.0, or as 1.0.1: App
 Store Connect takes no version below 1.0.0
 once it is uploaded.
 
-- [ ] Merge the version bump to `main`.
-- [ ] Run the TestFlight workflow on `main`
-  and read "Upload succeeded" in its log.
-- [ ] Go through "Still to verify" on that
-  build.
-- [ ] Upload the screenshots by hand in App
-  Store Connect (no workflow does it): the
-  five `testScreenshots.<n>-<name>.png`
-  (1320 x 2868) under iPhone 6.9", the five
-  `-medium.png` (1206 x 2622) under 6.3",
-  from
-  `HoldTheEXIFTests/__Snapshots__/AppStoreTests/`.
-- [ ] Pick the build on the 1.0.0 version
-  page and submit it for review.
+The version page in App Store Connect (the
+maintainer's sign-in):
+https://appstoreconnect.apple.com/apps/6849408248/distribution/ios/version/inflight
+
+- [x] Merge the version bump to `main`
+  (#35, 2026-12-26).
+- [x] Run the TestFlight workflow on `main`
+  and read "Upload succeeded" in its log:
+  1.0.0 build 18, tagged `v1.0.0-build18`
+  (2026-12-26).
+- [x] Go through "Still to verify" on that
+  build: done on 2026-12-26, with two
+  items left open there and one skipped.
+- [x] Upload the screenshots and the header
+  by hand in App Store Connect: both sizes
+  and the header went in on 2026-12-26. How:
+  `docs/APPSTORE.md`.
+- [x] Fill in the listing text and the other
+  fields from `docs/APPSTORE.md`
+  (2026-12-26).
+- [x] Pick the build on the 1.0.0 version
+  page and submit it for review: build 18,
+  submitted by the maintainer on 2026-12-26
+  (2:47 PM PST), to be released
+  automatically once approved.
+- [ ] Apple's review: the maintainer gets an
+  email. A first review may ask for a screen
+  recording on a real iPhone
+  (`docs/APPSTORE.md`).

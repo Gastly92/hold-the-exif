@@ -44,8 +44,8 @@ uploading) runs in CI.
   internal target and scheme
   `HoldTheEXIF`.
 - Bundle ID `com.gastly92.holdtheexif`
-  (proposed: verify before registering
-  with Apple).
+  (registered: App Store Connect shows it,
+  Apple ID 6849408248).
 - Template: imported from
   Gastly92/ios-template v2.4.2 (commit
   20a6f3d) into this existing repo. CI has
@@ -66,8 +66,9 @@ uploading) runs in CI.
   activation rule allows 20 of each, so a
   bigger share opens and is refused with "Too
   many at once". All of this is implemented
-  and merged, none of it checked on a real
-  iPhone: the open checklist is "Still to
+  and merged, and most of it was checked on
+  an iPhone with 1.0.0 build 18: what was
+  seen and what is still open is "Still to
   verify" there.
 - The JPEG flow replaced the template's
   sample. Parsing and cleaning are in
@@ -684,5 +685,9 @@ uploading) runs in CI.
   use the same PNG. Tinted uses its
   grayscale equivalent. The template's
   app-icon.sh would overwrite them.
-  Use `.github/scripts/app-header.sh`
-  for the product page header.
+  The product page header
+  (`docs/appstore/header.png`) is drawn from
+  that artwork by `.github/app-header.sh`,
+  not the template's `app-header.sh`.
+  `.github/appstore-zip.sh` zips the
+  screenshots for upload from the phone.
