@@ -401,8 +401,8 @@ uploading) runs in CI.
   checks every screen in one launch the
   same way and fails a screen whose jump
   fails. A test of the jump itself uses
-  `App.jump`, which fails if the app was
-  launched instead (`JumpTests`). A test
+  `app.jump(to:)`, which fails instead of
+  launching the app (`JumpTests`). A test
   that leaves something over the app
   (the Files picker) launches with
   `App.start`. When a screen depends on
