@@ -37,41 +37,27 @@ uploading) runs in CI.
   gone before sharing. No ads, accounts,
   backend, analytics or uploads; the
   original is never changed.
-- Read [the product plan][plan] and
-  [the build handoff][setup] before
-  writing app code.
+- On the App Store since 2026-12-28
+  (1.0.0): what is still open is in
+  [the product plan][plan], "Open". Read
+  that plan before writing app code, and
+  [the listing][listing] before changing
+  what the App Store says.
 - Display name **Hold the EXIF**;
   internal target and scheme
   `HoldTheEXIF`.
 - Bundle ID `com.gastly92.holdtheexif`
-  (registered: App Store Connect shows it,
-  Apple ID 6849408248).
-- Template: imported from
-  Gastly92/ios-template v2.4.2 (commit
-  20a6f3d) into this existing repo. CI has
-  moved on since: it pins the release named
-  in `ios-build.yml` (see "Building").
-- Decided in 0.9.7 (the record is
-  `docs/PRODUCT.md`, "Decisions so far"): a
-  copy that can't be saved or read back
-  offers Try Again, which keeps the photo or
-  video (`Stage.failed`, `Session.retry()`);
-  problems opening a file and failures inside
-  a batch don't. The one tint is indigo
-  (`ScreenHost`'s `.tint`), never the system
-  blue. A batch is at most 20 files, photos
-  and videos counted together
-  (`Opening.batchLimit`), from a pick or from
-  the Share menu; the Share extension's
-  activation rule allows 20 of each, so a
-  bigger share opens and is refused with "Too
-  many at once". All of this is implemented
-  and merged, and most of it was checked on
-  an iPhone with 1.0.0 build 18: what was
-  seen and what is still open is "Still to
-  verify" there.
-- The JPEG flow replaced the template's
-  sample. Parsing and cleaning are in
+  (Apple ID 6849408248).
+- Decided behavior, with the reasons in the
+  product plan ("Decisions so far"): Try
+  Again after a failed copy
+  (`Stage.failed`, `Session.retry()`), but
+  not for problems opening a file or inside
+  a batch; one indigo tint (`ScreenHost`'s
+  `.tint`), never the system blue; at most
+  20 files at once, photos and videos
+  counted together (`Opening.batchLimit`).
+- Parsing and cleaning are in
   `Models/` (`JPEGFile` segments,
   `HEIFFile` items and boxes, `PNGFile`
   and `WebPFile` chunks, `TIFF`/
@@ -102,10 +88,9 @@ uploading) runs in CI.
   with a Done button; `SharedPhoto`
   reads what's shared. Only its entry is
   untested (`.github/untested.txt`).
-  The sample's SwiftData store,
-  notifications, settings and long-press
-  helper are gone; take them from the
-  template if a feature needs them.
+  For SwiftData, notifications, settings or
+  a long-press helper, start from the
+  template's sample.
 - Only the maintainer merges. Do not
   register Apple identifiers, publish,
   or start TestFlight unless the
@@ -123,7 +108,7 @@ uploading) runs in CI.
   fixtures.
 
 [plan]: docs/PRODUCT.md
-[setup]: docs/BUILD-HANDOFF.md
+[listing]: docs/APPSTORE.md
 
 ## Pull requests
 - Each agent uses its own default branch
@@ -169,13 +154,12 @@ uploading) runs in CI.
   git -C .ci show HEAD:docs/CI-REUSE.md
   ```
 
-  or open the tag on GitHub. Template docs
-  copied into this repo's `docs/` when the
-  app was made (`NEW-APP.md`,
-  `SNAPSHOT-APP.md`, `IOS-UPDATES.md`,
-  `ICLOUD.md`, `SCHEMA.md`, `WIDGETS.md`) are
-  setup guides from that day; where they
-  differ from the pin, the pin is right. A
+  or open the tag on GitHub. The setup
+  guides are there too, not in this repo:
+  `docs/NEW-APP.md`, `SNAPSHOT-APP.md`,
+  `IOS-UPDATES.md`, `ICLOUD.md`, `SCHEMA.md`
+  and `WIDGETS.md`, also where a workflow
+  comment or script names one. A
   green check alone doesn't say a build was
   tested: read the run's summary, and report
   reuse as WORKFLOW.md says.
@@ -552,16 +536,15 @@ uploading) runs in CI.
   cloud-signs with an App Store Connect
   API key, uploads to TestFlight, and tags
   the commit (e.g. `v0.4.6-build12`).
-- One-time setup (bundle ID, App Store
-  Connect app, an API key, and the repo
+- The one-time setup is done (App Store
+  Connect app, API key, and the repo
   secrets `APPLE_TEAM_ID`,
   `ASC_ISSUER_ID`, `ASC_KEY_ID` and
-  `ASC_KEY_P8`): the steps are in
-  `docs/NEW-APP.md`; walk the user through
-  them. Never print, log, or ask for the
-  secrets.
-- Walking the user through any setup (this
-  guide, the snapshot app, iCloud): in the
+  `ASC_KEY_P8`). To replace a key, see the
+  template's `docs/NEW-APP.md`. Never
+  print, log, or ask for the secrets.
+- Walking the user through any setup (a
+  new key, iCloud, a widget): in the
   chat, one step at a time, waiting for
   each, never only in a PR description.
   Ask for a one-time setting before the
@@ -580,15 +563,12 @@ uploading) runs in CI.
   TestFlight about 5–15 min later.
 - Version scheme (`MARKETING_VERSION` in
   `project.yml`; Apple allows only three
-  numbers): a new app starts at 0.0.1.
-  Before 1.0, `0.<step>.0` when a planned
-  step lands, patch for fixes between
-  steps, bumped in the same PR. Never
-  upload 1.0.0 early: App Store Connect
-  won't take a lower version after it.
-  1.0.0 is the first App Store release;
-  after that, patch for bug fixes, minor
-  for new features. Build number =
+  numbers): patch for bug fixes, minor for
+  new features, bumped in the same PR.
+  1.0.0 is released, so the next upload
+  needs a higher version (1.0.1 or 1.1.0):
+  App Store Connect takes no more builds of
+  a released one. Build number =
   workflow run number (automatic).
 - iOS 17+, iPhone only, portrait.
   `ITSAppUsesNonExemptEncryption` is NO;
@@ -608,12 +588,13 @@ uploading) runs in CI.
   `upload` off to check without
   uploading. iCloud sync
   step by step, with what was learned
-  building it: `docs/ICLOUD.md`. A Home
+  building it: the template's
+  `docs/ICLOUD.md`. A Home
   Screen widget (an app extension: its
   own entitlements in `extensions:`, App
   Groups matching the app's, and the
   coverage policy for code tests can't
-  run, `.github/untested.txt`):
+  run, `.github/untested.txt`): its
   `docs/WIDGETS.md`.
 - Keep the privacy manifest
   (`HoldTheEXIF/PrivacyInfo.xcprivacy`) and

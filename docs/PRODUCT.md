@@ -20,51 +20,40 @@ leave its hidden data behind.
   renames files, or makes sharing
   anonymous.
 
-## First usable version
+## Status
 
-The plan the app was built from, kept as
-written. All of it is implemented and merged
-as of 0.9.7, with the steps it calls next or
-later: HEIC, PNG and WebP, the Share Sheet
-entry, batches and video. Implemented is not
-verified on a phone: see "Still to verify"
-below.
+1.0.0 (build 18) has been on the App Store
+since 2026-12-28:
+https://apps.apple.com/us/app/hold-the-exif/id6849408248
 
-1. Pick one photo from Photos or Files.
-   Show the supplied file type and any
-   import limits. Start with JPEG. Add
-   HEIC only once its export meets the
-   same tests; list supported formats.
-2. Show what is present in the input:
-   location, capture date, camera and
-   lens, and other recognized fields.
-   Use a short summary and a technical
-   details view.
-3. Create a separate output. Never
-   edit, delete, or replace the input.
-   Preserve visible orientation and
-   appearance; do not silently resize,
-   change format, or replace a Live
-   Photo with a still. If an export
-   re-encodes the image, disclose it.
-4. Reopen the output and inspect it.
-   Report what was removed, retained,
-   or could not be verified. Distinguish
-   “not present” from “removed.” No
-   success claim on unsupported or
-   unverifiable exports.
-5. Share or save the resulting copy.
-   Clean up temporary files without
-   breaking the receiving app’s read.
+It has everything first planned: JPEG, HEIC,
+PNG and WebP photos, MOV and MP4 videos,
+batches and the Share menu entry. What is
+left is under "Open" below.
 
-Start with the main app to prove the
-pipeline. An iOS Share Sheet entry
-point is next, so the user can select
-Hold the EXIF without launching the
-app first. Batch mode, video, and
-other file formats follow separately.
-Do not silently treat a video or a
-Live Photo as a supported still.
+## How it must behave
+
+Rules for every format and entry point, new
+ones included:
+
+- Show what the input holds: a short summary
+  and a technical details view.
+- Write a separate copy. Never edit, delete
+  or replace the input.
+- Preserve visible orientation and
+  appearance. Do not silently resize, change
+  format, or replace a Live Photo with a
+  still. If an export re-encodes the image,
+  disclose it.
+- Reopen the copy and inspect it. Report what
+  was removed, kept or could not be verified,
+  and tell "not present" from "removed". No
+  success claim on an unsupported or
+  unverifiable export.
+- Clean up temporary files without breaking
+  the receiving app's read.
+- Add a format only once its export meets the
+  same tests, and list what's supported.
 
 ## What earns trust
 
@@ -73,7 +62,7 @@ Live Photo as a supported still.
   export API said it removed. An
   importer may supply a representation
   rather than the library original.
-- For JPEG, test GPS, timestamps,
+- For each format, test GPS, timestamps,
   camera info, EXIF thumbnails, and
   private XMP/IPTC data. Use an
   independent fixture check so one
@@ -89,11 +78,11 @@ Live Photo as a supported still.
   export failure, and an unchanged
   original. Include a rotated photo
   and a nondefault color profile.
-- Before beta, use a real iPhone to
-  import from Photos and Files, save
-  and share, then reopen that copy.
-  Record which formats and fields
-  were actually verified.
+- Before releasing a new format or
+  entry point, try it on a real iPhone:
+  import, save and share, then reopen
+  that copy. Record what was actually
+  verified.
 
 ## Decisions so far
 
@@ -129,86 +118,38 @@ them in old pull requests. Shipped in 0.9.7
   at once". Say "up to 20 photos and videos
   at once", never 20 of each.
 
-## Still to verify
+## Checked on an iPhone
 
-The maintainer went through this list on an
-iPhone with 1.0.0 build 18 (TestFlight) on
-2026-12-26, after submitting it for review.
-What was seen is under each item; an open box
-is something nobody has done on a phone.
-Before that day, 0.9.7 had only run in CI's
-simulator and snapshots.
+By the maintainer, with 1.0.0 build 18 on
+2026-12-26:
 
-- [x] Import from Photos and from Files,
-  clean, save and share; then reopen that
-  cleaned copy in the app and elsewhere and
-  confirm what is gone and kept. Done with
-  iPhone HEIC photos from both Photos and
-  Files: working correctly.
-- [ ] The same flow with JPEG, PNG and WebP
-  photos and a single video: not tried on a
-  phone (videos only in batches, below).
-- [x] Share Sheet with mixed input: several
-  photos and videos shared together from
-  Photos, 20 or fewer in all, worked. More
-  than 20 in all with 20 or fewer of each
-  kind opened and answered "Too many at
-  once". With 21 or more of one kind, iOS
-  doesn't offer the app in the Share menu at
-  all: the activation rule allows 20 of
-  each, so that is expected.
-- Skipped: Try Again after a failed copy
-  (e.g. storage full), where the photo or
-  video is kept and the copy is made once
-  space is free. The maintainer decided on
-  2026-12-26 not to try it on a phone, as it
-  needs a nearly full one; CI's tests cover
-  it. Don't ask again.
-- [x] Cancel while a copy is being made: an
-  8-minute video cleaned too fast to cancel,
-  so it was done on a batch of 7 videos. The
-  app went back to the start screen and
-  worked afterwards.
-- [x] The indigo tint and the green verdict
-  in dark mode: look correct.
-- [ ] The same in light mode, and the orange
-  verdict in either: not looked at (the
-  maintainer always uses dark mode).
+- HEIC photos from Photos and from Files:
+  cleaned, saved, shared and reopened, in the
+  app and elsewhere.
+- Photos and videos shared together, 20 or
+  fewer in all. More than 20 in all answered
+  "Too many at once". With 21 or more of one
+  kind iOS doesn't offer the app. That is
+  expected: the activation rule allows 20 of
+  each.
+- Cancel during a batch of 7 videos (a single
+  8-minute video cleaned too fast to cancel).
+- The indigo tint and the green verdict in
+  dark mode.
 
-## Releasing 1.0.0
+Try Again after a failed copy was skipped on
+purpose, as it needs a nearly full phone;
+CI's tests cover it. Don't ask again.
 
-The maintainer asked for the 1.0.0 release on
-2026-12-26. A fix found on the phone ships as
-a later build of 1.0.0, or as 1.0.1: App
-Store Connect takes no version below 1.0.0
-once it is uploaded.
+## Open
 
-The version page in App Store Connect (the
-maintainer's sign-in):
-https://appstoreconnect.apple.com/apps/6849408248/distribution/ios/version/inflight
-
-- [x] Merge the version bump to `main`
-  (#35, 2026-12-26).
-- [x] Run the TestFlight workflow on `main`
-  and read "Upload succeeded" in its log:
-  1.0.0 build 18, tagged `v1.0.0-build18`
-  (2026-12-26).
-- [x] Go through "Still to verify" on that
-  build: done on 2026-12-26, with two
-  items left open there and one skipped.
-- [x] Upload the screenshots and the header
-  by hand in App Store Connect: both sizes
-  and the header went in on 2026-12-26. How:
-  `docs/APPSTORE.md`.
-- [x] Fill in the listing text and the other
-  fields from `docs/APPSTORE.md`
-  (2026-12-26).
-- [x] Pick the build on the 1.0.0 version
-  page and submit it for review: build 18,
-  submitted by the maintainer on 2026-12-26
-  (2:47 PM PST), to be released
-  automatically once approved.
-- [ ] Apple's review: the maintainer gets an
-  email. A first review may ask for a screen
-  recording on a real iPhone
-  (`docs/APPSTORE.md`).
+- [ ] On a phone: JPEG, PNG and WebP photos,
+  and a single video, never tried there.
+- [ ] On a phone: light mode, and the orange
+  verdict in either mode, never looked at
+  (the maintainer always uses dark mode).
+- [ ] With the next version: correct answer 3
+  in the App Review notes
+  (`docs/APPSTORE.md`, "App Review").
+- [ ] iPhone Duo screenshots, before April
+  2027 (`docs/APPSTORE.md`, "Pictures").
