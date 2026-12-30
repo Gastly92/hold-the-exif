@@ -120,6 +120,35 @@ and the privacy policy URL are under
 Distribution at the top, not on the version
 page. "Add for Review" comes last.
 
+Learned doing 1.0.0 from an iPhone
+(2026-12-26):
+
+- App Store Connect works in Safari on the
+  phone as it is; don't suggest "Request
+  Desktop Website". The App Store Connect
+  app can't upload pictures.
+- Version: a new version page said `1.0`.
+  Set it to the app's version exactly
+  (`MARKETING_VERSION`, here `1.0.0`) before
+  adding the build.
+- The subtitle isn't on the version page: it
+  is on App Information, with the category,
+  Content Rights ("No, this app does not
+  contain, show, or access third-party
+  content") and the age rating.
+- App Privacy: after answering, tap Publish,
+  or the answers stay a draft.
+- Export compliance, if asked: the app uses
+  no encryption of its own
+  (`ITSAppUsesNonExemptEncryption` is NO).
+- Chosen for 1.0.0: "Automatically release
+  this version".
+- For an update, also expect "What's New in
+  This Version", and remove the last
+  version's screenshots from every size
+  before adding new ones (One Hundo's
+  notes).
+
 Notes for App Review:
 
 ```

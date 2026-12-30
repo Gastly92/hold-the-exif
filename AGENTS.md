@@ -158,8 +158,8 @@ uploading) runs in CI.
   guides are there too, not in this repo:
   `docs/NEW-APP.md`, `SNAPSHOT-APP.md`,
   `IOS-UPDATES.md`, `ICLOUD.md`, `SCHEMA.md`
-  and `WIDGETS.md`, also where a workflow
-  comment or script names one. A
+  and `WIDGETS.md`, also where a shared
+  script names one. A
   green check alone doesn't say a build was
   tested: read the run's summary, and report
   reuse as WORKFLOW.md says.
