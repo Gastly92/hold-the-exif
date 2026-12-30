@@ -78,8 +78,8 @@ disabled_rules:
   # Helper files hold several small helpers
   # (e.g. ViewHelpers.swift), not one type.
   - file_name
-  # SwiftData models synced with CloudKit
-  # need optional relationships.
+  # A nil list means there is none (e.g. it
+  # couldn't be read), unlike an empty one.
   - discouraged_optional_collection
 
 # 2-space indents; a wrapped line goes in one

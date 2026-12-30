@@ -1,14 +1,18 @@
 # App Store listing
 
 The text and pictures for the App Store, and
-how to add them from an iPhone. Drafted for
-1.0.0 on 2026-12-26; the maintainer pastes
+how to add them from an iPhone. This is what
+1.0.0 went live with. The maintainer edits
 it in App Store Connect and may change it
 there, so update this file to match. Keep
 every claim true to the app (AGENTS.md,
 "Claims about the app").
 
-The version page (the maintainer's sign-in):
+The app's page:
+https://apps.apple.com/us/app/hold-the-exif/id6849408248
+
+The next version's page, once one is added
+(the maintainer's sign-in):
 https://appstoreconnect.apple.com/apps/6849408248/distribution/ios/version/inflight
 
 ## Pictures
@@ -33,11 +37,6 @@ https://appstoreconnect.apple.com/apps/6849408248/distribution/ios/version/infli
 - No iPhone Duo screenshots yet
   (2007 x 2853): One Hundo's notes say Apple
   requires them from April 2027.
-
-Uploaded for 1.0.0 on 2026-12-26: both
-screenshot sizes and the header. 1.0.0
-(build 18) was submitted for review that
-day with the text below.
 
 ## Text
 
@@ -105,7 +104,8 @@ gps,location,photo,privacy,strip,geotag,scrub,clean,iptc,xmp,heic,video,camera,e
   regions.
 - Leave Marketing URL, App Clip, iMessage
   App and Game Center empty.
-- Build: tap "Add Build" and pick 1.0.0's.
+- Build: tap "Add Build" and pick the new
+  version's.
 - App Review Information: untick "Sign-in
   required" (the app has no accounts), add
   your contact details (only Apple sees
@@ -120,26 +120,52 @@ and the privacy policy URL are under
 Distribution at the top, not on the version
 page. "Add for Review" comes last.
 
+Learned doing 1.0.0 from an iPhone
+(2026-12-26):
+
+- App Store Connect works in Safari on the
+  phone as it is; don't suggest "Request
+  Desktop Website". The App Store Connect
+  app can't upload pictures.
+- Version: a new version page said `1.0`.
+  Set it to the app's version exactly
+  (`MARKETING_VERSION`, here `1.0.0`) before
+  adding the build.
+- The subtitle isn't on the version page: it
+  is on App Information, with the category,
+  Content Rights ("No, this app does not
+  contain, show, or access third-party
+  content") and the age rating.
+- App Privacy: after answering, tap Publish,
+  or the answers stay a draft.
+- Export compliance, if asked: the app uses
+  no encryption of its own
+  (`ITSAppUsesNonExemptEncryption` is NO).
+- Chosen for 1.0.0: "Automatically release
+  this version".
+- For an update, also expect "What's New in
+  This Version", and remove the last
+  version's screenshots from every size
+  before adding new ones (One Hundo's
+  notes).
+
 Notes for App Review:
 
 ```
 No account or sign-in. Tap "Choose from Photos" or "Choose from Files" and pick a photo or video; the app lists the metadata it finds. Tap the button at the bottom to make a clean copy: the app writes a separate copy without that metadata, reads it back and shows what was removed and kept. "Share or Save" then opens the system share sheet. The same flow is in the Share menu of Photos and Files ("Hold the EXIF"). Everything runs on the device; the app has no server and collects no data.
 ```
 
-## First review (Guideline 2.1)
+## App Review
 
-App Review answered 1.0.0 (build 18) with
-"Information Needed", as it did One Hundo's
-1.0: a screen recording on a physical
-iPhone (starting from launch, showing the
-typical flow) and the answers below. They
-went in a reply in App Store Connect, with
-the recording attached, and in the App
-Review Notes field under the notes above,
-so later reviewers see them. Sent on
-2026-12-27, and 1.0.0 resubmitted that
-day; not yet approved. Keep them true as
-the app changes.
+Apple answered the first submission of 1.0.0
+with "Information Needed" (Guideline 2.1), as
+it did One Hundo's 1.0. It wanted a screen
+recording on a physical iPhone, from launch
+through the typical flow, and the answers
+below. They were sent on 2026-12-27 and the
+app went live on 2026-12-28. They are also in
+the App Review notes field, under the notes
+above, so keep them true as the app changes.
 
 ```
 1. A screen recording made on a physical iPhone is attached. It starts with launching the app and shows the typical flow: choosing a photo, viewing its metadata, making a clean copy, the check of that copy, and sharing or saving it. The app has no accounts, registration or sign-in. It has no user-generated content and users can't interact with each other. The app is free, with no paid content or features.
@@ -151,14 +177,10 @@ the app changes.
 7. The app has no In-App Purchases.
 ```
 
-The block above is what was sent, kept as
-it was. Answer 3's "any photo or video on
-the device works" says more than the app
-does: it reads JPEG, HEIC, PNG and WebP
-photos (up to 50 MB and 100 megapixels)
-and MOV and MP4 videos (up to 4 GB), and
-refuses anything else. When the notes are
-next edited, or for a later reply, say "a
+To correct when the notes are next edited:
+answer 3's "any photo or video on the device
+works" says more than the app does. Say "a
 supported photo or video (for example a
 photo taken with the iPhone's Camera, or a
-MOV or MP4 video up to 4 GB)" there.
+MOV or MP4 video up to 4 GB)". What it
+supports is in the description above.

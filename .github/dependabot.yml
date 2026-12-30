@@ -1,10 +1,10 @@
 # Dependabot opens a PR when a newer version
 # of something the app depends on is out:
-# the GitHub Actions the workflows use,
-# SwiftLint, the workflow and script
-# checkers, and the test-only Swift
-# packages. Weekly, grouped so it stays
-# quiet.
+# the GitHub Actions the workflows use and
+# the template's release (daily), which
+# brings SwiftLint and the other checkers,
+# and the test-only Swift packages (weekly).
+# Grouped so it stays quiet.
 # Each PR is assigned to the user: GitHub
 # emails assignees, but a bot's PR alone
 # only notifies those watching the repo.

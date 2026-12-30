@@ -30,12 +30,11 @@ jobs:
     permissions:
       contents: write
     uses: Gastly92/ios-template/.github/workflows/app-upload.yml@v2.16.0
-    # An app with entitlements names its
-    # file here (`entitlements:`), its
-    # extensions' (`extensions:`, e.g. a
-    # widget: docs/WIDGETS.md), and any
-    # extra build settings
-    # (`build-settings:`).
+    # This app has no entitlements. If it
+    # gets any, name its file here
+    # (`entitlements:`), its extensions'
+    # (`extensions:`), and any extra build
+    # settings (`build-settings:`).
     with:
       upload: ${{ inputs.upload }}
     secrets:

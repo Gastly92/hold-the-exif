@@ -15,6 +15,9 @@ photo, hold the EXIF. The app is not a
 retouching tool or a guarantee that the
 image itself reveals nothing.
 
+**[Get it on the App Store][store]** (free,
+iOS 17 or later).
+
 The app reads JPEG, HEIC, PNG and WebP photos
 and MOV and MP4 videos, one at a time or up
 to 20 together, from Photos, Files or another
@@ -25,8 +28,7 @@ the picture needs to look the same
 (orientation, color profile). It then reopens
 that copy, reports what was removed and what
 was kept, and offers only a copy that passed
-the check. It is in TestFlight builds on the
-way to 1.0; the version is in `project.yml`.
+the check.
 
 Everything is done on the device, and the app
 uploads nothing. A copy you save or share
@@ -39,10 +41,11 @@ built, tested and reviewed is in
 [AGENTS.md](AGENTS.md): CI comes from
 [Gastly92/ios-template](https://github.com/Gastly92/ios-template),
 at the release
-`.github/workflows/ios-build.yml` pins. [The
-build handoff][setup] is the record of how
-the repo was set up. Support and privacy
-pages are in `site/`.
+`.github/workflows/ios-build.yml` pins. The
+App Store text and pictures are in
+[the listing][listing], and the support and
+privacy pages in `site/`.
 
 [plan]: docs/PRODUCT.md
-[setup]: docs/BUILD-HANDOFF.md
+[listing]: docs/APPSTORE.md
+[store]: https://apps.apple.com/us/app/hold-the-exif/id6849408248
