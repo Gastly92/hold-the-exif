@@ -220,11 +220,12 @@ CI's tests cover it. Don't ask again.
   2027 (`docs/APPSTORE.md`, "Pictures").
 - [ ] Korean, before 1.1.0 is uploaded: look
   over every picture in a run's `screens`
-  artifact ("Languages"). That needs the
-  template release with the `Translated
-  screens` step; until this repo pins it,
-  the Korean screens have not been drawn
-  or seen, and CI only checked that every
-  string has a translation.
+  artifact ("Languages"), light, dark and
+  large. Seen so far (Dec 31, a trial run
+  before the step was released): all 33
+  screens in large text, with nothing cut
+  off or left in English by mistake. At
+  that size a few lines break inside a
+  Korean word; left as it is.
 - [ ] Korean: a native speaker's read of the
   wording.
