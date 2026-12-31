@@ -158,14 +158,17 @@ formally ("-습니다").
 Before each release, look over the
 translated screens:
 
-1. Run the `Translated screens` workflow
-   (`.github/workflows/translations.yml`) on
-   the release commit. It draws every screen
-   in each language the String Catalog has
-   besides English, in light and large text,
-   and uploads them as the `screens`
-   artifact, a folder per language. It can
-   only be started once it is on `main`.
+1. CI draws them itself (the template's
+   `Translated screens` step of `Build &
+   Test`, from the release that has it): in
+   a PR that changes the String Catalog,
+   and in any run of the `iOS` workflow
+   started by hand, e.g. on the release
+   commit. It draws every screen in each
+   language the catalog has besides English
+   and uploads them as the run's `screens`
+   artifact, a folder per language. Nothing
+   in this repo is needed for it.
 2. Claude downloads the artifact and looks
    at every image for text cut off,
    overlapping or wrapped inside a word,
@@ -215,17 +218,13 @@ CI's tests cover it. Don't ask again.
   (`docs/APPSTORE.md`, "App Review").
 - [ ] iPhone Duo screenshots, before April
   2027 (`docs/APPSTORE.md`, "Pictures").
-- [ ] Korean, before 1.1.0 is uploaded: run
-  `Translated screens` once this is on
-  `main` and look over every picture
-  ("Languages"). The Korean screens have
-  not been drawn or seen yet; CI only
-  checked that every string has a
-  translation.
+- [ ] Korean, before 1.1.0 is uploaded: look
+  over every picture in a run's `screens`
+  artifact ("Languages"). That needs the
+  template release with the `Translated
+  screens` step; until this repo pins it,
+  the Korean screens have not been drawn
+  or seen, and CI only checked that every
+  string has a translation.
 - [ ] Korean: a native speaker's read of the
   wording.
-- [ ] After the template release with
-  `app-screens.yml`: `translations.yml` can
-  become its thin caller, and
-  `.github/actionlint.yaml` can go. A
-  cleanup, not a need.

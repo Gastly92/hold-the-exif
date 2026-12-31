@@ -169,9 +169,6 @@ uploading) runs in CI.
   `ui-tests: FlowTests` and
   `compiled-strings: true`; `parallel` is
   off, so one Mac runs every session.
-  `translations.yml` runs the shared
-  scripts from `.ci` (the template's
-  `actions/ci`), pinned with the rest.
   `CI Gate` (`gate.sh`, a job of
   `ios-build.yml` itself) is the single
   pass/fail check for a PR and needs only the
@@ -262,19 +259,14 @@ uploading) runs in CI.
     on unbracketed text
     (`LocalizationCheck`; tell it which
     system text to let through).
-  - Before a release, the `Translated
-    screens` workflow
-    (`translations.yml`) draws every
-    screen in each translation (light
-    and large text; `Looks.check` saves
-    them) for Claude to look over; see
-    Languages in `docs/PRODUCT.md`. Not
-    part of every PR's CI, so languages
-    don't add to its time. It is this
-    repo's own Mac job, so `xcode-27` is
-    listed in `.github/actionlint.yaml`
-    and its `runs-on` follows the
-    template's runner image.
+  - The template's CI draws every screen
+    in each translation for Claude to
+    look over (the run's `screens`
+    artifact): in a PR that changes the
+    catalog and in an `iOS` run started
+    by hand; see Languages in
+    `docs/PRODUCT.md`. Nothing in this
+    repo is needed for it.
 - SwiftLint runs in CI with `--strict`
   (warnings fail). Config:
   `.swiftlint.yml`. Every opt-in rule is
