@@ -31,6 +31,9 @@ PNG and WebP photos, MOV and MP4 videos,
 batches and the Share menu entry. What is
 left is under "Open" below.
 
+1.1.0 adds Korean (see "Languages"). Not
+uploaded yet.
+
 ## How it must behave
 
 Rules for every format and entry point, new
@@ -118,6 +121,68 @@ them in old pull requests. Shipped in 0.9.7
   at once". Say "up to 20 photos and videos
   at once", never 20 of each.
 
+## Languages
+
+English and, from 1.1.0, Korean (a best
+effort by Claude, to be checked by a native
+speaker). iOS picks the app's language from
+the phone's preferred languages: an iPhone
+set to Korean shows the app and its Share
+menu screen in Korean with nothing to set
+up, and Settings > Hold the EXIF > Language
+picks another for this app alone. Sizes,
+dates and numbers follow the phone's region.
+
+What stays as it is:
+
+- The app's name, "Hold the EXIF", and
+  format names (EXIF, XMP, IPTC, JFIF, HEIC,
+  Live Photo).
+- What a photo holds (camera names, comments,
+  dates as stored): shown as found.
+- A clean copy's file name: `Photo 1.jpg` or
+  `Video 1.mov` in every language, as
+  `Exports` writes it. The Korean text
+  quotes those names in English; the list of
+  copies says "사진 1".
+- The App Store listing, its screenshots and
+  the support and privacy pages: English
+  only.
+
+Wording chosen: a clean copy is "깨끗한
+사본", a video "비디오" and a Live Photo's
+still "스틸 사진" (as iOS says them), the
+picture data "이미지", and sentences end
+formally ("-습니다").
+
+Before each release, look over the
+translated screens:
+
+1. CI draws them itself (the template's
+   `Translated screens` step of `Build &
+   Test`, from the release that has it): in
+   a PR that changes the String Catalog,
+   and in any run of the `iOS` workflow
+   started by hand, e.g. on the release
+   commit. It draws every screen in each
+   language the catalog has besides English
+   and uploads them as the run's `screens`
+   artifact, a folder per language. Nothing
+   in this repo is needed for it.
+2. Claude downloads the artifact and looks
+   at every image for text cut off,
+   overlapping or wrapped inside a word,
+   English left on screen, and a translation
+   that reads oddly where it stands.
+3. Fix what's off in a PR (wording in
+   `HoldTheEXIF/Localizable.xcstrings`,
+   layout in the view) and run it again.
+
+Every PR's CI already checks that each
+string has every language, with matching
+placeholders. Another language needs only
+its words in the catalog.
+
 ## Checked on an iPhone
 
 By the maintainer, with 1.0.0 build 18 on
@@ -153,3 +218,14 @@ CI's tests cover it. Don't ask again.
   (`docs/APPSTORE.md`, "App Review").
 - [ ] iPhone Duo screenshots, before April
   2027 (`docs/APPSTORE.md`, "Pictures").
+- [ ] Korean, before 1.1.0 is uploaded: look
+  over every picture in a run's `screens`
+  artifact ("Languages"), light, dark and
+  large. Seen so far (Dec 31, a trial run
+  before the step was released): all 33
+  screens in large text, with nothing cut
+  off or left in English by mistake. At
+  that size a few lines break inside a
+  Korean word; left as it is.
+- [ ] Korean: a native speaker's read of the
+  wording.

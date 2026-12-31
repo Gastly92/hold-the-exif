@@ -21,6 +21,18 @@
               }
             }
           }
+        },
+        "ko": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "필드 %lld개"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -40,6 +52,18 @@
                 "stringUnit": {
                   "state": "translated",
                   "value": "%lld kinds of hidden data"
+                }
+              }
+            }
+          }
+        },
+        "ko": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "숨은 데이터 %lld가지"
                 }
               }
             }
@@ -67,6 +91,18 @@
               }
             }
           }
+        },
+        "ko": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "위치를 포함한 숨은 데이터 %lld가지"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -90,110 +126,1024 @@
               }
             }
           }
+        },
+        "ko": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "민감한 정보를 포함한 숨은 데이터 %lld가지"
+                }
+              }
+            }
+          }
         }
       }
     },
-    "%lld of %lld copies ready": {},
-    "A Live Photo's copy is a still photo.": {},
-    "A still photo, without the motion.": {},
-    "About": {},
-    "Adobe color data": {},
-    "After End of Image": {},
-    "Boxes": {},
-    "Camera": {},
-    "Can't check this photo": {},
-    "Can't open this Live Photo": {},
-    "Can't read this video": {},
-    "Cancel": {},
-    "Changed or missing in the copy": {},
-    "Checking the copy…": {},
-    "Choose Another File": {},
-    "Choose from Files": {},
-    "Choose from Photos": {},
-    "Choose up to %lld photos and videos at a time.": {},
-    "Chunks": {},
-    "Clean Copies": {},
-    "Clean Copy": {},
-    "Clean copies are deleted from Hold the EXIF. Copies you saved or shared stay.": {},
-    "Clean copy verified": {},
-    "Cleaning %lld of %lld…": {},
-    "Color profile": {},
-    "Comment": {},
-    "Comments": {},
-    "Copies that passed use names like Photo 1 and Photo 2. Their pictures are identical to the originals.": {},
-    "Copies that passed use names like Photo 1 and Video 1. Their picture and sound are identical to the originals.": {},
-    "Couldn't make a copy": {},
-    "Couldn't open the file": {},
-    "Data after the image": {},
-    "Date and time taken": {},
-    "Delete and Start Over": {},
-    "Didn't pass the check": {},
-    "Dimensions": {},
-    "Done": {},
-    "EXIF Fields": {},
-    "EXIF metadata": {},
-    "Editing software": {},
-    "Embedded thumbnail": {},
-    "Everything happens on this device. Hold the EXIF never uploads your files, and originals stay untouched.": {},
-    "File name": {},
-    "File structure": {},
-    "File type not supported": {},
-    "Help and Support": {},
-    "Hold the EXIF": {},
-    "Hold the EXIF doesn't open %@ files yet.": {},
-    "Hold the EXIF doesn't open this file type yet.": {},
-    "IPTC metadata": {},
-    "In Photos or Files, tap Share, then Hold the EXIF, to clean a photo or video right there.": {},
-    "In this photo": {},
-    "In this video": {},
-    "It was shared without its still picture. Open Hold the EXIF and choose it from Photos.": {},
-    "Items": {},
-    "Its structure couldn't be read. Hold the EXIF opens MOV and MP4 videos from cameras and phones.": {},
-    "JFIF header": {},
-    "JFIF thumbnail": {},
-    "JPEG, HEIC, PNG and WebP, up to %@ and %lld megapixels.": {},
-    "Keeps colors looking the same.": {},
-    "Kept": {},
-    "Kept so the picture stays upright.": {},
-    "Length": {},
-    "Lens": {},
-    "Live Photo: the copy is a still photo.": {},
-    "Location": {},
-    "MOV and MP4, up to %@.": {},
-    "Make Clean Copy": {},
-    "Make a Copy": {},
-    "Making a copy…": {},
-    "Mirrored": {},
-    "Mirrored and turned 90° clockwise": {},
-    "Mirrored and turned 90° counterclockwise": {},
-    "Mirrored upside down": {},
-    "Names and serial numbers": {},
-    "No copies passed verification": {},
-    "No removable metadata found": {},
-    "Not as Expected": {},
-    "Not offered": {},
-    "Nothing needed removing": {},
-    "Opening the photo…": {},
-    "Opening the video…": {},
-    "Orientation": {},
-    "Original photo unchanged.": {},
-    "Original video unchanged.": {},
-    "Other app data": {},
-    "Other camera settings": {},
-    "Other data": {},
-    "Part of the file is missing or malformed.": {},
-    "Passed": {},
-    "Photo": {},
-    "Photo %lld": {},
-    "Photo preview": {},
-    "Photos": {},
-    "Photos and Videos": {},
-    "Photos can be up to %@ and %lld megapixels.": {},
-    "Picture": {},
-    "Picture or sound not identical to the original": {},
-    "Privacy Policy": {},
-    "Remove metadata": {},
-    "Removed": {},
+    "%lld of %lld copies ready": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사본 %2$lld개 중 %1$lld개 준비됨"
+          }
+        }
+      }
+    },
+    "A Live Photo's copy is a still photo.": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live Photo의 사본은 스틸 사진입니다."
+          }
+        }
+      }
+    },
+    "A still photo, without the motion.": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "움직임이 없는 스틸 사진입니다."
+          }
+        }
+      }
+    },
+    "About": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "정보"
+          }
+        }
+      }
+    },
+    "Adobe color data": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adobe 색상 데이터"
+          }
+        }
+      }
+    },
+    "After End of Image": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이미지 끝 이후"
+          }
+        }
+      }
+    },
+    "Boxes": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "박스"
+          }
+        }
+      }
+    },
+    "Camera": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "카메라"
+          }
+        }
+      }
+    },
+    "Can't check this photo": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 사진은 확인할 수 없습니다"
+          }
+        }
+      }
+    },
+    "Can't open this Live Photo": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 Live Photo를 열 수 없습니다"
+          }
+        }
+      }
+    },
+    "Can't read this video": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 비디오를 읽을 수 없습니다"
+          }
+        }
+      }
+    },
+    "Cancel": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "취소"
+          }
+        }
+      }
+    },
+    "Changed or missing in the copy": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사본에서 바뀌었거나 빠짐"
+          }
+        }
+      }
+    },
+    "Checking the copy…": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사본 확인 중…"
+          }
+        }
+      }
+    },
+    "Choose Another File": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다른 파일 선택"
+          }
+        }
+      }
+    },
+    "Choose from Files": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "파일에서 선택"
+          }
+        }
+      }
+    },
+    "Choose from Photos": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사진에서 선택"
+          }
+        }
+      }
+    },
+    "Choose up to %lld photos and videos at a time.": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사진과 비디오는 한 번에 %lld개까지 선택할 수 있습니다."
+          }
+        }
+      }
+    },
+    "Chunks": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "청크"
+          }
+        }
+      }
+    },
+    "Clean Copies": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "깨끗한 사본"
+          }
+        }
+      }
+    },
+    "Clean Copy": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "깨끗한 사본"
+          }
+        }
+      }
+    },
+    "Clean copies are deleted from Hold the EXIF. Copies you saved or shared stay.": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "깨끗한 사본이 Hold the EXIF에서 삭제됩니다. 저장하거나 공유한 사본은 그대로 남습니다."
+          }
+        }
+      }
+    },
+    "Clean copy verified": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "깨끗한 사본 확인 완료"
+          }
+        }
+      }
+    },
+    "Cleaning %lld of %lld…": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$lld개 중 %1$lld번째 정리 중…"
+          }
+        }
+      }
+    },
+    "Color profile": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "색상 프로파일"
+          }
+        }
+      }
+    },
+    "Comment": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "주석"
+          }
+        }
+      }
+    },
+    "Comments": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "주석"
+          }
+        }
+      }
+    },
+    "Copies that passed use names like Photo 1 and Photo 2. Their pictures are identical to the originals.": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "확인을 통과한 사본에는 Photo 1, Photo 2 같은 파일 이름이 붙습니다. 이미지는 원본과 똑같습니다."
+          }
+        }
+      }
+    },
+    "Copies that passed use names like Photo 1 and Video 1. Their picture and sound are identical to the originals.": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "확인을 통과한 사본에는 Photo 1, Video 1 같은 파일 이름이 붙습니다. 영상과 소리는 원본과 똑같습니다."
+          }
+        }
+      }
+    },
+    "Couldn't make a copy": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사본을 만들지 못했습니다"
+          }
+        }
+      }
+    },
+    "Couldn't open the file": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "파일을 열지 못했습니다"
+          }
+        }
+      }
+    },
+    "Data after the image": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이미지 뒤의 데이터"
+          }
+        }
+      }
+    },
+    "Date and time taken": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "촬영 날짜 및 시간"
+          }
+        }
+      }
+    },
+    "Delete and Start Over": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "삭제하고 처음부터 다시"
+          }
+        }
+      }
+    },
+    "Didn't pass the check": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "확인을 통과하지 못함"
+          }
+        }
+      }
+    },
+    "Dimensions": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "해상도"
+          }
+        }
+      }
+    },
+    "Done": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "완료"
+          }
+        }
+      }
+    },
+    "EXIF Fields": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EXIF 필드"
+          }
+        }
+      }
+    },
+    "EXIF metadata": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EXIF 메타데이터"
+          }
+        }
+      }
+    },
+    "Editing software": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "편집 소프트웨어"
+          }
+        }
+      }
+    },
+    "Embedded thumbnail": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내장 썸네일"
+          }
+        }
+      }
+    },
+    "Everything happens on this device. Hold the EXIF never uploads your files, and originals stay untouched.": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모든 작업은 이 기기에서 이루어집니다. Hold the EXIF는 파일을 업로드하지 않으며, 원본은 그대로 둡니다."
+          }
+        }
+      }
+    },
+    "File name": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "파일 이름"
+          }
+        }
+      }
+    },
+    "File structure": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "파일 구조"
+          }
+        }
+      }
+    },
+    "File type not supported": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "지원하지 않는 파일 형식"
+          }
+        }
+      }
+    },
+    "Help and Support": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "도움말 및 지원"
+          }
+        }
+      }
+    },
+    "Hold the EXIF": {
+      "shouldTranslate": false
+    },
+    "Hold the EXIF doesn't open %@ files yet.": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hold the EXIF는 아직 %@ 파일을 열지 못합니다."
+          }
+        }
+      }
+    },
+    "Hold the EXIF doesn't open this file type yet.": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hold the EXIF는 아직 이 파일 형식을 열지 못합니다."
+          }
+        }
+      }
+    },
+    "IPTC metadata": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IPTC 메타데이터"
+          }
+        }
+      }
+    },
+    "In Photos or Files, tap Share, then Hold the EXIF, to clean a photo or video right there.": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사진 또는 파일 앱에서 공유를 탭한 다음 Hold the EXIF를 선택하면, 그 자리에서 사진이나 비디오를 정리할 수 있습니다."
+          }
+        }
+      }
+    },
+    "In this photo": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 사진에 담긴 데이터"
+          }
+        }
+      }
+    },
+    "In this video": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 비디오에 담긴 데이터"
+          }
+        }
+      }
+    },
+    "It was shared without its still picture. Open Hold the EXIF and choose it from Photos.": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "스틸 사진 없이 공유되었습니다. Hold the EXIF를 열고 사진 앱에서 선택해 주세요."
+          }
+        }
+      }
+    },
+    "Items": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "항목"
+          }
+        }
+      }
+    },
+    "Its structure couldn't be read. Hold the EXIF opens MOV and MP4 videos from cameras and phones.": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "파일 구조를 읽을 수 없습니다. Hold the EXIF는 카메라와 휴대폰으로 찍은 MOV 및 MP4 비디오를 엽니다."
+          }
+        }
+      }
+    },
+    "JFIF header": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "JFIF 헤더"
+          }
+        }
+      }
+    },
+    "JFIF thumbnail": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "JFIF 썸네일"
+          }
+        }
+      }
+    },
+    "JPEG, HEIC, PNG and WebP, up to %@ and %lld megapixels.": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "JPEG, HEIC, PNG, WebP를 최대 %@, %lld메가픽셀까지 지원합니다."
+          }
+        }
+      }
+    },
+    "Keeps colors looking the same.": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "색상이 똑같이 보이도록 유지합니다."
+          }
+        }
+      }
+    },
+    "Kept": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "유지됨"
+          }
+        }
+      }
+    },
+    "Kept so the picture stays upright.": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사진이 바로 서 보이도록 유지합니다."
+          }
+        }
+      }
+    },
+    "Length": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "길이"
+          }
+        }
+      }
+    },
+    "Lens": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "렌즈"
+          }
+        }
+      }
+    },
+    "Live Photo: the copy is a still photo.": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live Photo: 사본은 스틸 사진입니다."
+          }
+        }
+      }
+    },
+    "Location": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "위치"
+          }
+        }
+      }
+    },
+    "MOV and MP4, up to %@.": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MOV, MP4를 최대 %@까지 지원합니다."
+          }
+        }
+      }
+    },
+    "Make Clean Copy": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "깨끗한 사본 만들기"
+          }
+        }
+      }
+    },
+    "Make a Copy": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사본 만들기"
+          }
+        }
+      }
+    },
+    "Making a copy…": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사본 만드는 중…"
+          }
+        }
+      }
+    },
+    "Mirrored": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "좌우 반전"
+          }
+        }
+      }
+    },
+    "Mirrored and turned 90° clockwise": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "좌우 반전 후 시계 방향으로 90° 회전"
+          }
+        }
+      }
+    },
+    "Mirrored and turned 90° counterclockwise": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "좌우 반전 후 시계 반대 방향으로 90° 회전"
+          }
+        }
+      }
+    },
+    "Mirrored upside down": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "상하 반전"
+          }
+        }
+      }
+    },
+    "Names and serial numbers": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이름 및 일련번호"
+          }
+        }
+      }
+    },
+    "No copies passed verification": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "확인을 통과한 사본이 없습니다"
+          }
+        }
+      }
+    },
+    "No removable metadata found": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "제거할 메타데이터가 없습니다"
+          }
+        }
+      }
+    },
+    "Not as Expected": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "예상과 다름"
+          }
+        }
+      }
+    },
+    "Not offered": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "공유할 수 없음"
+          }
+        }
+      }
+    },
+    "Nothing needed removing": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "제거할 것이 없었음"
+          }
+        }
+      }
+    },
+    "Opening the photo…": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사진 여는 중…"
+          }
+        }
+      }
+    },
+    "Opening the video…": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "비디오 여는 중…"
+          }
+        }
+      }
+    },
+    "Orientation": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "방향"
+          }
+        }
+      }
+    },
+    "Original photo unchanged.": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "원본 사진은 그대로입니다."
+          }
+        }
+      }
+    },
+    "Original video unchanged.": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "원본 비디오는 그대로입니다."
+          }
+        }
+      }
+    },
+    "Other app data": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기타 앱 데이터"
+          }
+        }
+      }
+    },
+    "Other camera settings": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기타 카메라 설정"
+          }
+        }
+      }
+    },
+    "Other data": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기타 데이터"
+          }
+        }
+      }
+    },
+    "Part of the file is missing or malformed.": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "파일의 일부가 없거나 손상되었습니다."
+          }
+        }
+      }
+    },
+    "Passed": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "통과"
+          }
+        }
+      }
+    },
+    "Photo": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사진"
+          }
+        }
+      }
+    },
+    "Photo %lld": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사진 %lld"
+          }
+        }
+      }
+    },
+    "Photo preview": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사진 미리보기"
+          }
+        }
+      }
+    },
+    "Photos": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사진"
+          }
+        }
+      }
+    },
+    "Photos and Videos": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사진 및 비디오"
+          }
+        }
+      }
+    },
+    "Photos can be up to %@ and %lld megapixels.": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사진은 최대 %@, %lld메가픽셀까지 열 수 있습니다."
+          }
+        }
+      }
+    },
+    "Picture": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이미지"
+          }
+        }
+      }
+    },
+    "Picture or sound not identical to the original": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이미지 또는 소리가 원본과 다름"
+          }
+        }
+      }
+    },
+    "Privacy Policy": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "개인정보 처리방침"
+          }
+        }
+      }
+    },
+    "Remove metadata": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "메타데이터 제거"
+          }
+        }
+      }
+    },
+    "Removed": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "제거됨"
+          }
+        }
+      }
+    },
     "Removed %lld kinds of data": {
       "comment": "How many kinds of data were removed from one photo of several.",
       "localizations": {
@@ -214,15 +1164,81 @@
               }
             }
           }
+        },
+        "ko": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "데이터 %lld가지 제거됨"
+                }
+              }
+            }
+          }
         }
       }
     },
-    "Save or send the clean copy.": {},
-    "Save or send the verified copies.": {},
-    "See the location, camera details and other hidden data in a photo or video, then share a copy without them.": {},
-    "Segments": {},
-    "Sensitive": {},
-    "Several at Once": {},
+    "Save or send the clean copy.": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "깨끗한 사본을 저장하거나 보냅니다."
+          }
+        }
+      }
+    },
+    "Save or send the verified copies.": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "확인된 사본을 저장하거나 보냅니다."
+          }
+        }
+      }
+    },
+    "See the location, camera details and other hidden data in a photo or video, then share a copy without them.": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사진이나 비디오에 숨어 있는 위치, 카메라 정보 등의 데이터를 확인하고, 이를 뺀 사본을 공유하세요."
+          }
+        }
+      }
+    },
+    "Segments": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "세그먼트"
+          }
+        }
+      }
+    },
+    "Sensitive": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "민감한 정보"
+          }
+        }
+      }
+    },
+    "Several at Once": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "여러 개 한 번에"
+          }
+        }
+      }
+    },
     "Share %lld Copies": {
       "localizations": {
         "en": {
@@ -242,43 +1258,361 @@
               }
             }
           }
+        },
+        "ko": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "사본 %lld개 공유"
+                }
+              }
+            }
+          }
         }
       }
     },
-    "Share or Save": {},
-    "Size": {},
-    "Start Over": {},
-    "Start over?": {},
-    "Still in the copy": {},
-    "Supported Files": {},
-    "Technical Details": {},
-    "Temporary copy: %@. Picture and sound unchanged, not re-encoded.": {},
-    "Temporary copy: %@. Picture unchanged, not recompressed.": {},
-    "The copy couldn't be read back to check it.": {},
-    "The copy couldn't be saved. Free up some storage and try again.": {},
-    "The file couldn't be read. Try choosing it again.": {},
-    "This HEIC has a part Hold the EXIF doesn't know, so a copy couldn't be checked.": {},
-    "This copy didn't pass the check, so it can't be shared.": {},
-    "This file is too big": {},
-    "This photo is damaged": {},
-    "This video came in as a photo, so it wasn't opened. Choose it again from Photos or Files.": {},
-    "This video is too big": {},
-    "Thumbnail": {},
-    "Timed metadata": {},
-    "Too many at once": {},
-    "Try Again": {},
-    "Turned 90° clockwise": {},
-    "Turned 90° counterclockwise": {},
-    "Turned upside down": {},
-    "Type": {},
-    "Up to %lld photos and videos at once.": {},
-    "Video": {},
-    "Video %lld": {},
-    "Video and sound": {},
-    "Videos": {},
-    "Videos can be up to %@.": {},
-    "Without Opening the App": {},
-    "XMP metadata": {}
+    "Share or Save": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "공유 또는 저장"
+          }
+        }
+      }
+    },
+    "Size": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "크기"
+          }
+        }
+      }
+    },
+    "Start Over": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "처음부터 다시"
+          }
+        }
+      }
+    },
+    "Start over?": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "처음부터 다시 시작할까요?"
+          }
+        }
+      }
+    },
+    "Still in the copy": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사본에 아직 남아 있음"
+          }
+        }
+      }
+    },
+    "Supported Files": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "지원하는 파일"
+          }
+        }
+      }
+    },
+    "Technical Details": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기술 세부사항"
+          }
+        }
+      }
+    },
+    "Temporary copy: %@. Picture and sound unchanged, not re-encoded.": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "임시 사본: %@. 영상과 소리는 그대로이며, 다시 인코딩하지 않았습니다."
+          }
+        }
+      }
+    },
+    "Temporary copy: %@. Picture unchanged, not recompressed.": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "임시 사본: %@. 이미지는 그대로이며, 다시 압축하지 않았습니다."
+          }
+        }
+      }
+    },
+    "The copy couldn't be read back to check it.": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사본을 다시 읽어 확인하지 못했습니다."
+          }
+        }
+      }
+    },
+    "The copy couldn't be saved. Free up some storage and try again.": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사본을 저장하지 못했습니다. 저장 공간을 확보한 후 다시 시도해 주세요."
+          }
+        }
+      }
+    },
+    "The file couldn't be read. Try choosing it again.": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "파일을 읽지 못했습니다. 다시 선택해 보세요."
+          }
+        }
+      }
+    },
+    "This HEIC has a part Hold the EXIF doesn't know, so a copy couldn't be checked.": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 HEIC에는 Hold the EXIF가 알지 못하는 부분이 있어 사본을 확인할 수 없습니다."
+          }
+        }
+      }
+    },
+    "This copy didn't pass the check, so it can't be shared.": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 사본은 확인을 통과하지 못해 공유할 수 없습니다."
+          }
+        }
+      }
+    },
+    "This file is too big": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "파일이 너무 큽니다"
+          }
+        }
+      }
+    },
+    "This photo is damaged": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사진이 손상되었습니다"
+          }
+        }
+      }
+    },
+    "This video came in as a photo, so it wasn't opened. Choose it again from Photos or Files.": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 비디오는 사진으로 전달되어 열지 않았습니다. 사진 또는 파일 앱에서 다시 선택해 주세요."
+          }
+        }
+      }
+    },
+    "This video is too big": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "비디오가 너무 큽니다"
+          }
+        }
+      }
+    },
+    "Thumbnail": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "썸네일"
+          }
+        }
+      }
+    },
+    "Timed metadata": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "시간별 메타데이터"
+          }
+        }
+      }
+    },
+    "Too many at once": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "한 번에 너무 많습니다"
+          }
+        }
+      }
+    },
+    "Try Again": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다시 시도"
+          }
+        }
+      }
+    },
+    "Turned 90° clockwise": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "시계 방향으로 90° 회전"
+          }
+        }
+      }
+    },
+    "Turned 90° counterclockwise": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "시계 반대 방향으로 90° 회전"
+          }
+        }
+      }
+    },
+    "Turned upside down": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "180° 회전"
+          }
+        }
+      }
+    },
+    "Type": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "종류"
+          }
+        }
+      }
+    },
+    "Up to %lld photos and videos at once.": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사진과 비디오를 합쳐 한 번에 %lld개까지 정리할 수 있습니다."
+          }
+        }
+      }
+    },
+    "Video": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "비디오"
+          }
+        }
+      }
+    },
+    "Video %lld": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "비디오 %lld"
+          }
+        }
+      }
+    },
+    "Video and sound": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "영상 및 소리"
+          }
+        }
+      }
+    },
+    "Videos": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "비디오"
+          }
+        }
+      }
+    },
+    "Videos can be up to %@.": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "비디오는 최대 %@까지 열 수 있습니다."
+          }
+        }
+      }
+    },
+    "Without Opening the App": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "앱을 열지 않고"
+          }
+        }
+      }
+    },
+    "XMP metadata": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "XMP 메타데이터"
+          }
+        }
+      }
+    }
   },
   "version": "1.0"
 }

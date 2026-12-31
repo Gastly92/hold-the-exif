@@ -38,7 +38,8 @@ uploading) runs in CI.
   backend, analytics or uploads; the
   original is never changed.
 - On the App Store since 2026-12-28
-  (1.0.0): what is still open is in
+  (1.0.0); 1.1.0 adds Korean. What is
+  still open is in
   [the product plan][plan], "Open". Read
   that plan before writing app code, and
   [the listing][listing] before changing
@@ -209,7 +210,8 @@ uploading) runs in CI.
   screen scaled. Check on the phone too
   before a release.
 - All user-facing text must be
-  translatable:
+  translated (English and Korean; see
+  Languages in `docs/PRODUCT.md`):
   - In views, pass literals to `Text`,
     `Label`, `Button`, etc. Helper
     parameters that reach `Text` are
@@ -226,23 +228,45 @@ uploading) runs in CI.
     day" / "2 days") get plural forms in
     `HoldTheEXIF/Localizable.xcstrings`;
     edit its JSON by hand (no Xcode
-    here).
+    here). Korean has only `other`.
+  - Every string goes in that catalog
+    with its Korean (`ko`) translation,
+    in the same PR. A translation may
+    reorder placeholders (`%2$lld …
+    %1$lld`). Best effort is fine;
+    native speakers check later. The
+    app's name stays "Hold the EXIF"
+    (`shouldTranslate` is false).
   - CI's `String catalog` check
     (`check-strings.py`) fails on catalog
     keys no Swift string uses any more
     (delete them with the code), and on
     keys missing a translation into any
-    language the catalog has. With the
+    language the catalog has, or with
+    placeholders that don't match. With
+    the
     `compiled-strings` setting, the build
     also fails on a string the compiler
     found that the catalog lacks
-    (`compiled-strings.py`).
+    (`compiled-strings.py`), and if the
+    app lacks a language's folder. A new
+    language needs only its translations:
+    these checks and the release screens
+    pick it up from the catalog.
   - `LocalizationTests` runs every
     `ScreenID` in a pseudo-language that
     brackets translatable text, and fails
     on unbracketed text
     (`LocalizationCheck`; tell it which
     system text to let through).
+  - The template's CI draws every screen
+    in each translation for Claude to
+    look over (the run's `screens`
+    artifact): in a PR that changes the
+    catalog and in an `iOS` run started
+    by hand; see Languages in
+    `docs/PRODUCT.md`. Nothing in this
+    repo is needed for it.
 - SwiftLint runs in CI with `--strict`
   (warnings fail). Config:
   `.swiftlint.yml`. Every opt-in rule is

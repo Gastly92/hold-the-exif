@@ -149,6 +149,13 @@ Learned doing 1.0.0 from an iPhone
   before adding new ones (One Hundo's
   notes).
 
+What's New in 1.1.0 (a draft; the listing
+itself stays in English):
+
+```
+Hold the EXIF now speaks Korean: on an iPhone set to Korean, the app and its Share menu screen show in Korean with nothing to set up.
+```
+
 Notes for App Review:
 
 ```
