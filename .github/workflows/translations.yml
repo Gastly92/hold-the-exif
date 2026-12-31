@@ -1,0 +1,61 @@
+name: Translated screens
+
+# Run before a release (docs/PRODUCT.md,
+# "Languages"): Actions → Translated
+# screens → Run workflow. Draws every
+# screen in each language the String
+# Catalog has besides English, light and
+# large text, and uploads them as the
+# `screens` artifact (a folder per
+# language) to look over for text that's
+# cut off or reads oddly. Not compared or
+# committed, and not part of every PR's
+# CI, so languages don't add to it.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Steps sit at the same indent as `steps:`
+# (valid YAML), so lines fit in 45.
+jobs:
+  screens:
+    name: Draw translated screens
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+    - uses: actions/checkout@v7
+
+    # .ci: the template's scripts, at the
+    # release ios-build.yml pins.
+    - uses: Gastly92/ios-template/.github/actions/ci@v2.18.0
+
+    - name: Boot the simulator
+      timeout-minutes: 5
+      run: >-
+        .ci/.github/scripts/run-tests.sh
+        boot
+
+    - name: Install XcodeGen
+      run: brew install xcodegen
+
+    - name: Generate Xcode project
+      run: xcodegen generate
+
+    - name: Build
+      run: >-
+        .ci/.github/scripts/run-tests.sh
+        build
+
+    - name: Draw the screens
+      run: >-
+        .ci/.github/scripts/run-tests.sh test
+        screens
+
+    - uses: actions/upload-artifact@v7
+      if: always()
+      with:
+        name: screens
+        path: build/screens
+        if-no-files-found: error
