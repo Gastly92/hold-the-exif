@@ -30,13 +30,10 @@ extension SamplePhoto {
     video(tagged: true)
   }
 
-  /// The same picture with no metadata,
-  /// times or turn.
-  static var plainVideo: [UInt8] {
-    video(tagged: false)
-  }
-
-  private static func video(
+  /// The video: `tagged` as above, or the
+  /// same picture with no metadata, times
+  /// or turn (the tests' `plainVideo`).
+  static func video(
     tagged: Bool
   ) -> [UInt8] {
     let type = BoxWriter.box(

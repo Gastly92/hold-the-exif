@@ -89,9 +89,6 @@ uploading) runs in CI.
   with a Done button; `SharedPhoto`
   reads what's shared. Only its entry is
   untested (`.github/untested.txt`).
-  For SwiftData, notifications, settings or
-  a long-press helper, start from the
-  template's sample.
 - Only the maintainer merges. Do not
   register Apple identifiers, publish,
   or start TestFlight unless the
@@ -321,33 +318,16 @@ uploading) runs in CI.
   the ways around that check
   (`@unchecked Sendable`,
   `nonisolated(unsafe)`,
-  `@preconcurrency`). A handler for
-  notifications Apple posts from
-  background threads (Core Data,
-  CloudKit) is `@Sendable` and hops to
-  the main actor itself (`Task {
-  @MainActor in … }`): a main-actor
-  handler compiles but crashes when the
-  post comes from another thread.
+  `@preconcurrency`).
 - Coverage gate (`coverage.sh`): every line
   of the app must run in tests (unit,
   snapshot and UI tests all count); the
   log names each untested function. Keep
   decisions out of views: put them in
   `Models/` or `Support/` and unit test
-  them. Pass in outside pieces (store,
-  clock, notifications) so tests can fake
-  them. For an Apple class tests can't
-  fake (e.g. `CKContainer`), declare a
-  protocol with only the methods used,
-  conform the class in an empty extension
-  (`extension CKContainer: Cloud {}`), and
-  pass fakes in tests. An Apple object
-  tests can't make (e.g. a CloudKit
-  event): read its fields by key-value
-  coding, so a test can post an
-  `NSObject` with the same `@objc`
-  properties. Every button and branch in
+  them. Pass in outside pieces (the copy
+  store, the clock) so tests can fake
+  them. Every button and branch in
   a view needs a UI test or snapshot that
   reaches it; code nothing can reach gets
   deleted. A view using Swift's automatic
@@ -434,10 +414,7 @@ uploading) runs in CI.
 - In `@MainActor` tests, wait with
   `await fulfillment(of:)`, never
   `wait(for:)`: it blocks the main actor,
-  so work that needs it never runs. Keep
-  a `ModelContainer` alive as long as any
-  context from it: a context whose
-  container was freed crashes.
+  so work that needs it never runs.
 - Read many elements in one accessibility
   snapshot (`app.snapshot()`), not
   element by element: hundreds of separate
@@ -598,28 +575,14 @@ uploading) runs in CI.
   `ITSAppUsesNonExemptEncryption` is NO;
   keep it that way unless adding real
   encryption.
-- Capabilities that need entitlements
-  (HealthKit, push, iCloud, App Groups)
-  need extra signing setup: a
-  `.entitlements` file via `project.yml`,
-  the capability enabled on the App ID,
-  and the file named in `testflight.yml`
-  (`entitlements:`): it archives with
-  `CODE_SIGNING_ALLOWED=NO`, so the
-  shared workflow signs them in and checks
-  the signed app has each
-  (`entitlements.sh`). Run it with
-  `upload` off to check without
-  uploading. iCloud sync
-  step by step, with what was learned
-  building it: the template's
-  `docs/ICLOUD.md`. A Home
-  Screen widget (an app extension: its
-  own entitlements in `extensions:`, App
-  Groups matching the app's, and the
-  coverage policy for code tests can't
-  run, `.github/untested.txt`): its
-  `docs/WIDGETS.md`.
+- The app has no entitlements. A
+  capability that needs them (iCloud, App
+  Groups, push, a widget) needs extra
+  signing setup: follow the template's
+  `docs/ICLOUD.md` and `docs/WIDGETS.md`
+  at the release pinned, and name the
+  file in `testflight.yml`
+  (`entitlements:`).
 - Keep the privacy manifest
   (`HoldTheEXIF/PrivacyInfo.xcprivacy`) and
   the privacy page (`site/privacy.html`)
@@ -687,7 +650,8 @@ uploading) runs in CI.
   (`SamplePhoto.tagged(_:)`).
 - Keep the neon serving tray artwork in
   AppIcon.appiconset. Default and dark
-  use the same PNG. Tinted uses its
+  share one file, `AppIcon.png`. Tinted
+  uses its
   grayscale equivalent. The template's
   app-icon.sh would overwrite them.
   The product page header

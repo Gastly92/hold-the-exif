@@ -14,13 +14,8 @@ extension SamplePhoto {
   )
 
   /// A 48 × 32 PNG of the same picture
-  /// (sky, grass and a red square), with
-  /// only its header and pixels.
-  static var plainPNG: [UInt8] {
-    PNGFile(chunks: [header, pixels]).bytes
-  }
-
-  /// `plainPNG` with every kind of
+  /// (sky, grass and a red square) with
+  /// every kind of
   /// metadata a PNG holds: EXIF (the JPEG
   /// sample's, turned 90°), XMP, texts
   /// (one compressed), a time, a private
@@ -35,7 +30,7 @@ extension SamplePhoto {
       )
     return PNGFile(
       chunks: [
-        header,
+        pngHeader,
         .init(
           type: "pHYs",
           data: [0, 0, 11, 19, 0, 0, 11, 19]
@@ -59,14 +54,14 @@ extension SamplePhoto {
           type: "prVt",
           data: Array("Private note".utf8)
         ),
-        pixels,
+        pngPixels,
       ],
       trailer: Array("More data".utf8)
     )
     .bytes
   }
 
-  /// `plainPNG` turned 90°, with one more
+  /// The picture turned 90°, with one more
   /// EXIF field and a text: few enough
   /// chunks to fit on one screen.
   static var turnedPNG: [UInt8] {
@@ -75,19 +70,19 @@ extension SamplePhoto {
       (0x9000, .bytes(Array("0232".utf8))),
     ])
     return PNGFile(chunks: [
-      header,
+      pngHeader,
       .init(
         type: "eXIf",
         data: TIFFWriter.bytes(main)
       ),
       editor,
-      pixels,
+      pngPixels,
     ])
     .bytes
   }
 
   /// The header: 48 × 32, 8-bit RGB.
-  private static var header: PNGFile.Chunk {
+  static var pngHeader: PNGFile.Chunk {
     .init(
       type: "IHDR",
       data: [0, 0, 0, UInt8(wide)]
@@ -98,7 +93,7 @@ extension SamplePhoto {
 
   /// The pixels, row by row (each starting
   /// with filter 0), compressed.
-  private static var pixels: PNGFile.Chunk {
+  static var pngPixels: PNGFile.Chunk {
     let rows: [UInt8] = (0..<high)
       .flatMap { row in
         [0] + (0..<wide).flatMap {
