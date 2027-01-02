@@ -161,8 +161,42 @@ What's New in 1.1.0 (a draft; the listing
 itself stays in English):
 
 ```
+Clean as many photos and videos at once as your iPhone has room for: the limit of 20 is gone. The app checks there's storage for each copy before it starts.
+
 Hold the EXIF now speaks Korean: on an iPhone set to Korean, the app and its Share menu screen show in Korean with nothing to set up.
 ```
+
+### To change with 1.1.0
+
+1.1.0 drops the limit of 20 files at once
+(`docs/PRODUCT.md`, "Decisions so far"). The
+text above is what's live; when 1.1.0 is
+submitted, change it in App Store Connect
+and here:
+
+- Description: replace "Clean up to 20
+  photos and videos at once" with:
+
+  ```
+  • Clean many photos and videos at once
+  ```
+
+- Screenshots: upload the new set. The
+  third one's caption now reads "Clean many
+  at once".
+- App Review notes, answer 3: replace
+  "Picking several files (up to 20) cleans
+  them together." with:
+
+  ```
+  Picking several files cleans them together.
+  ```
+
+- App Privacy stays "Data Not Collected":
+  the app reads how much storage is free to
+  check a copy fits, and keeps or sends
+  nothing. The privacy manifest declares
+  that read (disk space, reason `E174.1`).
 
 Notes for App Review:
 

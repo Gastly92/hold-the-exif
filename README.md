@@ -19,8 +19,8 @@ image itself reveals nothing.
 iOS 17 or later).
 
 The app reads JPEG, HEIC, PNG and WebP photos
-and MOV and MP4 videos, one at a time or up
-to 20 together, from Photos, Files or another
+and MOV and MP4 videos, one at a time or many
+together, from Photos, Files or another
 app's Share menu. It shows what each file
 holds and makes a separate copy with the
 metadata it supports removed, keeping what
