@@ -27,9 +27,10 @@ https://appstoreconnect.apple.com/apps/6849408248/distribution/ios/version/infli
   section, in "View All Sizes in Media
   Manager", and the "3 iPhone Duo" folder in
   "iPhone Duo" there. Upload one picture at
-  a time, 1 to 5: picked together, they land
-  in the order they finish. Pictures save as they
-  upload; there's nothing to tap.
+  a time, 1 to 5: picked together, they
+  land in the order they finish. Pictures
+  save as they upload; there's nothing to
+  tap.
 - Header (optional):
   `docs/appstore/header.png`, on the "Header
   and Search Results" Header tab. No search
