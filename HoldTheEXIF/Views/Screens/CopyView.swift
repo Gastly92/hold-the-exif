@@ -37,7 +37,7 @@ struct CopyView: View {
         if live {
           still
         }
-        if let drawing = copy.drawing {
+        if let drawing = copy.preview {
           Preview(drawing)
         }
       } footer: {

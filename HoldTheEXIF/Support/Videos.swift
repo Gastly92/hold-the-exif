@@ -19,12 +19,16 @@ enum Videos {
 
   /// A copy of the video at `url`, with its
   /// name, in a folder of its own; refused
-  /// (`Problem.videoTooLarge`) before
-  /// copying if it's bigger than `limit`.
+  /// before copying if it's bigger than
+  /// `limit` (`Problem.videoTooLarge`), or
+  /// if `free` bytes of storage can't hold
+  /// it twice, as its clean copy is as big
+  /// (`Problem.noSpace`).
   static func keep(
     _ url: URL,
     in folder: URL = folder,
-    limit: Int = Opening.videoLimit
+    limit: Int = Opening.videoLimit,
+    free: Int? = Storage.free()
   ) throws -> URL {
     let size = try url.resourceValues(
       forKeys: [.fileSizeKey]
@@ -32,6 +36,7 @@ enum Videos {
     guard size <= limit else {
       throw Problem.videoTooLarge
     }
+    try Storage.check(size * 2, free: free)
     let place = folder.appending(
       path: UUID().uuidString
     )

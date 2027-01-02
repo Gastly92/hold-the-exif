@@ -232,21 +232,6 @@ final class BatchTests: XCTestCase {
     XCTAssertEqual(session.batch?.count, 2)
   }
 
-  /// More photos than a batch takes are
-  /// refused before any is read.
-  func testRefusesTooMany() {
-    let session = session()
-    let many = Array(
-      repeating: Given(SamplePhoto.plain),
-      count: Opening.batchLimit + 1
-    )
-    session.clean(many)
-    XCTAssertEqual(
-      session.problem, .tooMany
-    )
-    XCTAssertNil(session.working)
-  }
-
   /// Cancelling while a photo loads stops
   /// the batch: the next photo is never
   /// read, even though this one failed.

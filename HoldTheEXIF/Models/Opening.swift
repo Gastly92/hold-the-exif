@@ -19,9 +19,9 @@ enum Problem: Error, Equatable {
   /// A Live Photo shared from another app
   /// without its still picture.
   case livePhoto
-  /// More than `Opening.batchLimit` photos
-  /// and videos at once.
-  case tooMany
+  /// Too little free storage for the copy
+  /// (`Storage`).
+  case noSpace
   /// A video whose structure couldn't be
   /// read, or that's split in fragments.
   case damagedVideo
@@ -66,9 +66,9 @@ enum Problem: Error, Equatable {
       String(
         localized: "This video is too big"
       )
-    case .tooMany:
+    case .noSpace:
       String(
-        localized: "Too many at once"
+        localized: "Not enough storage"
       )
     case .unreadable:
       String(
@@ -119,10 +119,11 @@ enum Problem: Error, Equatable {
         Videos can be up to \
         \(Opening.videoLimitText).
         """)
-    case .tooMany:
+    case .noSpace:
       String(localized: """
-        Choose up to \(Opening.batchLimit) \
-        photos and videos at a time.
+        There isn't enough free storage to \
+        make this copy. Free up some \
+        storage and try again.
         """)
     case .unreadable:
       String(localized: """
@@ -170,8 +171,6 @@ enum Problem: Error, Equatable {
 enum Opening {
   /// The biggest file opened: 50 MB.
   static let limit = 50_000_000
-  /// The most photos cleaned at once.
-  static let batchLimit = 20
   /// The biggest video opened: 4 GB.
   static let videoLimit = 4_000_000_000
   /// `videoLimit` for people, e.g. "4 GB".

@@ -199,18 +199,18 @@ final class SharingTests: XCTestCase {
     )
   }
 
-  /// More photos than a batch takes aren't
-  /// opened.
-  func testRefusesTooManyPhotos()
+  /// Photos shared together are cleaned,
+  /// however many.
+  func testCleansManySharedPhotos()
     async throws {
     let url = try file(SamplePhoto.plain)
-    let many = Array(
-      repeating: give(url, as: .jpeg),
-      count: Opening.batchLimit + 1
-    )
+    let many = (1...21).map { _ in
+      give(url, as: .jpeg)
+    }
     let session = await open(many)
+    let all = try XCTUnwrap(session.batch)
     XCTAssertEqual(
-      session.problem, .tooMany
+      Cleaned.passed(all).count, 21
     )
   }
 

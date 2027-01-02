@@ -84,11 +84,13 @@ actor Exporter {
       )
     }
     let bytes = Cleaner.bytes(of: photo)
-    let url = try? store.save(
-      bytes, number: number
-    )
-    guard let url else {
-      return .failure(.notSaved)
+    let url: URL
+    do {
+      url = try store.save(
+        bytes, number: number
+      )
+    } catch {
+      return .failure(unsaved(error))
     }
     checking?()
     let back = try? Data(contentsOf: url)
@@ -108,6 +110,15 @@ actor Exporter {
     ))
   }
 
+  /// Why a copy wasn't saved, from what
+  /// the store threw: its own reason (no
+  /// storage left), or simply not saved.
+  nonisolated private static func unsaved(
+    _ error: any Error
+  ) -> Problem {
+    error as? Problem ?? .notSaved
+  }
+
   /// A clean copy of the video `photo`
   /// (read as `file`, saved at `url`, as
   /// a batch's `number`): copied whole,
@@ -121,13 +132,18 @@ actor Exporter {
     checking: (@Sendable () -> Void)?
   ) -> Result<Copy, Problem> {
     let (file, url) = source
-    let saved = try? store.copy(
-      url,
-      named: Exports.videoName(
-        file, number: number
+    let saved: URL
+    do {
+      saved = try store.copy(
+        url,
+        named: Exports.videoName(
+          file, number: number
+        )
       )
-    )
-    guard let saved, !Task.isCancelled,
+    } catch {
+      return .failure(unsaved(error))
+    }
+    guard !Task.isCancelled,
       let patches = try? VideoCleaner
         .patches(file),
       (try? Videos.apply(patches, to: saved))

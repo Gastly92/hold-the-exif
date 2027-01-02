@@ -38,7 +38,8 @@ uploading) runs in CI.
   backend, analytics or uploads; the
   original is never changed.
 - On the App Store since 2026-12-28
-  (1.0.0); 1.1.0 adds Korean. What is
+  (1.0.0); 1.1.0 adds Korean and drops
+  the 20-file limit. What is
   still open is in
   [the product plan][plan], "Open". Read
   that plan before writing app code, and
@@ -55,9 +56,13 @@ uploading) runs in CI.
   (`Stage.failed`, `Session.retry()`), but
   not for problems opening a file or inside
   a batch; one indigo tint (`ScreenHost`'s
-  `.tint`), never the system blue; at most
-  20 files at once, photos and videos
-  counted together (`Opening.batchLimit`).
+  `.tint`), never the system blue; no
+  limit on how many files at once: a copy
+  that wouldn't fit in free storage isn't
+  begun (`Storage`, "Not enough storage"),
+  a batch stops there, and a batch's
+  photo copies keep no drawing
+  (`Copy.light`), so memory stays flat.
 - Parsing and cleaning are in
   `Models/` (`JPEGFile` segments,
   `HEIFFile` items and boxes, `PNGFile`
@@ -590,8 +595,9 @@ uploading) runs in CI.
   when adding tracking, collected data, or
   APIs Apple requires a reason for (e.g.
   `UserDefaults` / `@AppStorage`: reason
-  `CA92.1`). `PrivacyInfoTests` checks the
-  manifest.
+  `CA92.1`). The manifest lists one: free
+  storage, read by `Storage` (`E174.1`).
+  `PrivacyInfoTests` checks the manifest.
 - Claims about the app are accurate and
   scoped, wherever they appear: the App Store
   listing and its privacy answers, posters

@@ -31,8 +31,9 @@ PNG and WebP photos, MOV and MP4 videos,
 batches and the Share menu entry. What is
 left is under "Open" below.
 
-1.1.0 adds Korean (see "Languages"). Not
-uploaded yet.
+1.1.0 adds Korean (see "Languages") and
+drops the 20-file limit (see "Decisions so
+far"). Not uploaded yet.
 
 ## How it must behave
 
@@ -94,8 +95,9 @@ them in old pull requests. Shipped in 0.9.7
 (#31) unless noted.
 
 - **Try Again.** When a copy can't be saved
-  or read back ("Couldn't make a copy", e.g.
-  storage full), the problem screen offers
+  or read back ("Couldn't make a copy", or
+  "Not enough storage" since 1.1.0), the
+  problem screen offers
   Try Again above Choose Another File. It
   keeps the photo or video and makes the copy
   once more. Problems opening a file
@@ -110,16 +112,39 @@ them in old pull requests. Shipped in 0.9.7
   indigo buttons looked unintended. A verdict
   keeps its own colors: green when a copy
   passed, orange when not.
-- **20 at once, combined.** A batch is at
-  most 20 files, photos and videos counted
-  together, whether picked in Photos or Files
-  or shared from another app. The Share menu
-  offers the app for up to 20 photos and up
-  to 20 videos (iOS counts each kind on its
-  own), so a share of more than 20 in all
-  still opens, and the app answers "Too many
-  at once". Say "up to 20 photos and videos
-  at once", never 20 of each.
+- **No limit on how many; storage decides.**
+  Decided 2027-01-02, in 1.1.0, replacing "20
+  at once" (0.9.7): the maintainer wanted no
+  count limit, with a check that there is
+  room instead. A batch takes any number of
+  photos and videos. Before a file is
+  written, the app checks it fits in the
+  free storage iOS reports, leaving 100 MB
+  (`Storage`): a clean copy before it is
+  saved, and a video before it is kept to
+  work on, which must fit twice, as its
+  clean copy is as big. What doesn't fit
+  answers "Not enough storage". A single
+  file's copy then offers Try Again. A
+  batch stops there: copies already made
+  stay, and the rest are listed "Not enough
+  storage" without being read. The size of
+  a Photos pick isn't known until it loads,
+  so the check is per file, never a total
+  up front.
+  - Memory: a batch's photo copies are kept
+    without their preview drawing (up to
+    about 4 MB each), which is drawn again
+    from the copy's file when its row is
+    opened (`Copy.light`, `Copy.preview`).
+  - The Share menu: iOS needs a number in
+    the activation rule, so it offers the
+    app for up to 1,000 photos and up to
+    1,000 videos. Beyond that iOS doesn't
+    list the app.
+  - Say "any number" or "many", never a
+    figure, and never "unlimited" without
+    the storage condition.
 
 ## Languages
 
@@ -208,6 +233,19 @@ CI's tests cover it. Don't ask again.
 
 ## Open
 
+- [ ] On a phone: a large batch (100 or
+  more), picked in the app and shared from
+  Photos, never tried. The Share extension
+  gets much less memory than the app; CI
+  covers 25 at once, not the extension's
+  limit.
+- [ ] "Not enough storage" needs a nearly
+  full phone, like Try Again above; CI's
+  tests cover it with made-up free space.
+- [ ] With 1.1.0: the listing's "up to 20"
+  line, the third screenshot's caption and
+  the App Review notes (`docs/APPSTORE.md`,
+  "To change with 1.1.0").
 - [ ] On a phone: JPEG, PNG and WebP photos,
   and a single video, never tried there.
 - [ ] On a phone: light mode, and the orange
