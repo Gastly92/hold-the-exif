@@ -201,6 +201,16 @@
         }
       }
     },
+    "Any number of photos and videos, while this iPhone has room for the copies.": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사본을 저장할 공간이 있는 한 사진과 비디오를 개수 제한 없이 정리할 수 있습니다."
+          }
+        }
+      }
+    },
     "Boxes": {
       "localizations": {
         "ko": {
@@ -307,16 +317,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "사진에서 선택"
-          }
-        }
-      }
-    },
-    "Choose up to %lld photos and videos at a time.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "사진과 비디오는 한 번에 %lld개까지 선택할 수 있습니다."
           }
         }
       }
@@ -914,6 +914,16 @@
         }
       }
     },
+    "Not enough storage": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "저장 공간이 부족합니다"
+          }
+        }
+      }
+    },
     "Not offered": {
       "localizations": {
         "ko": {
@@ -1393,6 +1403,16 @@
         }
       }
     },
+    "There isn't enough free storage to make this copy. Free up some storage and try again.": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 사본을 만들 저장 공간이 부족합니다. 저장 공간을 확보한 후 다시 시도해 주세요."
+          }
+        }
+      }
+    },
     "This HEIC has a part Hold the EXIF doesn't know, so a copy couldn't be checked.": {
       "localizations": {
         "ko": {
@@ -1473,16 +1493,6 @@
         }
       }
     },
-    "Too many at once": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "한 번에 너무 많습니다"
-          }
-        }
-      }
-    },
     "Try Again": {
       "localizations": {
         "ko": {
@@ -1529,16 +1539,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "종류"
-          }
-        }
-      }
-    },
-    "Up to %lld photos and videos at once.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "사진과 비디오를 합쳐 한 번에 %lld개까지 정리할 수 있습니다."
           }
         }
       }

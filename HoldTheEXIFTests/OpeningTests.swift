@@ -143,7 +143,7 @@ final class OpeningTests: XCTestCase {
       .tooLarge,
       .unknownPart,
       .livePhoto,
-      .tooMany,
+      .noSpace,
       .damagedVideo,
       .videoTooLarge,
       .unreadable,

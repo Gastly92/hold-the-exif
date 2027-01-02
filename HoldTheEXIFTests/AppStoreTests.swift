@@ -74,7 +74,7 @@ final class AppStoreTests: XCTestCase {
       ),
       shot(
         "3-batch",
-        "Clean up to 20\nat once",
+        "Clean many\nat once",
         .batch(several)
       ),
       Shot(

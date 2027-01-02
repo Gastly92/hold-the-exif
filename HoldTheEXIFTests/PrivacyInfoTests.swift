@@ -13,8 +13,14 @@ final class PrivacyInfoTests: XCTestCase {
     XCTAssertEqual(
       manifest.collectedTypes, 0
     )
-    // No API Apple asks a reason for (the
-    // app keeps no settings).
-    XCTAssertTrue(manifest.reasons.isEmpty)
+    // One API Apple asks a reason for:
+    // free storage (`Storage`), read to
+    // check a copy fits before writing it
+    // (E174.1). The app keeps no settings.
+    let space =
+      "NSPrivacyAccessedAPICategoryDiskSpace"
+    XCTAssertEqual(
+      manifest.reasons, [space: ["E174.1"]]
+    )
   }
 }

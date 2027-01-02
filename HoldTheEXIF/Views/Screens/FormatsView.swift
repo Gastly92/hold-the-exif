@@ -62,8 +62,9 @@ struct FormatsView: View {
       Section("Several at Once") {
         Label(
           """
-          Up to \(Opening.batchLimit) \
-          photos and videos at once.
+          Any number of photos and \
+          videos, while this iPhone has \
+          room for the copies.
           """,
           systemImage: "square.stack"
         )

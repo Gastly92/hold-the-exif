@@ -26,8 +26,13 @@ struct Copy {
   /// How it compares with the photo.
   let report: Report
   /// Its picture, drawn small (none for a
-  /// video).
+  /// video, or for one of several).
   let drawing: Drawing?
+  /// Whether its picture is drawn from its
+  /// file when shown (`preview`): a photo
+  /// of several, kept without a drawing so
+  /// any number fit in memory.
+  var redraws = false
 }
 
 /// Where the app is.

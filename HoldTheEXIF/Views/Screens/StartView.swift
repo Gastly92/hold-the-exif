@@ -86,15 +86,9 @@ struct StartView: View {
     }
   }
 
-  /// The most items picked at once.
-  private var limit: Int {
-    Opening.batchLimit
-  }
-
   private var photos: some View {
     PhotosPicker(
       selection: $session.photoItems,
-      maxSelectionCount: limit,
       selectionBehavior: .ordered,
       matching: .any(
         of: [.images, .videos]

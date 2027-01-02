@@ -4,13 +4,15 @@ import Foundation
 /// they're shared.
 protocol CopyStore: Sendable {
   /// Saves `bytes` (with a `number`, as
-  /// one of several) and says where.
+  /// one of several) and says where. Throws
+  /// `Problem.noSpace` if storage is short.
   func save(
     _ bytes: [UInt8],
     number: Int?
   ) throws -> URL
   /// Saves a copy of the file at `url`,
-  /// named `name`, and says where.
+  /// named `name`, and says where. Throws
+  /// `Problem.noSpace` if storage is short.
   func copy(
     _ url: URL,
     named name: String
@@ -27,6 +29,10 @@ protocol CopyStore: Sendable {
 /// save may still be reading one.
 struct Exports: CopyStore {
   let folder: URL
+  /// The free storage, in bytes, if known:
+  /// a copy that wouldn't fit isn't begun
+  /// (`Storage.check`).
+  let free: @Sendable () -> Int?
   /// Called after each video block lands.
   let wrote: (@Sendable (URL) -> Void)?
 
@@ -34,9 +40,13 @@ struct Exports: CopyStore {
     folder: URL = FileManager.default
       .temporaryDirectory
       .appending(path: "Copies"),
+    free: @escaping @Sendable () -> Int? = {
+      Storage.free()
+    },
     wrote: (@Sendable (URL) -> Void)? = nil
   ) {
     self.folder = folder
+    self.free = free
     self.wrote = wrote
   }
 
@@ -74,6 +84,9 @@ struct Exports: CopyStore {
     _ bytes: [UInt8],
     number: Int?
   ) throws -> URL {
+    try Storage.check(
+      bytes.count, free: free()
+    )
     let file = try place(
       Self.fileName(bytes, number: number)
     )
@@ -87,6 +100,12 @@ struct Exports: CopyStore {
     _ url: URL,
     named name: String
   ) throws -> URL {
+    let size = try url.resourceValues(
+      forKeys: [.fileSizeKey]
+    ).fileSize
+    try Storage.check(
+      size ?? 0, free: free()
+    )
     let file = try place(name)
     do {
       try stream(url, to: file)

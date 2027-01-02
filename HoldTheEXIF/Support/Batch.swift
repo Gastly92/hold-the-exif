@@ -88,18 +88,41 @@ extension Cleaned {
   }
 }
 
+extension Copy {
+  /// Its picture to show: the one drawn
+  /// when it was checked, or drawn again
+  /// from its file.
+  var preview: Drawing? {
+    guard redraws,
+      let data = try? Data(contentsOf: url)
+    else { return drawing }
+    return try? Checked.of([UInt8](data))
+      .get().drawing
+  }
+
+  /// The same copy as one of several: a
+  /// photo's without its drawing, which is
+  /// a few megabytes each.
+  var light: Self {
+    guard drawing != nil else {
+      return self
+    }
+    return Self(
+      url: url,
+      report: report,
+      drawing: nil,
+      redraws: true
+    )
+  }
+}
+
 extension Session {
   /// Cleans each photo or video `sources`
-  /// give, one at a time, then shows them
-  /// all.
+  /// give, however many, one at a time,
+  /// then shows them all.
   func clean(
     _ sources: [some PhotoSource]
   ) {
-    let limit = Opening.batchLimit
-    guard sources.count <= limit else {
-      refuse(.tooMany)
-      return
-    }
     run { mine in
       await self.clean(
         sources, request: mine
@@ -121,7 +144,9 @@ extension Session {
 
   /// Cleans `sources` in turn, showing how
   /// many are done, unless newer work than
-  /// `mine` comes.
+  /// `mine` comes. It stops where storage
+  /// runs out: the rest are listed without
+  /// a copy, unread.
   func clean(
     _ sources: [some PhotoSource],
     request mine: Int
@@ -144,8 +169,41 @@ extension Session {
         return
       }
       done.append(one)
+      if one.problem == .noSpace {
+        let rest = sources.dropFirst(
+          done.count
+        )
+        done = await Self.listing(
+          Array(rest), after: done
+        )
+        break
+      }
     }
     show(.batch(done), request: mine)
+  }
+
+  /// `done`, then each of `rest` (never
+  /// read, as storage ran out), numbered
+  /// on, without a copy.
+  private static func listing(
+    _ rest: [some PhotoSource],
+    after done: [Cleaned]
+  ) async -> [Cleaned] {
+    var all = done
+    for source in rest {
+      let video = await source.isVideo
+      let named = all.filter {
+        $0.isVideo == video
+      }
+      .count + 1
+      all.append(Cleaned(
+        number: all.count + 1,
+        named: named,
+        outcome: .failure(.noSpace),
+        isVideo: video
+      ))
+    }
+    return all
   }
 
   /// Whether work numbered `mine` is still
@@ -200,7 +258,7 @@ extension Session {
       Cleaned(
         number: done.count + 1,
         named: named,
-        outcome: $0,
+        outcome: $0.map(\.light),
         isLive: live,
         isVideo: video
       )
