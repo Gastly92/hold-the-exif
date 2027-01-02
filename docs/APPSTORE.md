@@ -25,18 +25,25 @@ https://appstoreconnect.apple.com/apps/6849408248/distribution/ios/version/infli
   Dynamic Island (medium display)". The "2
   Large" folder goes in the large display's
   section, in "View All Sizes in Media
-  Manager". Upload one picture at a time, 1
-  to 5: picked together, they land in the
-  order they finish. Pictures save as they
+  Manager", and the "3 iPhone Duo" folder in
+  "iPhone Duo" there. Upload one picture at
+  a time, 1 to 5: picked together, they land
+  in the order they finish. Pictures save as they
   upload; there's nothing to tap.
 - Header (optional):
   `docs/appstore/header.png`, on the "Header
   and Search Results" Header tab. No search
   results image: search then shows the first
   three screenshots.
-- No iPhone Duo screenshots yet
-  (2007 x 2853): One Hundo's notes say Apple
-  requires them from April 2027.
+- iPhone Duo screenshots (2007 x 2853, the
+  inner screen open, `-duo`) are drawn since
+  the template's v2.20.0 and not uploaded
+  yet. They are optional until April 2027,
+  then required for apps built with the iOS
+  27.1 SDK or later. Their safe area is an
+  iPhone's, as Apple publishes none, and no
+  Dynamic Island is drawn; nothing has been
+  seen on a real Duo.
 
 ## Text
 

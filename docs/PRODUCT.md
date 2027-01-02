@@ -216,8 +216,9 @@ CI's tests cover it. Don't ask again.
 - [ ] With the next version: correct answer 3
   in the App Review notes
   (`docs/APPSTORE.md`, "App Review").
-- [ ] iPhone Duo screenshots, before April
-  2027 (`docs/APPSTORE.md`, "Pictures").
+- [ ] iPhone Duo screenshots: drawn, to be
+  uploaded with a version before April 2027
+  (`docs/APPSTORE.md`, "Pictures").
 - [ ] Korean, before 1.1.0 is uploaded: look
   over every picture in a run's `screens`
   artifact ("Languages"), light, dark and

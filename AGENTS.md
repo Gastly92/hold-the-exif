@@ -636,7 +636,10 @@ uploading) runs in CI.
   `Screens` package's `Posters` product,
   so a release bump brings its fixes; the
   app keeps its shots, captions and
-  colors), at the sizes App Store
+  colors), on each phone `PosterPhone`
+  lists (a 6.9-inch iPhone, saved large
+  and medium, and the iPhone Duo open,
+  `-duo`), at the sizes App Store
   Connect takes; the images to upload are
   in
   `HoldTheEXIFTests/__Snapshots__/AppStoreTests/`.

@@ -27,6 +27,7 @@ trap 'rm -rf "$tmp"' EXIT
 slots=(
   "1 Medium (required)|-medium|1206x2622"
   "2 Large||1320x2868"
+  "3 iPhone Duo|-duo|2007x2853"
 )
 
 # A PNG's width x height, from its header:
